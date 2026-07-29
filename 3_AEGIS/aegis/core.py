@@ -54,7 +54,7 @@ class AegisConfig:
     hover_gain: float = DEFAULT_HOVER_GAIN
     moving_gain: float = DEFAULT_MOVING_GAIN
     moving_fast_gain: float = DEFAULT_MOVING_FAST_GAIN
-    moving_fast_duration_s: float = 1.5
+    moving_fast_duration_s: float = 2.2
     moving_rearm_clear_s: float = 1.0
     moving_binary_confidence: bool = False
     moving_confidence_exponent: float = 1.0

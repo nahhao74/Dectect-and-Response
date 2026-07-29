@@ -1,130 +1,66 @@
-# AURA — Adaptive UAV Wind Recognition and Attenuation
+# AURA
 
-ROS 2 package: `aura_data_acquisition`
+Adaptive UAV Wind Recognition and Attenuation là stage đầu của pipeline. AURA
+thu thập trạng thái PX4/Gazebo, quản lý scenario và phát hiện gió runtime để
+phát `wind_active`, `confidence`, mode và data-quality status cho WISE/AEGIS.
 
-AURA owns its PX4/Gazebo stack scripts, scenario contract, and vehicle collector; no legacy dataset package is required at runtime.
+ROS 2 package: `aura_data_acquisition`.
 
-Canonical project root:
-
-```text
-/home/nahhao74/px4_ros2_ws/Detect_and_Respond_Module/1_AURA
-```
-
-## Source policy
-
-AURA now uses one source tree only. Future code changes overwrite this folder. No versioned source folders or versioned archives are created unless explicitly requested. Raw and processed data are preserved during code updates.
-
-The `1.0.0` value in `package.xml` is fixed technical ROS metadata, not a release counter.
-
-## Scope
-
-- Sparrow 6CAM in PX4/Gazebo.
-- Two UAVs A/B collected in parallel.
-- Horizontal wind only.
-- Operating labels: `HOVER` and `MOVING`.
-- No vibration scenarios, labels, or spectral vibration features.
-- Automatic performance mode and CPU affinity allocation.
-- Online quality monitoring with fail-closed aborts.
-- Bounded process logs and disk-space guards.
-- Automatic streaming merge, split, manifest, and validation.
-
-## Put the code at the canonical path
-
-Extract the supplied `1_AURA.zip` into:
-
-```bash
-mkdir -p /home/nahhao74/px4_ros2_ws/Detect_and_Respond_Module
-cd /home/nahhao74/px4_ros2_ws/Detect_and_Respond_Module
-unzip -o ~/Downloads/1_AURA.zip
-```
-
-For later updates, use the same command with `unzip -o`; existing files are overwritten and data files are not deleted. The included `install_or_update.sh` can also synchronize a temporary extracted copy into the canonical location while preserving all data directories.
-
-## Build
-
-```bash
-cd /home/nahhao74/px4_ros2_ws
-source /opt/ros/jazzy/setup.bash
-source .venv-varx-gru/bin/activate
-
-rm -rf build/aura_data_acquisition install/aura_data_acquisition
-colcon build --symlink-install --packages-select aura_data_acquisition
-source install/setup.bash
-```
-
-Because `colcon` recursively discovers packages, the package can remain under `Detect_and_Respond_Module/1_AURA`; it does not need to be inside `src/`.
-
-## Self-check and preflight
-
-```bash
-ros2 run aura_data_acquisition aura_self_check \
-  --root /home/nahhao74/px4_ros2_ws/Detect_and_Respond_Module/1_AURA
-
-ros2 run aura_data_acquisition aura_preflight --profile smoke
-```
-
-Expected:
-
-```text
-AURA_SELF_CHECK_PASS
-AURA_PREFLIGHT_PASS
-```
-
-## Smoke collection
-
-```bash
-ros2 run aura_data_acquisition aura_collect \
-  --profile smoke \
-  --campaign-id aura_smoke_01
-```
-
-## Full collection
-
-```bash
-ros2 run aura_data_acquisition aura_collect \
-  --profile full \
-  --campaign-id aura_full_01
-```
-
-Resume:
-
-```bash
-ros2 run aura_data_acquisition aura_collect \
-  --profile full \
-  --campaign-id aura_full_01 \
-  --resume
-```
-
-## Rebuild an existing campaign without rerunning Gazebo
-
-```bash
-ros2 run aura_data_acquisition aura_rebuild \
-  --campaign-id aura_smoke_01 \
-  --profile smoke
-```
-
-You may also provide an absolute legacy campaign path:
-
-```bash
-ros2 run aura_data_acquisition aura_rebuild \
-  --campaign-root /absolute/path/to/existing/raw/campaign \
-  --profile smoke
-```
-
-## Data layout
+## Cấu trúc
 
 ```text
 1_AURA/
-├── data/
-│   ├── raw/       # immutable source campaigns
-│   ├── current/   # overwritten rebuild output
-│   └── metadata/
-├── config/
-├── scenarios/
-├── aura_data_acquisition/
-├── scripts/
-├── tests/
-└── docs/
+├── aura/                    # detector, model VARX và runtime HOVER/MOVING
+├── aura_data_acquisition/   # collector, orchestrator, validation và utilities
+├── config/                  # collection, signal map, feature/model config
+├── scenarios/               # scenario nguồn HOVER/MOVING
+├── scripts/                 # quản lý PX4/Gazebo dual-UAV stack
+├── tests/                   # pytest không phụ thuộc live Gazebo
+├── docs/                    # kiến trúc và kết quả validation
+├── artifacts/current/       # model, scenario sinh ra và report hiện tại
+└── data/
+    ├── raw/                 # campaign bất biến
+    └── current/             # dataset rebuild hiện tại
 ```
 
-Detailed acquisition requirements are in `docs/01_AURA_Data_Acquisition.md`.
+## Entry point chính
+
+| Lệnh | Chức năng |
+|---|---|
+| `aura_collect` | Chạy campaign và thu raw data |
+| `aura_build_scenarios` | Sinh scenario YAML |
+| `aura_runtime` | Detector runtime tự chọn HOVER/MOVING |
+| `aura_validate_runtime` | Kiểm tra output runtime |
+| `aura_preflight` | Kiểm tra điều kiện trước collection |
+| `aura_self_check` | Kiểm tra cấu trúc package |
+| `aura_rebuild` | Rebuild dataset từ raw campaign |
+
+Danh sách đầy đủ nằm trong `setup.py`.
+
+## Build và kiểm tra nhanh
+
+```bash
+cd ~/px4_ros2_ws
+source /opt/ros/jazzy/setup.bash
+colcon build --symlink-install --packages-select aura_data_acquisition
+source install/setup.bash
+
+ros2 run aura_data_acquisition aura_self_check \
+  --root "$PWD/Detect_and_Respond_Module/1_AURA"
+ros2 run aura_data_acquisition aura_preflight --profile smoke
+```
+
+## Collection
+
+```bash
+ros2 run aura_data_acquisition aura_collect \
+  --profile smoke --campaign-id <campaign_moi>
+```
+
+Không ghi đè hoặc xóa `data/raw/`. Dùng campaign ID mới cho mỗi lần chạy.
+
+## Contract với stage sau
+
+- Input: PX4 state, IMU, actuator/control allocation và motion context.
+- Output: detection state, confidence, quality và mode `HOVER`/`MOVING`.
+- AURA không sinh lệnh điều khiển bù; nhiệm vụ đó thuộc AEGIS.

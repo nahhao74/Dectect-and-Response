@@ -55,9 +55,7 @@ def _select_shared(
     baseline: dict[str, list[dict[str, str]]],
     pipeline: dict[str, list[dict[str, str]]],
 ) -> str:
-    shared = set(baseline) & set(pipeline)
-    if not shared:
-        raise ValueError("Baseline and pipeline have no shared scenario_id")
+    shared = _paired_scenarios(baseline, pipeline)
 
     def rank(scenario: str) -> tuple[int, float]:
         rows = baseline[scenario]
@@ -68,9 +66,24 @@ def _select_shared(
     return max(shared, key=rank)
 
 
+def _paired_scenarios(
+    baseline: dict[str, list[dict[str, str]]],
+    pipeline: dict[str, list[dict[str, str]]],
+) -> list[str]:
+    if set(baseline) != set(pipeline):
+        raise ValueError("Baseline and pipeline scenario sets differ")
+    if not baseline:
+        raise ValueError("Baseline and pipeline have no scenarios")
+    return sorted(baseline)
+
+
 def _evaluate(rows: list[dict[str, str]]) -> list[dict[str, str]]:
     selected = [row for row in rows if row.get("phase") == "evaluate"]
     return selected or rows
+
+
+def _disturbance_active(rows: list[dict[str, str]]) -> list[dict[str, str]]:
+    return [row for row in _evaluate(rows) if _number(row, "force_magnitude_n") > 0.01]
 
 
 def _path(rows: list[dict[str, str]], maximum: int = 1200) -> list[tuple[float, float, float]]:
@@ -123,6 +136,13 @@ def _rms(rows: list[dict[str, str]], mode: str) -> float:
     return math.sqrt(sum(value * value for value in errors) / max(1, len(errors)))
 
 
+def _motion_axes(rows: list[dict[str, str]]) -> str:
+    vx = max((abs(_number(row, "vx_ref_body_flu_m_s")) for row in rows), default=0.0)
+    vy = max((abs(_number(row, "vy_ref_body_flu_m_s")) for row in rows), default=0.0)
+    active_x, active_y = vx > 1e-3, vy > 1e-3
+    return "vx_vy" if active_x and active_y else "vx" if active_x else "vy"
+
+
 def _summary(items: list[dict[str, float | int | str]]) -> dict[str, float | int]:
     samples = sum(int(item["samples"]) for item in items)
     if samples == 0:
@@ -166,10 +186,11 @@ def _comparison_report(
     modes: dict[str, object] = {}
     for mode, (baseline_root, pipeline_root) in roots.items():
         scenarios = []
+        active_scenarios = []
         for vehicle in ("A", "B"):
             baseline = _load(baseline_root, vehicle, mode)
             pipeline = _load(pipeline_root, vehicle, mode)
-            for scenario in sorted(set(baseline) & set(pipeline)):
+            for scenario in _paired_scenarios(baseline, pipeline):
                 base_rows = _evaluate(baseline[scenario])
                 pipe_rows = _evaluate(pipeline[scenario])
                 base_rms = _rms(base_rows, mode)
@@ -177,9 +198,10 @@ def _comparison_report(
                 disturbance_class = base_rows[0].get(
                     "disturbance_class", "unknown",
                 )
-                scenarios.append({
+                item = {
                     "scenario_id": scenario,
                     "vehicle": vehicle,
+                    "motion_axes": _motion_axes(base_rows) if mode == "MOVING" else "hover",
                     "disturbance_class": disturbance_class,
                     "force_n": max(
                         (_number(row, "force_magnitude_n") for row in base_rows),
@@ -192,13 +214,46 @@ def _comparison_report(
                         100.0 * (base_rms - pipe_rms) / base_rms
                         if base_rms else 0.0
                     ),
-                })
+                }
+                scenarios.append(item)
+                base_active = _disturbance_active(base_rows)
+                pipe_active = _disturbance_active(pipe_rows)
+                if base_active and pipe_active:
+                    active_base_rms = _rms(base_active, mode)
+                    active_pipe_rms = _rms(pipe_active, mode)
+                    active_scenarios.append({
+                        "scenario_id": scenario,
+                        "vehicle": vehicle,
+                        "disturbance_class": disturbance_class,
+                        "samples": min(len(base_active), len(pipe_active)),
+                        "baseline_rms": active_base_rms,
+                        "pipeline_rms": active_pipe_rms,
+                        "improvement_percent": (
+                            100.0 * (active_base_rms - active_pipe_rms)
+                            / active_base_rms if active_base_rms else 0.0
+                        ),
+                    })
         by_class = {
             name: _summary([
                 item for item in scenarios
                 if item["disturbance_class"] == name
             ])
             for name in sorted({item["disturbance_class"] for item in scenarios})
+        }
+        by_motion = {
+            name: _summary([
+                item for item in scenarios if item["motion_axes"] == name
+            ])
+            for name in sorted({item["motion_axes"] for item in scenarios})
+        }
+        by_class_active = {
+            name: _summary([
+                item for item in active_scenarios
+                if item["disturbance_class"] == name
+            ])
+            for name in sorted({
+                item["disturbance_class"] for item in active_scenarios
+            })
         }
         wind = [item for item in scenarios if item["disturbance_class"] != "calm"]
         primary = (
@@ -214,8 +269,12 @@ def _comparison_report(
             "primary": _summary(primary),
             "all": _summary(scenarios),
             "wind": _summary(wind),
+            "disturbance_active": _summary(active_scenarios),
             "by_disturbance_class": by_class,
+            "by_disturbance_class_active": by_class_active,
+            "by_motion_axes": by_motion,
             "scenarios": scenarios,
+            "active_scenarios": active_scenarios,
         }
     return {"status": "PIPELINE_COMPARISON_COMPLETE", "modes": modes}
 
@@ -230,6 +289,23 @@ def _print_report(report: dict[str, object]) -> None:
             f"baseline_rms={result['baseline_rms']:.6f} "
             f"pipeline_rms={result['pipeline_rms']:.6f} "
             f"wins={result['wins']}/{result['scenarios']}"
+        )
+    result = modes["MOVING"]["disturbance_active"]
+    print(
+        "PIPELINE_IMPROVEMENT_MOVING_ACTIVE="
+        f"{result['improvement_percent']:+.3f}% "
+        f"baseline_rms={result['baseline_rms']:.6f} "
+        f"pipeline_rms={result['pipeline_rms']:.6f} "
+        f"wins={result['wins']}/{result['scenarios']}"
+    )
+    gust = modes["MOVING"]["by_disturbance_class_active"].get("wind_gust")
+    if gust:
+        print(
+            "PIPELINE_IMPROVEMENT_MOVING_GUST_ACTIVE="
+            f"{gust['improvement_percent']:+.3f}% "
+            f"baseline_rms={gust['baseline_rms']:.6f} "
+            f"pipeline_rms={gust['pipeline_rms']:.6f} "
+            f"wins={gust['wins']}/{gust['scenarios']}"
         )
 
 

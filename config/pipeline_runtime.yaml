@@ -17,7 +17,7 @@ runtime:
   mode: MOVING
   profile: core
   stage: 05_validation
-  scenario_dir: /home/nahhao74/px4_ros2_ws/Detect_and_Respond_Module/1_AURA/artifacts/current/moving_shadow_scenarios_01
+  scenario_dir: /home/nahhao74/px4_ros2_ws/Detect_and_Respond_Module/1_AURA/artifacts/current/random_xy_shadow_scenarios_04
 
 aura:
   artifacts_dir: /home/nahhao74/px4_ros2_ws/Detect_and_Respond_Module/1_AURA/artifacts/current
@@ -41,7 +41,7 @@ aegis:
   hover_gain: 0.3
   moving_gain: 1.2
   moving_fast_gain: 0.4
-  moving_fast_duration_s: 1.5
+  moving_fast_duration_s: 2.2
   moving_rearm_clear_s: 1.0
   moving_binary_confidence: false
   moving_confidence_exponent: 0.25

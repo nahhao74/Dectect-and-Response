@@ -7,11 +7,15 @@ CONFIG="${PIPELINE_CONFIG:-$MODULE_ROOT/config/pipeline_runtime.yaml}"
 VISUAL_ONLY=0
 NO_RVIZ=0
 MOVING_ONLY=0
+GAZEBO_GUI=0
+RESPONSE_PLOT=0
 while [[ "${1:-}" == --* ]]; do
   case "$1" in
     --visual-only) VISUAL_ONLY=1 ;;
     --no-rviz) NO_RVIZ=1 ;;
     --moving-only) MOVING_ONLY=1 ;;
+    --gazebo) GAZEBO_GUI=1 ;;
+    --plot) RESPONSE_PLOT=1 ;;
     *) echo "Unknown option: $1" >&2; exit 2 ;;
   esac
   shift
@@ -19,8 +23,10 @@ done
 PREFIX="${1:-full_pipeline_compare_$(date +%Y%m%d_%H%M%S)}"
 RAW_ROOT="$MODULE_ROOT/1_AURA/data/raw"
 REPORT="$MODULE_ROOT/3_AEGIS/artifacts/current/reports/${PREFIX}_comparison_report.json"
+PLOT="$MODULE_ROOT/3_AEGIS/artifacts/current/reports/${PREFIX}_response.html"
+PAIRED_PLOTS="$MODULE_ROOT/3_AEGIS/artifacts/current/reports/${PREFIX}_paired_response_plots"
 HOVER_SCENARIOS="$MODULE_ROOT/1_AURA/scenarios"
-MOVING_SCENARIOS="$MODULE_ROOT/1_AURA/artifacts/current/moving_shadow_scenarios_01"
+MOVING_SCENARIOS="${PIPELINE_COMPARE_MOVING_SCENARIOS:-$MODULE_ROOT/1_AURA/artifacts/current/moving_shadow_scenarios_01}"
 
 source /opt/ros/jazzy/setup.bash
 eval "$(python3 "$MODULE_ROOT/scripts/pipeline_config.py" "$CONFIG")"
@@ -29,6 +35,12 @@ cd "$WS_ROOT"
 colcon build --symlink-install --packages-select \
   aura_data_acquisition wise_observer aegis_control
 source install/setup.bash
+
+MOVING_SCENARIO_SHA256="$(
+  find "$MOVING_SCENARIOS" -type f -name '*.yaml' -print0 |
+    sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1
+)"
+echo "PIPELINE_MOVING_SCENARIO_SHA256=$MOVING_SCENARIO_SHA256"
 
 AURA_EXE="$(ros2 pkg prefix aura_data_acquisition)/lib/aura_data_acquisition/aura_runtime"
 WISE_EXE="$(ros2 pkg prefix wise_observer)/lib/wise_observer/wise_shadow"
@@ -64,11 +76,13 @@ stop_group() {
 run_case() (
   set -e
   local mode="$1" active="$2" campaign="$3" stage="$4" scenarios="$5"
-  local collect_pid="" runtime_pids=() observer_topic observer
+  local collect_pid="" gui_pid="" plot_pid="" runtime_pids=() plot_options=() observer_topic observer
 
   cleanup_case() {
     [[ -z "$collect_pid" ]] || stop_group "$collect_pid"
     for pid in "${runtime_pids[@]}"; do stop_group "$pid"; done
+    stop_group "$gui_pid"
+    stop_group "$plot_pid"
     "$MODULE_ROOT/scripts/stop_pipeline.sh" >/dev/null 2>&1 || true
   }
   trap cleanup_case EXIT INT TERM
@@ -102,6 +116,57 @@ run_case() (
     --profile core --campaign-id "$campaign" --stages "$stage" \
     --raw-only --scenario-dir "$scenarios" &
   collect_pid=$!
+
+  if (( GAZEBO_GUI || RESPONSE_PLOT )); then
+    wait_stream /uav_a/fmu/out/vehicle_local_position
+  fi
+
+  if (( GAZEBO_GUI )); then
+    if [[ -n "${DISPLAY:-}" ]]; then
+      GUI_LD_LIBRARY_PATH="$(
+        printf '%s' "${LD_LIBRARY_PATH:-}" | tr ':' '\n' |
+          sed '\|^/snap/|d' | paste -sd: -
+      )"
+      setsid env -u LD_PRELOAD -u GTK_PATH -u QT_PLUGIN_PATH \
+        -u QT_QPA_PLATFORM_PLUGIN_PATH GZ_PARTITION=sim_collect_a \
+        LD_LIBRARY_PATH="$GUI_LD_LIBRARY_PATH" gz sim -g \
+        </dev/null >/dev/null 2>&1 &
+      gui_pid="$!"
+      echo "PIPELINE_GAZEBO_GUI=$campaign"
+    else
+      echo "PIPELINE_GAZEBO_GUI_SKIPPED=no_DISPLAY"
+    fi
+  fi
+
+  if (( RESPONSE_PLOT )); then
+    if [[ -z "${DISPLAY:-}" ]]; then
+      echo "PIPELINE_RUNTIME_PLOT_SKIPPED=no_DISPLAY"
+    else
+      plot_options=(
+        --campaign "$RAW_ROOT/$campaign"
+        --condition "$([[ "$active" == 1 ]] && echo PIPELINE || echo BASELINE)"
+        --parameters "fast_gain=$AEGIS_MOVING_FAST_GAIN gain=$AEGIS_MOVING_GAIN duration=$AEGIS_MOVING_FAST_DURATION_S feedback=$AEGIS_MOVING_VELOCITY_FEEDBACK_GAIN_S_INV max=$AEGIS_MAX_COMPENSATION_M_S2"
+      )
+      if [[ "$active" == 1 ]]; then
+        plot_options+=(
+          --baseline "$RAW_ROOT/${campaign%_pipeline}_baseline"
+        )
+      fi
+      PLOT_LD_LIBRARY_PATH="$(
+        printf '%s' "${LD_LIBRARY_PATH:-}" | tr ':' '\n' |
+          sed '\|^/snap/|d' | paste -sd: -
+      )"
+      setsid env -u LD_PRELOAD -u GTK_PATH -u QT_PLUGIN_PATH \
+        -u QT_QPA_PLATFORM_PLUGIN_PATH \
+        LD_LIBRARY_PATH="$PLOT_LD_LIBRARY_PATH" \
+        python3 "$MODULE_ROOT/3_AEGIS/aegis/live_response_plot.py" \
+        "${plot_options[@]}" \
+        </dev/null >"/tmp/${campaign}_live_plot.log" 2>&1 &
+      plot_pid="$!"
+      echo "PIPELINE_RUNTIME_PLOT=$campaign body_flu_force_and_velocity"
+      echo "PIPELINE_RUNTIME_PLOT_LOG=/tmp/${campaign}_live_plot.log"
+    fi
+  fi
 
   if [[ "$active" == 1 ]]; then
     wait_stream /uav_a/fmu/out/vehicle_local_position
@@ -164,6 +229,13 @@ if (( ! VISUAL_ONLY )); then
     run_case HOVER 1 "$HOVER_PIPELINE" 03_hover_wind "$HOVER_SCENARIOS"
   fi
   run_case MOVING 0 "$MOVING_BASELINE" 05_validation "$MOVING_SCENARIOS"
+  [[ "$(
+    find "$MOVING_SCENARIOS" -type f -name '*.yaml' -print0 |
+      sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1
+  )" == "$MOVING_SCENARIO_SHA256" ]] || {
+    echo "MOVING_SCENARIOS_CHANGED_BETWEEN_PAIR=1" >&2
+    exit 2
+  }
   run_case MOVING 1 "$MOVING_PIPELINE" 05_validation "$MOVING_SCENARIOS"
 fi
 
@@ -184,6 +256,23 @@ python3 -u "$MODULE_ROOT/3_AEGIS/aegis/comparison_visualizer.py" \
   --report "$REPORT" --report-only
 
 echo "PIPELINE_COMPARISON_COMPLETE=$PREFIX"
+
+if (( RESPONSE_PLOT )); then
+  python3 "$MODULE_ROOT/3_AEGIS/aegis/response_plot.py" \
+    --baseline "$RAW_ROOT/$MOVING_BASELINE" \
+    --pipeline "$RAW_ROOT/$MOVING_PIPELINE" \
+    --report "$REPORT" --output "$PLOT"
+  python3 "$MODULE_ROOT/3_AEGIS/aegis/paired_response_plots.py" \
+    --baseline "$RAW_ROOT/$MOVING_BASELINE" \
+    --pipeline "$RAW_ROOT/$MOVING_PIPELINE" \
+    --report "$REPORT" --output-dir "$PAIRED_PLOTS" \
+    --parameters "fast_gain=$AEGIS_MOVING_FAST_GAIN gain=$AEGIS_MOVING_GAIN duration=$AEGIS_MOVING_FAST_DURATION_S feedback=$AEGIS_MOVING_VELOCITY_FEEDBACK_GAIN_S_INV max=$AEGIS_MAX_COMPENSATION_M_S2"
+  if [[ -n "${DISPLAY:-}" ]]; then
+    setsid xdg-open "$PLOT" </dev/null >/dev/null 2>&1 &
+    setsid xdg-open "$PAIRED_PLOTS" </dev/null >/dev/null 2>&1 &
+  fi
+fi
+
 (( NO_RVIZ )) && exit 0
 
 python3 -u "$MODULE_ROOT/3_AEGIS/aegis/comparison_visualizer.py" \

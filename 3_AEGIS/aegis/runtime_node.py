@@ -134,7 +134,7 @@ class AegisShadowNode(Node):
         moving_fast_duration_s = float(
             self.declare_parameter(
                 "moving_fast_duration_s",
-                float(os.environ.get("AEGIS_MOVING_FAST_DURATION_S", "1.5")),
+                float(os.environ.get("AEGIS_MOVING_FAST_DURATION_S", "2.2")),
             ).value
         )
         moving_rearm_clear_s = float(

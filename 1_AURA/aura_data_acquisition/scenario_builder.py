@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import copy
 import math
+import random
 from pathlib import Path
 from typing import Any
 
@@ -436,6 +437,50 @@ def build_combined_shadow(seed_offset: int = 0) -> list[dict[str, Any]]:
     ]
 
 
+def build_random_xy_shadow(seed_offset: int = 0) -> list[dict[str, Any]]:
+    """Build paired validation cases for vx, vy, and combined xy motion."""
+    if seed_offset < 0:
+        raise ValueError("seed_offset must be non-negative")
+    directions = {
+        "vx": (0.0, 180.0, 0.0, 180.0),
+        "vy": (90.0, 270.0, 90.0, 270.0),
+        "vx_vy": (45.0, 135.0, 225.0, 315.0),
+    }
+    scenarios = []
+    for motion_index, (motion, command_directions) in enumerate(directions.items()):
+        for repeat, command_direction in enumerate(command_directions):
+            index = 4 * motion_index + repeat
+            scenario = _base_scenario(
+                index, "RXY", "MOVING", 200000 + seed_offset,
+            )
+            rng = random.Random(scenario["disturbance_seed"])
+            wind_direction = rng.uniform(0.0, 360.0)
+            force_level = rng.uniform(0.8, 2.8)
+            kind = ("gust", "steady", "ramp")[index % 3]
+            _set_moving_command(scenario, 0.65, command_direction, "constant")
+            scenario.update({
+                "assignment": "A" if index % 2 == 0 else "B",
+                "group": f"aura_random_xy_shadow_{motion}_{kind}",
+                "condition_id": f"random_xy_{motion}_{kind}_r{repeat}",
+                "pair_id": f"AURA_RANDOM_XY_{index:03d}",
+                "counterfactual_role": "shadow",
+                "motion_axes": motion,
+                "command_direction_deg": command_direction,
+                "disturbance_class": f"wind_{kind}",
+                "supervisor_expected_mode": "mixed",
+                "disturbance_axis": f"{wind_direction:.6f}deg",
+                "force_level_n": force_level,
+                "disturbance": {
+                    "frame": "body_flu",
+                    "events": [_wind_event(
+                        _vector(force_level, wind_direction), kind, start=3.0,
+                    )],
+                },
+            })
+            scenarios.append(scenario)
+    return scenarios
+
+
 BUILDERS = {
     "scenarios_aura_hover_nominal.yaml": ("train", 1100, "Collect Hover nominal wind-free dynamics.", build_hover_nominal),
     "scenarios_aura_moving_nominal.yaml": ("train", 1200, "Collect Moving nominal commands and command transitions without wind.", build_moving_nominal),
@@ -468,27 +513,35 @@ def main() -> None:
     parser.add_argument("--hover-shadow", action="store_true")
     parser.add_argument("--moving-shadow", action="store_true")
     parser.add_argument("--combined-shadow", action="store_true")
+    parser.add_argument("--random-xy-shadow", action="store_true")
     parser.add_argument("--seed-offset", type=int, default=0)
     args = parser.parse_args()
     if sum((
         args.hover_shadow,
         args.moving_shadow,
         args.combined_shadow,
+        args.random_xy_shadow,
     )) > 1:
         parser.error("choose one shadow mode")
-    if args.hover_shadow or args.moving_shadow or args.combined_shadow:
+    if (
+        args.hover_shadow or args.moving_shadow or args.combined_shadow
+        or args.random_xy_shadow
+    ):
         output_dir = Path(args.output_dir).expanduser().resolve()
         output_dir.mkdir(parents=True, exist_ok=True)
         mode = (
             "HOVER" if args.hover_shadow
             else "MOVING" if args.moving_shadow
-            else "HOVER_MOVING"
+            else "HOVER_MOVING" if args.combined_shadow
+            else "RANDOM_XY"
         )
         scenarios = (
             build_hover_shadow() if args.hover_shadow
             else build_moving_shadow(args.seed_offset)
             if args.moving_shadow
             else build_combined_shadow(args.seed_offset)
+            if args.combined_shadow
+            else build_random_xy_shadow(args.seed_offset)
         )
         assignments = {
             vehicle: sum(
@@ -501,7 +554,8 @@ def main() -> None:
             (
                 1700 if args.hover_shadow
                 else 1800 + args.seed_offset if args.moving_shadow
-                else 1900 + args.seed_offset
+                else 1900 + args.seed_offset if args.combined_shadow
+                else 2000 + args.seed_offset
             ),
             f"Independent Gazebo {mode} shadow validation.",
         )

@@ -10,6 +10,7 @@ from aura_data_acquisition.scenario_builder import (
     build_combined_shadow,
     build_hover_shadow,
     build_moving_shadow,
+    build_random_xy_shadow,
 )
 
 
@@ -175,3 +176,25 @@ def test_combined_shadow_alternates_frozen_modes():
     assert {
         scenario["disturbance_class"] for scenario in scenarios
     } == {"calm", "wind_gust", "wind_steady", "wind_ramp"}
+
+
+def test_random_xy_shadow_is_paired_reproducible_and_axis_balanced():
+    scenarios = build_random_xy_shadow()
+
+    assert len(scenarios) == 12
+    assert build_random_xy_shadow() == scenarios
+    assert {
+        motion: sum(scenario["motion_axes"] == motion for scenario in scenarios)
+        for motion in ("vx", "vy", "vx_vy")
+    } == {"vx": 4, "vy": 4, "vx_vy": 4}
+    assert {
+        vehicle: sum(scenario["assignment"] == vehicle for scenario in scenarios)
+        for vehicle in ("A", "B")
+    } == {"A": 6, "B": 6}
+    for scenario in scenarios:
+        command = scenario["command_body_flu"]
+        assert "yaw_ned_rad" not in scenario
+        assert command["vz_m_s"] == command["yaw_rate_rad_s"] == 0.0
+        assert (command["vx_m_s"] != 0.0) == (scenario["motion_axes"] != "vy")
+        assert (command["vy_m_s"] != 0.0) == (scenario["motion_axes"] != "vx")
+        assert 0.8 <= scenario["force_level_n"] <= 2.8
