@@ -70,6 +70,10 @@ def _observer_disagreement(hgdo: Any, uio: Any) -> float:
     ))
 
 
+def _mode_environment(mode: str, name: str, default: float) -> float:
+    return float(os.environ.get(f"WISE_{mode}_{name}", str(default)))
+
+
 def _aura_context(message: DiagnosticArray | None) -> tuple[str, bool, bool] | None:
     if message is None or not message.status:
         return None
@@ -101,27 +105,32 @@ class WiseShadowNode(Node):
         namespace = str(
             self.declare_parameter("vehicle_namespace", "uav_a").value
         ).strip("/")
-        update_hz = float(self.declare_parameter("update_hz", 100.0).value)
+        update_hz = float(self.declare_parameter(
+            "update_hz", float(os.environ.get("WISE_UPDATE_HZ", "100.0")),
+        ).value)
         mode = str(self.declare_parameter(
             "mode", os.environ.get("PIPELINE_MODE", "HOVER"),
         ).value).upper()
         if mode not in {"HOVER", "MOVING"}:
             raise ValueError("mode must be HOVER or MOVING")
         epsilon = float(self.declare_parameter(
-            "hgdo_epsilon", float(os.environ.get(
-                "WISE_HGDO_EPSILON", "0.020" if mode == "MOVING" else "0.015",
-            )),
+            "hgdo_epsilon", _mode_environment(
+                mode, "HGDO_EPSILON", 0.020 if mode == "MOVING" else 0.015,
+            ),
         ).value)
         bandwidth = float(
             self.declare_parameter(
-                "uio_bandwidth_rad_s", float(os.environ.get(
-                    "WISE_UIO_BANDWIDTH_RAD_S",
-                    "70.0" if mode == "MOVING" else "80.0",
-                )),
+                "uio_bandwidth_rad_s", _mode_environment(
+                    mode, "UIO_BANDWIDTH_RAD_S",
+                    70.0 if mode == "MOVING" else 80.0,
+                ),
             ).value
         )
         self.maximum_input_age_s = float(
-            self.declare_parameter("maximum_input_age_s", 0.05).value
+            self.declare_parameter(
+                "maximum_input_age_s",
+                float(os.environ.get("WISE_MAXIMUM_INPUT_AGE_S", "0.05")),
+            ).value
         )
         self.namespace_name = namespace
         self.mode = mode
@@ -133,46 +142,85 @@ class WiseShadowNode(Node):
         self.aura = Latest()
         self.last_position_timestamp_us: int | None = None
         moving_drag = float(self.declare_parameter(
-            "moving_drag_xy_s_inv", float(os.environ.get(
-                "WISE_MOVING_DRAG_XY_S_INV", "1.0601694155773649",
-            )),
+            "moving_drag_xy_s_inv", _mode_environment(
+                "MOVING", "DRAG_XY_S_INV", 1.0601694155773649,
+            ),
         ).value)
         self.dynamics = NominalDynamicsProvider(MotorModel(
             linear_drag_xy_s_inv=moving_drag if mode == "MOVING" else 0.0,
         ))
-        self.hgdo = HighGainDisturbanceObserver(
-            HgdoConfig(dt_s=self.dt_s, epsilon=epsilon),
-        )
+        self.hgdo = HighGainDisturbanceObserver(HgdoConfig(
+            dt_s=self.dt_s,
+            epsilon=epsilon,
+            alpha_1=_mode_environment(mode, "HGDO_ALPHA_1", 2.0),
+            alpha_2=_mode_environment(mode, "HGDO_ALPHA_2", 1.0),
+            innovation_limit_m_s=_mode_environment(
+                mode, "HGDO_INNOVATION_LIMIT_M_S", 0.5,
+            ),
+            disturbance_limit_m_s2=_mode_environment(
+                mode, "HGDO_DISTURBANCE_LIMIT_M_S2", 5.0,
+            ),
+            disturbance_rate_limit_m_s3=_mode_environment(
+                mode, "HGDO_DISTURBANCE_RATE_LIMIT_M_S3", 20.0,
+            ),
+            startup_ramp_s=_mode_environment(
+                mode, "HGDO_STARTUP_RAMP_S", 0.25,
+            ),
+        ))
         self.uio = LipschitzUnknownInputObserver(
-            UioConfig(dt_s=self.dt_s, bandwidth_rad_s=bandwidth),
+            UioConfig(
+                dt_s=self.dt_s,
+                bandwidth_rad_s=bandwidth,
+                disturbance_limit_m_s2=_mode_environment(
+                    mode, "UIO_DISTURBANCE_LIMIT_M_S2", 5.0,
+                ),
+                disturbance_rate_limit_m_s3=_mode_environment(
+                    mode, "UIO_DISTURBANCE_RATE_LIMIT_M_S3", 20.0,
+                ),
+                startup_ramp_s=_mode_environment(
+                    mode, "UIO_STARTUP_RAMP_S", 0.25,
+                ),
+            ),
         )
         self.hgdo_calibration = self.uio_calibration = None
         if mode == "MOVING":
             self.hgdo_calibration = MovingCalibration(MovingCalibrationConfig(
                 dt_s=self.dt_s,
                 baseline_tau_s=float(self.declare_parameter(
-                    "moving_hgdo_baseline_tau_s", 0.1,
+                    "moving_hgdo_baseline_tau_s", _mode_environment(
+                        "MOVING", "HGDO_BASELINE_TAU_S", 0.1,
+                    ),
                 ).value),
                 output_gain=float(self.declare_parameter(
-                    "moving_hgdo_output_gain", float(os.environ.get(
-                        "WISE_MOVING_HGDO_OUTPUT_GAIN", "1.17",
-                    )),
+                    "moving_hgdo_output_gain", _mode_environment(
+                        "MOVING", "HGDO_OUTPUT_GAIN", 1.17,
+                    ),
                 ).value),
-                baseline_warmup_s=1.0,
-                baseline_residual_gate_m_s2=0.20,
+                baseline_warmup_s=float(os.environ.get(
+                    "WISE_MOVING_CALIBRATION_BASELINE_WARMUP_S", "1.0",
+                )),
+                baseline_residual_gate_m_s2=float(os.environ.get(
+                    "WISE_MOVING_CALIBRATION_BASELINE_RESIDUAL_GATE_M_S2", "0.20",
+                )),
             ))
             self.uio_calibration = MovingCalibration(MovingCalibrationConfig(
                 dt_s=self.dt_s,
                 baseline_tau_s=float(self.declare_parameter(
-                    "moving_uio_baseline_tau_s", 0.2,
+                    "moving_uio_baseline_tau_s", _mode_environment(
+                        "MOVING", "UIO_BASELINE_TAU_S", 0.2,
+                    ),
                 ).value),
                 output_gain=float(self.declare_parameter(
-                    "moving_uio_output_gain", float(os.environ.get(
-                        "WISE_MOVING_UIO_OUTPUT_GAIN", "1.50",
-                    )),
+                    "moving_uio_output_gain", _mode_environment(
+                        "MOVING", "UIO_OUTPUT_GAIN", 1.50,
+                    ),
                 ).value),
-                baseline_warmup_s=1.0,
-                baseline_residual_gate_m_s2=0.20,
+                baseline_warmup_s=float(os.environ.get(
+                    "WISE_MOVING_CALIBRATION_BASELINE_WARMUP_S", "1.0",
+                )),
+                baseline_residual_gate_m_s2=float(os.environ.get(
+                    "WISE_MOVING_CALIBRATION_BASELINE_RESIDUAL_GATE_M_S2", "0.20",
+                )),
             ))
         self.hgdo_publisher = self.create_publisher(
             Vector3Stamped,

@@ -1,4 +1,11 @@
-schema_version: 1
+schema_version: 2
+
+# Chỉ cần sửa hai đường dẫn này sau khi clone sang máy khác.
+paths:
+  workspace_root: /home/nahhao74/px4_ros2_ws
+  px4_root: /home/nahhao74/PX4-Autopilot
+  runtime_root: /tmp/aura_data_acquisition
+  stack_runtime_root: /tmp/aura_data_acquisition/stack
 
 network:
   ros_domain_id: 41
@@ -6,38 +13,150 @@ network:
     agent_ip: 127.0.0.1
     agent_port: 8888
 
-simulation:
-  wind:
-    force_override_n: null
-    direction_override_deg: null
-    maximum_force_n: 3.0
-
 runtime:
   kill_existing_processes: true
   mode: MOVING
   profile: core
   stage: 05_validation
-  scenario_dir: /home/nahhao74/px4_ros2_ws/Detect_and_Respond_Module/1_AURA/artifacts/current/random_xy_shadow_scenarios_04
+  scenario_dir: 1_AURA/artifacts/current/random_xy_shadow_scenarios_04
+  hover_reference_campaign: full_pipeline_effectiveness_01
+
+simulation:
+  vehicle:
+    model_name: sparrow_6cam
+    px4_sim_model: gz_sparrow_6cam
+    vehicle_mass_kg: 2.3
+    payload_mass_kg: 0.0
+    takeoff_altitude_m: 8.0
+    operating_radius_m: 50.0
+    sensor_calibration_policy: px4_sitl_default
+    expected_timestamp_domain: boot
+    coordinate_frame_contract: body_flu
+  rates:
+    control_hz: 100.0
+    command_hz: 50.0
+    wrench_hz: 250.0
+    state_log_hz: 50.0
+  wind:
+    # null giữ lực/hướng riêng của từng scenario; số cụ thể ghi đè mọi scenario.
+    force_override_n: null
+    direction_override_deg: null
+    maximum_force_n: 3.0
+  motion:
+    # null giữ vx/vy và thời lượng riêng của scenario.
+    vx_override_m_s: null
+    vy_override_m_s: null
+    yaw_rate_override_rad_s: null
+    settle_override_s: null
+    evaluate_override_s: null
+    recovery_override_s: null
+  collection:
+    headless: true
+    stop_stack_between_stages: true
+    restore_power_profile: true
+    require_performance_profile: true
+    progress_interval_s: 2.0
+    buffer_rows: 1000
+    flush_period_s: 2.0
+    prestream_seconds: 2.0
+    ready_timeout_s: 90.0
+    offboard_timeout_s: 15.0
+    preflight_timeout_s: 60.0
+    arm_timeout_s: 20.0
+    takeoff_timeout_s: 60.0
+    landing_timeout_s: 100.0
+    disarm_timeout_s: 20.0
+    recenter_between_scenarios: true
+    recenter_timeout_s: 75.0
+    recenter_horizontal_tolerance_m: 0.7
+    recenter_vertical_tolerance_m: 0.4
+    recenter_speed_tolerance_m_s: 0.45
+  safety:
+    hard_max_tilt_deg: 60.0
+    soft_max_tilt_deg: 48.0
+    hard_max_horizontal_speed_m_s: 10.0
+    hard_max_vertical_speed_m_s: 4.0
+    minimum_altitude_agl_m: 0.8
+    maximum_altitude_agl_m: 16.0
+    motor_near_upper_threshold: 0.95
+    require_actuator_telemetry: true
+  visualization:
+    gazebo_gui: true
+    live_plot: true
+    rviz: false
+    live_plot_refresh_ms: 500
 
 aura:
-  artifacts_dir: /home/nahhao74/px4_ros2_ws/Detect_and_Respond_Module/1_AURA/artifacts/current
+  artifacts_dir: 1_AURA/artifacts/current
+  model_config: 1_AURA/config/model.yaml
   hover_persistent_hold_max_s: 0.75
+  mode_manager:
+    hover_max_speed_m_s: 0.2
+    moving_min_speed_m_s: 0.3
+    enter_samples: 2
+    exit_samples: 3
+    startup_mode: HOVER
+  hover_detector:
+    warmup_s: 1.0
+    fast_threshold: 70.08793845865645
+    persistent_decay: 0.95
+    persistent_kappa: 0.5
+    persistent_clip: 3.0
+    persistent_threshold: 49.942307829748515
+    clear_dwell_s: 0.05
+  moving_detector:
+    warmup_s: 1.0
+    fast_threshold: 90.75892421967913
+    clear_dwell_s: 0.6
+    transition_scale: 2.0
+    confirmation: 2_of_3
+    reference_transition_filter_tau_s: 0.15
 
 wise:
+  update_hz: 100.0
+  maximum_input_age_s: 0.05
   hover:
     observer: HGDO
-    hgdo_epsilon: 0.015
-    uio_bandwidth_rad_s: 80.0
+    hgdo:
+      epsilon: 0.015
+      alpha_1: 2.0
+      alpha_2: 1.0
+      innovation_limit_m_s: 0.5
+      disturbance_limit_m_s2: 5.0
+      disturbance_rate_limit_m_s3: 20.0
+      startup_ramp_s: 0.25
+    uio:
+      bandwidth_rad_s: 80.0
+      disturbance_limit_m_s2: 5.0
+      disturbance_rate_limit_m_s3: 20.0
+      startup_ramp_s: 0.25
   moving:
     observer: UIO
-    hgdo_epsilon: 0.020
-    uio_bandwidth_rad_s: 70.0
     drag_xy_s_inv: 1.0601694155773649
-    hgdo_output_gain: 1.17
-    uio_output_gain: 1.50
+    hgdo:
+      epsilon: 0.020
+      alpha_1: 2.0
+      alpha_2: 1.0
+      innovation_limit_m_s: 0.5
+      disturbance_limit_m_s2: 5.0
+      disturbance_rate_limit_m_s3: 20.0
+      startup_ramp_s: 0.25
+      baseline_tau_s: 0.1
+      output_gain: 1.17
+    uio:
+      bandwidth_rad_s: 70.0
+      disturbance_limit_m_s2: 5.0
+      disturbance_rate_limit_m_s3: 20.0
+      startup_ramp_s: 0.25
+      baseline_tau_s: 0.2
+      output_gain: 1.50
+    calibration:
+      baseline_warmup_s: 1.0
+      baseline_residual_gate_m_s2: 0.20
 
 aegis:
   maximum_compensation_m_s2: 0.5
+  allow_backup: true
   hover_gain: 0.3
   moving_gain: 1.2
   moving_fast_gain: 0.4
@@ -46,3 +165,15 @@ aegis:
   moving_binary_confidence: false
   moving_confidence_exponent: 0.25
   moving_velocity_feedback_gain_s_inv: 0.5
+  observer_quality_min: 0.5
+  single_observer_agreement: 0.7
+  disagreement_limit_m_s2: 0.5
+  observer_norm_limit_m_s2: 5.0
+  stale_limit_s: 0.03
+  confidence_rise_per_s: 2.0
+  confidence_fall_per_s: 10.0
+  acceleration_axis_limit_m_s2: 1.5
+  acceleration_norm_limit_m_s2: 2.0
+  acceleration_rate_limit_m_s3: 5.0
+  filter_alpha: 1.0
+  update_hz: 100.0

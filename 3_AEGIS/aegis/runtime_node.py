@@ -165,6 +165,10 @@ class AegisShadowNode(Node):
                 )),
             ).value
         )
+        update_hz = float(self.declare_parameter(
+            "update_hz", float(os.environ.get("AEGIS_UPDATE_HZ", "100.0")),
+        ).value)
+        dt_s = 1.0 / update_hz
         self.namespace_name = namespace
         self.mode = mode
         self.engine = AegisEngine(
@@ -181,6 +185,41 @@ class AegisShadowNode(Node):
                 moving_velocity_feedback_gain_s_inv=(
                     moving_velocity_feedback_gain_s_inv
                 ),
+                allow_backup=_boolean(os.environ.get("AEGIS_ALLOW_BACKUP", "1")),
+                observer_quality_min=float(os.environ.get(
+                    "AEGIS_OBSERVER_QUALITY_MIN", "0.5",
+                )),
+                single_observer_agreement=float(os.environ.get(
+                    "AEGIS_SINGLE_OBSERVER_AGREEMENT", "0.7",
+                )),
+                disagreement_limit_m_s2=float(os.environ.get(
+                    "AEGIS_DISAGREEMENT_LIMIT_M_S2", "0.5",
+                )),
+                observer_norm_limit_m_s2=float(os.environ.get(
+                    "AEGIS_OBSERVER_NORM_LIMIT_M_S2", "5.0",
+                )),
+                stale_limit_s=float(os.environ.get(
+                    "AEGIS_STALE_LIMIT_S", "0.03",
+                )),
+                confidence_rise_per_s=float(os.environ.get(
+                    "AEGIS_CONFIDENCE_RISE_PER_S", "2.0",
+                )),
+                confidence_fall_per_s=float(os.environ.get(
+                    "AEGIS_CONFIDENCE_FALL_PER_S", "10.0",
+                )),
+                acceleration_axis_limit_m_s2=float(os.environ.get(
+                    "AEGIS_ACCELERATION_AXIS_LIMIT_M_S2", "1.5",
+                )),
+                acceleration_norm_limit_m_s2=float(os.environ.get(
+                    "AEGIS_ACCELERATION_NORM_LIMIT_M_S2", "2.0",
+                )),
+                acceleration_rate_limit_m_s3=float(os.environ.get(
+                    "AEGIS_ACCELERATION_RATE_LIMIT_M_S3", "5.0",
+                )),
+                filter_alpha=float(os.environ.get(
+                    "AEGIS_FILTER_ALPHA", "1.0",
+                )),
+                dt_s=dt_s,
             )
         )
         self.aura: dict[str, str] = {}
@@ -263,7 +302,7 @@ class AegisShadowNode(Node):
             lambda message: setattr(self, "allocator", message),
             PX4_QOS,
         )
-        self.create_timer(0.01, self._update)
+        self.create_timer(dt_s, self._update)
 
     def _aura_callback(self, message: DiagnosticArray) -> None:
         self.aura = _diagnostic_values(message)

@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import csv
 import math
+import os
 from pathlib import Path
 
 
@@ -90,6 +91,7 @@ def main() -> None:
     parser.add_argument("--condition", choices=("BASELINE", "PIPELINE"), required=True)
     parser.add_argument("--parameters", default="")
     args = parser.parse_args()
+    refresh_ms = int(os.environ.get("PIPELINE_LIVE_PLOT_REFRESH_MS", "500"))
 
     import tkinter as tk
     from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
@@ -189,7 +191,7 @@ def main() -> None:
         )
         figure.tight_layout()
         canvas.draw()
-        window.after(500, update)
+        window.after(refresh_ms, update)
 
     update()
     window.mainloop()

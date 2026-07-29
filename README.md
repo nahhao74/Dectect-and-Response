@@ -1,114 +1,184 @@
 # Detect and Respond Module
 
-Pipeline ROS 2 giúp UAV nhận biết gió, ước lượng nhiễu và bù gia tốc khi bay
-`vx`, `vy` hoặc kết hợp `vx_vy`.
-
-## Vai trò các stage
+Pipeline ROS 2 cho UAV Sparrow 6CAM: AURA phát hiện gió, WISE ước lượng nhiễu
+và AEGIS sinh gia tốc bù để PX4 bám vận tốc tốt hơn.
 
 ```text
-PX4 state + velocity reference
-             |
-             v
- AURA -- phát hiện gió, confidence và data quality
-             |
-             v
- WISE -- ước lượng disturbance NED bằng HGDO/UIO
-             |
-             v
- AEGIS -- tạo acceleration feed-forward + velocity damping
-             |
-             v
- PX4 giữ nguyên velocity setpoint và thực thi lệnh bù
+PX4 + velocity reference
+        |
+        v
+ AURA: wind detection + confidence
+        |
+        v
+ WISE: disturbance estimate NED
+        |
+        v
+ AEGIS: feed-forward + velocity damping + safety limits
+        |
+        v
+ Collector chèn acceleration vào TrajectorySetpoint của PX4
 ```
 
-| Stage | ROS 2 package | Vai trò |
+| Stage | Package | Tài liệu |
 |---|---|---|
-| [AURA](1_AURA/README.md) | `aura_data_acquisition` | Thu thập dữ liệu, tạo scenario và phát hiện gió runtime |
-| [WISE](2_WISE/README.md) | `wise_observer` | Ước lượng vector nhiễu theo NED |
-| [AEGIS](3_AEGIS/README.md) | `aegis_control` | Sinh lệnh bù có giới hạn và tạo báo cáo/biểu đồ |
+| AURA | `aura_data_acquisition` | [1_AURA/README.md](1_AURA/README.md) |
+| WISE | `wise_observer` | [2_WISE/README.md](2_WISE/README.md) |
+| AEGIS | `aegis_control` | [3_AEGIS/README.md](3_AEGIS/README.md) |
 
-Checkpoint hiện tại là `random-xy-v1`; thông số, kết quả và checksum nằm trong
-[PIPELINE_STATUS.md](PIPELINE_STATUS.md). Checkpoint này không dùng map corridor.
+Checkpoint hiện tại là `random-xy-v1`, chỉ đánh giá `vx`, `vy`, `vx_vy` và
+không dùng map corridor. Xem [PIPELINE_STATUS.md](PIPELINE_STATUS.md).
 
-## Cấu trúc repository
-
-```text
-Detect_and_Respond_Module/
-├── 1_AURA/                 # detection, acquisition và scenario
-├── 2_WISE/                 # disturbance observers
-├── 3_AEGIS/                # compensation, validation và visualization
-├── config/
-│   └── pipeline_runtime.yaml
-├── scripts/
-│   ├── pipeline_config.py
-│   ├── run_full_pipeline_comparison.sh
-│   └── stop_pipeline.sh
-└── PIPELINE_STATUS.md       # checkpoint đã khóa
-```
-
-`1_AURA/data/raw/` chứa campaign bất biến. Không sửa hoặc xóa thủ công.
-
-## Chuẩn bị và build
-
-Chạy từ workspace `/home/nahhao74/px4_ros2_ws`:
+## 1. Clone đúng vị trí
 
 ```bash
+mkdir -p ~/px4_ros2_ws
+cd ~/px4_ros2_ws
+git clone https://github.com/nahhao74/Dectect-and-Response.git \
+  Detect_and_Respond_Module
+cd Detect_and_Respond_Module
+```
+
+PX4-Autopilot phải tồn tại và đã build SITL với model `sparrow_6cam`. ROS 2
+Jazzy, Gazebo Harmonic, `px4_msgs`, `ros_gz_*`, NumPy, PyYAML, Matplotlib và
+Tkinter phải có sẵn trên máy.
+
+## 2. Cấu hình duy nhất
+
+Mọi tham số runtime nằm trong [config/pipeline_runtime.yaml](config/pipeline_runtime.yaml).
+Sau khi clone, tối thiểu sửa:
+
+```yaml
+paths:
+  workspace_root: /home/<user>/px4_ros2_ws
+  px4_root: /home/<user>/PX4-Autopilot
+```
+
+Các nhóm cấu hình:
+
+| Nhóm | Điều khiển |
+|---|---|
+| `paths`, `network` | workspace, PX4, runtime directory, ROS domain và DDS agent |
+| `runtime` | mode, profile, stage, scenario và campaign HOVER tham chiếu |
+| `simulation.vehicle/rates` | model, khối lượng, độ cao và tần số collection |
+| `simulation.wind` | giới hạn và override lực/hướng gió |
+| `simulation.motion` | override `vx`, `vy`, yaw-rate và thời lượng scenario |
+| `simulation.collection/safety` | timeout, recenter và safety envelope |
+| `simulation.visualization` | Gazebo GUI, Tk plot, RViz và refresh period |
+| `aura` | mode manager và detector HOVER/MOVING |
+| `wise` | HGDO, UIO, drag và moving calibration |
+| `aegis` | gains, confidence, observer gates và acceleration limits |
+
+Giá trị `null` trong `simulation.wind` hoặc `simulation.motion` giữ nguyên giá
+trị riêng của từng scenario. Đặt số cụ thể sẽ ghi đè mọi scenario trong
+campaign mới. Baseline và pipeline vẫn nhận cùng snapshot đã ghi đè.
+
+Kiểm tra schema/range mà không chạy ROS:
+
+```bash
+python3 scripts/pipeline_config.py --check
+```
+
+Loader tạo một AURA collection config tạm tại
+`/tmp/detect_response_aura_collection.yaml`; người dùng không cần chỉnh file
+tạm này.
+
+## 3. Build ROS 2 packages
+
+```bash
+cd ~/px4_ros2_ws
 source /opt/ros/jazzy/setup.bash
 colcon build --symlink-install --packages-select \
   aura_data_acquisition wise_observer aegis_control
 source install/setup.bash
 ```
 
-Kiểm tra config:
+Cảnh báo stale hook `px4_lut_uav/.../pythonpath_develop.sh` không thuộc pipeline
+này nếu ba package trên vẫn build thành công.
+
+## 4. Preflight
 
 ```bash
 cd ~/px4_ros2_ws/Detect_and_Respond_Module
-python3 scripts/pipeline_config.py --check
+source /opt/ros/jazzy/setup.bash
+source ~/px4_ros2_ws/install/setup.bash
+eval "$(python3 scripts/pipeline_config.py)"
+
+ros2 run aura_data_acquisition aura_preflight \
+  --config "$AURA_COLLECTION_CONFIG" \
+  --scenario-dir "$PIPELINE_SCENARIO_DIR" \
+  --profile "$PIPELINE_PROFILE"
 ```
 
-## Chạy paired comparison có Gazebo và biểu đồ Tkinter
+Chỉ chạy campaign khi kết quả là `AURA_PREFLIGHT_PASS`.
 
-Mỗi tên campaign chỉ được dùng một lần vì raw data là immutable:
+## 5. Chạy paired baseline/pipeline
+
+Tên campaign phải mới vì `1_AURA/data/raw/` là immutable:
 
 ```bash
 cd ~/px4_ros2_ws/Detect_and_Respond_Module
-
-PIPELINE_COMPARE_MOVING_SCENARIOS="$PWD/1_AURA/artifacts/current/random_xy_shadow_scenarios_04" \
 scripts/run_full_pipeline_comparison.sh \
-  --moving-only --gazebo --plot --no-rviz <campaign_moi>
+  --moving-only random_xy_<ten_moi>
 ```
 
-Runner lần lượt chạy baseline và pipeline trên cùng scenario. Tkinter hiển thị
-runtime; cuối campaign tạo comparison JSON, HTML và 12 ảnh paired PNG tại:
+Theo config mặc định, Gazebo và Tkinter plot mở trực tiếp, RViz tắt. CLI có thể
+ghi đè GUI mà không sửa YAML:
 
 ```text
-3_AEGIS/artifacts/current/reports/
+--gazebo / --no-gazebo
+--plot   / --no-plot
+--rviz   / --no-rviz
+--visual-only             chỉ dựng lại report/ảnh từ campaign đã có
 ```
 
-Tạo lại report/ảnh từ campaign đã có mà không chạy Gazebo:
+Ví dụ không mở GUI:
 
 ```bash
-PIPELINE_COMPARE_MOVING_SCENARIOS="$PWD/1_AURA/artifacts/current/random_xy_shadow_scenarios_04" \
 scripts/run_full_pipeline_comparison.sh \
-  --visual-only --moving-only --plot --no-rviz <campaign_da_co>
+  --moving-only --no-gazebo --no-plot --no-rviz random_xy_headless_01
 ```
 
-Dừng toàn bộ process pipeline:
+## 6. Ví dụ thay đổi mô phỏng
+
+Một lực 1.5 N theo hướng trái body-FLU và lệnh bay chéo cố định:
+
+```yaml
+simulation:
+  wind:
+    force_override_n: 1.5
+    direction_override_deg: 90.0
+    maximum_force_n: 3.0
+  motion:
+    vx_override_m_s: 0.5
+    vy_override_m_s: 0.5
+    yaw_rate_override_rad_s: 0.0
+    settle_override_s: 3.0
+    evaluate_override_s: 12.0
+    recovery_override_s: 4.0
+```
+
+Quy ước body FLU: `+vx` tiến, `-vx` lùi, `+vy` trái, `-vy` phải. Hướng gió
+`0°` là tiến, `90°` là trái. State và disturbance runtime dùng NED.
+
+## 7. Kết quả
+
+```text
+1_AURA/data/raw/<campaign>_moving_baseline/
+1_AURA/data/raw/<campaign>_moving_pipeline/
+3_AEGIS/artifacts/current/reports/<campaign>_comparison_report.json
+3_AEGIS/artifacts/current/reports/<campaign>_response.html
+3_AEGIS/artifacts/current/reports/<campaign>_paired_response_plots/*.png
+```
+
+Tkinter hiển thị force, velocity reference/measured và velocity error trong
+lúc chạy. Sau cùng, mỗi scenario có một ảnh paired baseline/pipeline.
+
+## 8. Dừng pipeline
 
 ```bash
 scripts/stop_pipeline.sh
 ```
 
-## Quy ước chuyển động
-
-- `+vx`: tiến, `-vx`: lùi.
-- `+vy`: trái, `-vy`: phải.
-- `vx_vy`: chuyển động chéo.
-- Lực scenario dùng body FLU; trạng thái và disturbance runtime dùng NED.
-- Scenario paired giữ cùng lực, hướng, vehicle và spawn cho baseline/pipeline.
-
-## Giới hạn checkpoint
-
-`random-xy-v1` đã xác nhận cải thiện velocity response. Sai số vị trí XY vẫn
-tích lũy khoảng 2 m tại cuối hành trình, vì vậy chưa tuyên bố đạt position
-tracking.
+Checkpoint hiện tại cải thiện velocity RMS 8.746% trên toàn cửa sổ và 17.709%
+khi gió active. Position endpoint RMS vẫn khoảng 2.03 m; chưa tuyên bố đạt
+position tracking.

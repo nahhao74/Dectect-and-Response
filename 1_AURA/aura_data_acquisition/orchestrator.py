@@ -73,6 +73,54 @@ def _apply_wind_override(
     return document
 
 
+def _apply_motion_override(
+    document: dict[str, Any],
+    vx_m_s: float | None,
+    vy_m_s: float | None,
+    yaw_rate_rad_s: float | None,
+    settle_s: float | None,
+    evaluate_s: float | None,
+    recovery_s: float | None,
+) -> dict[str, Any]:
+    if all(value is None for value in (
+        vx_m_s, vy_m_s, yaw_rate_rad_s, settle_s, evaluate_s, recovery_s,
+    )):
+        return document
+    for scenario in document.get("scenarios", []):
+        command = scenario.setdefault("command_body_flu", {})
+        if vx_m_s is not None:
+            command["vx_m_s"] = vx_m_s
+        if vy_m_s is not None:
+            command["vy_m_s"] = vy_m_s
+        if yaw_rate_rad_s is not None:
+            command["yaw_rate_rad_s"] = yaw_rate_rad_s
+        if vx_m_s is not None or vy_m_s is not None:
+            vx = float(command.get("vx_m_s", 0.0))
+            vy = float(command.get("vy_m_s", 0.0))
+            scenario["command_profiles"] = {}
+            scenario["command_profile_kind"] = "constant"
+            scenario["command_speed_m_s"] = math.hypot(vx, vy)
+            scenario["command_direction_deg"] = math.degrees(
+                math.atan2(vy, vx),
+            ) % 360.0
+        for key, value in (
+            ("settle_seconds", settle_s),
+            ("evaluate_seconds", evaluate_s),
+            ("recovery_seconds", recovery_s),
+        ):
+            if value is not None:
+                scenario[key] = value
+    document["runtime_motion_override"] = {
+        "vx_m_s": vx_m_s,
+        "vy_m_s": vy_m_s,
+        "yaw_rate_rad_s": yaw_rate_rad_s,
+        "settle_s": settle_s,
+        "evaluate_s": evaluate_s,
+        "recovery_s": recovery_s,
+    }
+    return document
+
+
 VOLATILE_PX4_PARAMETERS = {
     b"COM_FLIGHT_UUID",
     b"LND_FLIGHT_T_HI",
@@ -388,6 +436,21 @@ def collect_campaign(
                 document,
                 float(force_text) if force_text is not None else None,
                 float(direction_text) if direction_text is not None else None,
+            )
+            motion_values = [
+                os.environ.get(name) for name in (
+                    "AURA_VX_OVERRIDE_M_S",
+                    "AURA_VY_OVERRIDE_M_S",
+                    "AURA_YAW_RATE_OVERRIDE_RAD_S",
+                    "AURA_SETTLE_OVERRIDE_S",
+                    "AURA_EVALUATE_OVERRIDE_S",
+                    "AURA_RECOVERY_OVERRIDE_S",
+                )
+            ]
+            document = _apply_motion_override(
+                document,
+                *(float(value) if value is not None else None
+                  for value in motion_values),
             )
             target = campaign_config_dir / spec.scenario_file
             write_yaml(target, document)

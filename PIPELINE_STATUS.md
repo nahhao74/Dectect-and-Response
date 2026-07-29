@@ -14,6 +14,9 @@ Ngày chốt: 2026-07-29
 
 Config: `config/pipeline_runtime.yaml`
 
+Schema `2` là nguồn cấu hình duy nhất cho đường dẫn máy, collection/safety,
+AURA detector, WISE observers, AEGIS compensation và simulation/visualization.
+
 ```yaml
 aegis:
   maximum_compensation_m_s2: 0.5
@@ -58,10 +61,10 @@ position tracking.
 ## Dấu vân tay checkpoint
 
 ```text
-pipeline_runtime.yaml  b187916f97d3bbcaf2b6db921c5713ff6e31bd6820e41ea3e3fd38eab4ee34af
+pipeline_runtime.yaml  45f52a440d47f4839edd05b21debe274a90d86da49f7dcbab8b7ad8b07a0534a
 scenario YAML          8773b0dfde44aaae4520199c6acb34288d305625f0c1676dce8647abc7aebe67
 comparison report      a63bc14a6531e60eb85cecf9da99b4a06d3b4ab95a6d7df26017837ee00e087e
-source tree             7cde7bd3423eb6dd316af3528c1f3e71fea38868f77e11e1fd0afa2f0122ab9d
+source tree             b12dd3c12e6a093f0a01d804f3bdb3f04de559ef106eaec9f55b5589f4fb1cf5
 ```
 
 `source tree` bao phủ toàn bộ file trong repository ngoại trừ dữ liệu,

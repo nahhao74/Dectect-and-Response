@@ -2,7 +2,10 @@ from pathlib import Path
 
 import yaml
 
-from aura_data_acquisition.orchestrator import _apply_wind_override
+from aura_data_acquisition.orchestrator import (
+    _apply_motion_override,
+    _apply_wind_override,
+)
 from aura_data_acquisition.scenario_builder import (
     MOVING_COMMAND_PROFILES,
     MOVING_SPEEDS_M_S,
@@ -30,6 +33,34 @@ def test_runtime_wind_override_preserves_direction_and_updates_snapshot():
     ]
     assert result["scenarios"][0]["force_level_n"] == 2.0
     assert result["disturbance_envelope"]["generated_maximum_force_n"] == 2.0
+
+
+def test_runtime_motion_override_updates_command_and_timing():
+    document = {"scenarios": [{
+        "command_body_flu": {
+            "vx_m_s": 0.65, "vy_m_s": 0.0, "yaw_rate_rad_s": 0.0,
+        },
+        "command_profiles": {"vx": {"type": "trapezoid"}},
+        "settle_seconds": 3.0,
+        "evaluate_seconds": 12.0,
+        "recovery_seconds": 4.0,
+    }]}
+
+    result = _apply_motion_override(
+        document, 0.4, -0.3, 0.1, 2.0, 10.0, 3.0,
+    )
+    scenario = result["scenarios"][0]
+
+    assert scenario["command_body_flu"] == {
+        "vx_m_s": 0.4, "vy_m_s": -0.3, "yaw_rate_rad_s": 0.1,
+    }
+    assert scenario["command_speed_m_s"] == 0.5
+    assert scenario["command_profile_kind"] == "constant"
+    assert scenario["command_profiles"] == {}
+    assert (
+        scenario["settle_seconds"], scenario["evaluate_seconds"],
+        scenario["recovery_seconds"],
+    ) == (2.0, 10.0, 3.0)
 
 
 def test_scenarios_are_wind_only(tmp_path: Path):

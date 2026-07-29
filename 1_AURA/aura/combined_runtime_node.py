@@ -3,6 +3,7 @@ from __future__ import annotations
 import math
 import os
 import time
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -84,7 +85,9 @@ class AuraCombinedRuntimeNode(Node):
         ).value)
         model_config = Path(str(self.declare_parameter(
             "model_config",
-            str(package_share() / "config/model.yaml"),
+            os.environ.get(
+                "AURA_MODEL_CONFIG", str(package_share() / "config/model.yaml"),
+            ),
         ).value)).expanduser().resolve()
         if not artifacts:
             raise ValueError("artifacts_dir parameter is required")
@@ -101,16 +104,68 @@ class AuraCombinedRuntimeNode(Node):
             )
         artifacts_dir = Path(artifacts).expanduser().resolve()
         self.namespace_name = namespace
-        self.hover_detector = HoverTwoRateDetector(
-            load_hover_runtime_config(artifacts_dir),
+        hover = load_hover_runtime_config(artifacts_dir)
+        hover = replace(
+            hover,
+            warmup_s=float(os.environ.get("AURA_HOVER_WARMUP_S", hover.warmup_s)),
+            fast_threshold=float(os.environ.get(
+                "AURA_HOVER_FAST_THRESHOLD", hover.fast_threshold,
+            )),
+            persistent_decay=float(os.environ.get(
+                "AURA_HOVER_PERSISTENT_DECAY", hover.persistent_decay,
+            )),
+            persistent_kappa=float(os.environ.get(
+                "AURA_HOVER_PERSISTENT_KAPPA", hover.persistent_kappa,
+            )),
+            persistent_clip=float(os.environ.get(
+                "AURA_HOVER_PERSISTENT_CLIP", hover.persistent_clip,
+            )),
+            persistent_threshold=float(os.environ.get(
+                "AURA_HOVER_PERSISTENT_THRESHOLD", hover.persistent_threshold,
+            )),
+            clear_dwell_s=float(os.environ.get(
+                "AURA_HOVER_CLEAR_DWELL_S", hover.clear_dwell_s,
+            )),
         )
-        self.moving_detector = MovingFastDetector(
-            load_moving_runtime_config(artifacts_dir),
+        moving = load_moving_runtime_config(artifacts_dir)
+        moving = replace(
+            moving,
+            warmup_s=float(os.environ.get("AURA_MOVING_WARMUP_S", moving.warmup_s)),
+            fast_threshold=float(os.environ.get(
+                "AURA_MOVING_FAST_THRESHOLD", moving.fast_threshold,
+            )),
+            clear_dwell_s=float(os.environ.get(
+                "AURA_MOVING_CLEAR_DWELL_S", moving.clear_dwell_s,
+            )),
+            transition_scale=float(os.environ.get(
+                "AURA_MOVING_TRANSITION_SCALE", moving.transition_scale,
+            )),
         )
-        self.mode_manager = ModeManager(
-            load_mode_manager_config(model_config),
+        mode_config = load_mode_manager_config(model_config)
+        mode_config = replace(
+            mode_config,
+            hover_max_speed_m_s=float(os.environ.get(
+                "AURA_MODE_HOVER_MAX_SPEED_M_S", mode_config.hover_max_speed_m_s,
+            )),
+            moving_min_speed_m_s=float(os.environ.get(
+                "AURA_MODE_MOVING_MIN_SPEED_M_S", mode_config.moving_min_speed_m_s,
+            )),
+            enter_samples=int(os.environ.get(
+                "AURA_MODE_ENTER_SAMPLES", mode_config.enter_samples,
+            )),
+            exit_samples=int(os.environ.get(
+                "AURA_MODE_EXIT_SAMPLES", mode_config.exit_samples,
+            )),
+            startup_mode=FlightModeXY(os.environ.get(
+                "AURA_MODE_STARTUP_MODE", mode_config.startup_mode.value,
+            )),
         )
-        self.transition_gate = ReferenceTransitionGate()
+        self.hover_detector = HoverTwoRateDetector(hover)
+        self.moving_detector = MovingFastDetector(moving)
+        self.mode_manager = ModeManager(mode_config)
+        self.transition_gate = ReferenceTransitionGate(float(os.environ.get(
+            "AURA_MOVING_REFERENCE_TRANSITION_FILTER_TAU_S", "0.15",
+        )))
         self.mode = self.mode_manager.mode
         self.mode_transition_pending = False
         self.mode_entered_s = time.monotonic()

@@ -5,17 +5,20 @@ MODULE_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 WS_ROOT="$(cd "$MODULE_ROOT/.." && pwd)"
 CONFIG="${PIPELINE_CONFIG:-$MODULE_ROOT/config/pipeline_runtime.yaml}"
 VISUAL_ONLY=0
-NO_RVIZ=0
+NO_RVIZ=-1
 MOVING_ONLY=0
-GAZEBO_GUI=0
-RESPONSE_PLOT=0
+GAZEBO_GUI=-1
+RESPONSE_PLOT=-1
 while [[ "${1:-}" == --* ]]; do
   case "$1" in
     --visual-only) VISUAL_ONLY=1 ;;
     --no-rviz) NO_RVIZ=1 ;;
+    --rviz) NO_RVIZ=0 ;;
     --moving-only) MOVING_ONLY=1 ;;
     --gazebo) GAZEBO_GUI=1 ;;
+    --no-gazebo) GAZEBO_GUI=0 ;;
     --plot) RESPONSE_PLOT=1 ;;
+    --no-plot) RESPONSE_PLOT=0 ;;
     *) echo "Unknown option: $1" >&2; exit 2 ;;
   esac
   shift
@@ -26,10 +29,13 @@ REPORT="$MODULE_ROOT/3_AEGIS/artifacts/current/reports/${PREFIX}_comparison_repo
 PLOT="$MODULE_ROOT/3_AEGIS/artifacts/current/reports/${PREFIX}_response.html"
 PAIRED_PLOTS="$MODULE_ROOT/3_AEGIS/artifacts/current/reports/${PREFIX}_paired_response_plots"
 HOVER_SCENARIOS="$MODULE_ROOT/1_AURA/scenarios"
-MOVING_SCENARIOS="${PIPELINE_COMPARE_MOVING_SCENARIOS:-$MODULE_ROOT/1_AURA/artifacts/current/moving_shadow_scenarios_01}"
 
 source /opt/ros/jazzy/setup.bash
 eval "$(python3 "$MODULE_ROOT/scripts/pipeline_config.py" "$CONFIG")"
+MOVING_SCENARIOS="${PIPELINE_COMPARE_MOVING_SCENARIOS:-$PIPELINE_SCENARIO_DIR}"
+(( GAZEBO_GUI < 0 )) && GAZEBO_GUI="$PIPELINE_GAZEBO_GUI"
+(( RESPONSE_PLOT < 0 )) && RESPONSE_PLOT="$PIPELINE_LIVE_PLOT"
+(( NO_RVIZ < 0 )) && NO_RVIZ=$((1 - PIPELINE_RVIZ))
 
 cd "$WS_ROOT"
 colcon build --symlink-install --packages-select \
@@ -113,7 +119,8 @@ run_case() (
 
   echo "PIPELINE_CASE_START=$campaign mode=$mode active=$active"
   ros2 run aura_data_acquisition aura_collect \
-    --profile core --campaign-id "$campaign" --stages "$stage" \
+    --config "$AURA_COLLECTION_CONFIG" \
+    --profile "$PIPELINE_PROFILE" --campaign-id "$campaign" --stages "$stage" \
     --raw-only --scenario-dir "$scenarios" &
   collect_pid=$!
 
@@ -218,7 +225,7 @@ HOVER_PIPELINE="${PREFIX}_hover_pipeline"
 MOVING_BASELINE="${PREFIX}_moving_baseline"
 MOVING_PIPELINE="${PREFIX}_moving_pipeline"
 if (( MOVING_ONLY )); then
-  REFERENCE_PREFIX="${PIPELINE_COMPARE_REFERENCE_PREFIX:-full_pipeline_effectiveness_01}"
+  REFERENCE_PREFIX="${PIPELINE_COMPARE_REFERENCE_PREFIX:-$PIPELINE_HOVER_REFERENCE_PREFIX}"
   HOVER_BASELINE="${REFERENCE_PREFIX}_hover_baseline"
   HOVER_PIPELINE="${REFERENCE_PREFIX}_hover_pipeline"
 fi
@@ -228,7 +235,7 @@ if (( ! VISUAL_ONLY )); then
     run_case HOVER 0 "$HOVER_BASELINE" 03_hover_wind "$HOVER_SCENARIOS"
     run_case HOVER 1 "$HOVER_PIPELINE" 03_hover_wind "$HOVER_SCENARIOS"
   fi
-  run_case MOVING 0 "$MOVING_BASELINE" 05_validation "$MOVING_SCENARIOS"
+  run_case MOVING 0 "$MOVING_BASELINE" "$PIPELINE_STAGE" "$MOVING_SCENARIOS"
   [[ "$(
     find "$MOVING_SCENARIOS" -type f -name '*.yaml' -print0 |
       sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1
@@ -236,7 +243,7 @@ if (( ! VISUAL_ONLY )); then
     echo "MOVING_SCENARIOS_CHANGED_BETWEEN_PAIR=1" >&2
     exit 2
   }
-  run_case MOVING 1 "$MOVING_PIPELINE" 05_validation "$MOVING_SCENARIOS"
+  run_case MOVING 1 "$MOVING_PIPELINE" "$PIPELINE_STAGE" "$MOVING_SCENARIOS"
 fi
 
 for campaign in "$HOVER_BASELINE" "$HOVER_PIPELINE" \
