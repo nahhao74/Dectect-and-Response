@@ -1,0 +1,254 @@
+{
+  "status": "WISE_MOVING_OBSERVER_BASELINE_PASS",
+  "pass": true,
+  "scope": {
+    "mode": "MOVING",
+    "hover_modified": false
+  },
+  "physical_model_modified": false,
+  "drag_calibration": {
+    "linear_drag_xy_s_inv": 1.0601694155773649,
+    "samples": 263734,
+    "scenario_streams": 108
+  },
+  "baseline_policy": "update only while AURA reports no wind; freeze in wind",
+  "acceptance": {
+    "minimum_event_recall": 0.8,
+    "maximum_active_vector_rmse_m_s2": 0.5,
+    "maximum_nominal_noise_rms_m_s2": 0.2,
+    "maximum_direction_error_median_deg": 20.0,
+    "maximum_saturation_fraction": 0.01
+  },
+  "selection_scope": "train nominal drag; validation selection; test holdout only",
+  "observers": {
+    "HGDO": {
+      "pass": true,
+      "candidate_count": 264,
+      "selected": {
+        "observer_config": {
+          "dt_s": 0.01,
+          "epsilon": 0.02,
+          "alpha_1": 2.0,
+          "alpha_2": 1.0,
+          "innovation_limit_m_s": 0.5,
+          "disturbance_limit_m_s2": 5.0,
+          "disturbance_rate_limit_m_s3": 20.0,
+          "startup_ramp_s": 0.25
+        },
+        "calibration": {
+          "dt_s": 0.01,
+          "baseline_tau_s": 0.1,
+          "output_gain": 4.0
+        },
+        "validation": {
+          "active_vector_rmse_m_s2": 0.283546748103389,
+          "nominal_noise_rms_m_s2": 0.09987245894851722,
+          "nominal_p95_m_s2": 0.19281007925603394,
+          "latency_median_ms": 109.86298649913806,
+          "direction_error_median_deg": 10.258048962642924,
+          "detected_events": 32,
+          "events": 32,
+          "event_recall": 1.0,
+          "event_projection_ratio_by_class_level": {
+            "wind_gust:medium": {
+              "events": 8,
+              "median": 1.4727211121903148,
+              "maximum": 1.6011683932340288
+            },
+            "wind_gust:strong": {
+              "events": 8,
+              "median": 1.0811457352640517,
+              "maximum": 1.2876088526319922
+            },
+            "wind_steady:medium": {
+              "events": 8,
+              "median": 1.2752995812799148,
+              "maximum": 1.6100899186052482
+            },
+            "wind_steady:strong": {
+              "events": 8,
+              "median": 1.0704562425215052,
+              "maximum": 1.1949258530555025
+            }
+          },
+          "saturation_fraction": 0.0045535244608101,
+          "samples": 60832
+        },
+        "validation_pass": true,
+        "development_holdout": {
+          "active_vector_rmse_m_s2": 0.26290387518199176,
+          "nominal_noise_rms_m_s2": 0.09542691926937383,
+          "nominal_p95_m_s2": 0.1781280205533043,
+          "latency_median_ms": 174.9912534996838,
+          "direction_error_median_deg": 11.234785622369749,
+          "detected_events": 24,
+          "events": 24,
+          "event_recall": 1.0,
+          "event_projection_ratio_by_class_level": {
+            "wind_gust:medium": {
+              "events": 4,
+              "median": 1.118042066582837,
+              "maximum": 1.2068571778067343
+            },
+            "wind_gust:strong": {
+              "events": 2,
+              "median": 0.9792009848084795,
+              "maximum": 1.0324834404337093
+            },
+            "wind_gust:weak": {
+              "events": 2,
+              "median": 2.027466585963383,
+              "maximum": 2.3897753715039953
+            },
+            "wind_ramp:medium": {
+              "events": 2,
+              "median": 1.355828088395179,
+              "maximum": 1.5557842149498884
+            },
+            "wind_ramp:strong": {
+              "events": 4,
+              "median": 1.136401584556981,
+              "maximum": 1.4183674346165298
+            },
+            "wind_ramp:weak": {
+              "events": 2,
+              "median": 1.916549278478408,
+              "maximum": 2.0203412274271484
+            },
+            "wind_steady:medium": {
+              "events": 2,
+              "median": 1.2742096713163074,
+              "maximum": 1.4946550282866253
+            },
+            "wind_steady:strong": {
+              "events": 2,
+              "median": 1.185702906357056,
+              "maximum": 1.269035485638696
+            },
+            "wind_steady:weak": {
+              "events": 4,
+              "median": 1.5728901286276753,
+              "maximum": 1.8120672003943108
+            }
+          },
+          "saturation_fraction": 0.0038798772468215696,
+          "samples": 45620
+        },
+        "development_holdout_pass": true
+      }
+    },
+    "UIO": {
+      "pass": true,
+      "candidate_count": 264,
+      "selected": {
+        "observer_config": {
+          "dt_s": 0.01,
+          "bandwidth_rad_s": 70.0,
+          "disturbance_limit_m_s2": 5.0,
+          "disturbance_rate_limit_m_s3": 20.0,
+          "startup_ramp_s": 0.25
+        },
+        "calibration": {
+          "dt_s": 0.01,
+          "baseline_tau_s": 0.2,
+          "output_gain": 4.0
+        },
+        "validation": {
+          "active_vector_rmse_m_s2": 0.2892790185751582,
+          "nominal_noise_rms_m_s2": 0.1289172733830402,
+          "nominal_p95_m_s2": 0.24573350259921053,
+          "latency_median_ms": 109.91618349999044,
+          "direction_error_median_deg": 10.997902812903865,
+          "detected_events": 32,
+          "events": 32,
+          "event_recall": 1.0,
+          "event_projection_ratio_by_class_level": {
+            "wind_gust:medium": {
+              "events": 8,
+              "median": 1.4949219802695581,
+              "maximum": 1.5718191399569568
+            },
+            "wind_gust:strong": {
+              "events": 8,
+              "median": 1.0675455626141601,
+              "maximum": 1.2214080506595393
+            },
+            "wind_steady:medium": {
+              "events": 8,
+              "median": 1.2663436060088678,
+              "maximum": 1.5877706988268454
+            },
+            "wind_steady:strong": {
+              "events": 8,
+              "median": 1.1144485988317197,
+              "maximum": 1.2078540167096299
+            }
+          },
+          "saturation_fraction": 0.0071179642293529724,
+          "samples": 60832
+        },
+        "validation_pass": true,
+        "development_holdout": {
+          "active_vector_rmse_m_s2": 0.272855223560196,
+          "nominal_noise_rms_m_s2": 0.11760447642105262,
+          "nominal_p95_m_s2": 0.22810156801727824,
+          "latency_median_ms": 149.99861449905438,
+          "direction_error_median_deg": 11.406551289202115,
+          "detected_events": 24,
+          "events": 24,
+          "event_recall": 1.0,
+          "event_projection_ratio_by_class_level": {
+            "wind_gust:medium": {
+              "events": 4,
+              "median": 1.1145624474422156,
+              "maximum": 1.2076683268590285
+            },
+            "wind_gust:strong": {
+              "events": 2,
+              "median": 1.0107795077977624,
+              "maximum": 1.0548316925842853
+            },
+            "wind_gust:weak": {
+              "events": 2,
+              "median": 1.9580816499299654,
+              "maximum": 2.4168282528764022
+            },
+            "wind_ramp:medium": {
+              "events": 2,
+              "median": 1.3603329498703747,
+              "maximum": 1.578950250386711
+            },
+            "wind_ramp:strong": {
+              "events": 4,
+              "median": 1.163846311064264,
+              "maximum": 1.4533410654818066
+            },
+            "wind_ramp:weak": {
+              "events": 2,
+              "median": 2.0364790794198906,
+              "maximum": 2.2047949958954582
+            },
+            "wind_steady:medium": {
+              "events": 2,
+              "median": 1.320374920288807,
+              "maximum": 1.5449494746328296
+            },
+            "wind_steady:strong": {
+              "events": 2,
+              "median": 1.1379617958489,
+              "maximum": 1.2185849943881053
+            },
+            "wind_steady:weak": {
+              "events": 4,
+              "median": 1.6811717096750698,
+              "maximum": 1.8416147026611804
+            }
+          },
+          "saturation_fraction": 0.006028057869355546,
+          "samples": 45620
+        },
+        "development_holdout_pass": true
+      }
+    }
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "bag": "/home/nahhao74/px4_ros2_ws/Detect_and_Respond_Module/3_AEGIS/data/closed_loop/aegis_moving_closed_loop_gain_03_02",
+  "failed_checks": [
+    "uav_a:aura_rate",
+    "uav_a:valid_compensation",
+    "uav_a:sign",
+    "uav_a:runtime",
+    "uav_a:moving_uio_selection",
+    "uav_a:moving_velocity_command",
+    "uav_a:moving_acceleration_applied",
+    "uav_b:aura_rate",
+    "uav_b:valid_compensation",
+    "uav_b:sign",
+    "uav_b:runtime",
+    "uav_b:moving_uio_selection",
+    "uav_b:moving_velocity_command",
+    "uav_b:moving_acceleration_applied"
+  ],
+  "metrics": {
+    "uav_a": {
+      "aegis_messages": 35259,
+      "aegis_rate_hz": 100.00004248772626,
+      "aura_messages": 0,
+      "aura_rate_hz": 0.0,
+      "compensation_messages": 35259,
+      "compensation_rate_hz": 100.00000982670353,
+      "deadline_misses_10ms": 0,
+      "finite_compensation": true,
+      "moving_setpoint": {
+        "finite_acceleration_messages": 0,
+        "finite_velocity_messages": 0,
+        "messages": 0,
+        "nonzero_acceleration_messages": 0,
+        "peak_acceleration_m_s2": 0.0
+      },
+      "preferred_observer": "UIO",
+      "preferred_selection_fraction": 0.0,
+      "px4_setpoint_published": false,
+      "raw_sign_checks": 0,
+      "raw_sign_pass_fraction": 0.0,
+      "runtime_average_ms": Infinity,
+      "runtime_outliers": [],
+      "runtime_p99_ms": Infinity,
+      "runtime_worst_ms": Infinity,
+      "startup_deadline_misses_10ms": 0,
+      "startup_runtime_worst_ms": 0.621072,
+      "valid_compensation_messages": 0,
+      "within_norm_limit": true
+    },
+    "uav_b": {
+      "aegis_messages": 35270,
+      "aegis_rate_hz": 99.99990466781126,
+      "aura_messages": 0,
+      "aura_rate_hz": 0.0,
+      "compensation_messages": 35270,
+      "compensation_rate_hz": 99.99988682143807,
+      "deadline_misses_10ms": 0,
+      "finite_compensation": true,
+      "moving_setpoint": {
+        "finite_acceleration_messages": 0,
+        "finite_velocity_messages": 0,
+        "messages": 0,
+        "nonzero_acceleration_messages": 0,
+        "peak_acceleration_m_s2": 0.0
+      },
+      "preferred_observer": "UIO",
+      "preferred_selection_fraction": 0.0,
+      "px4_setpoint_published": false,
+      "raw_sign_checks": 0,
+      "raw_sign_pass_fraction": 0.0,
+      "runtime_average_ms": Infinity,
+      "runtime_outliers": [],
+      "runtime_p99_ms": Infinity,
+      "runtime_worst_ms": Infinity,
+      "startup_deadline_misses_10ms": 0,
+      "startup_runtime_worst_ms": 1.8762159999999999,
+      "valid_compensation_messages": 0,
+      "within_norm_limit": true
+    }
+  },
+  "pass": false,
+  "scope": {
+    "mode": "MOVING",
+    "px4_adapter_enabled": true,
+    "px4_setpoint_published": false,
+    "shadow_mode": true
+  },
+  "status": "AEGIS_MOVING_CLOSED_LOOP_RUNTIME_FAIL"
+}

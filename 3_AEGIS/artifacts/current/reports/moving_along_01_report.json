@@ -1,0 +1,54 @@
+{
+  "status": "AEGIS_MOVING_ALONG_WIND_FAIL",
+  "wind_axis": "along",
+  "geometry": {
+    "wall_inner_half_width_m": 1.45,
+    "vehicle_collision_radius_m": 0.55,
+    "minimum_progress_m": 8.0,
+    "corridor_start_m": 2.0,
+    "corridor_end_m": 12.0
+  },
+  "baseline": {
+    "rows": 2689,
+    "evaluate_rows": 1792,
+    "maximum_lateral_center_m": 0.18317316472530365,
+    "minimum_wall_clearance_m": 0.7168268352746963,
+    "velocity_error_rms_m_s": 0.13875541760373078,
+    "along_track_velocity_error_rms_m_s": 0.13782826905870393,
+    "cross_track_velocity_error_rms_m_s": 0.016013561835745194,
+    "lateral_velocity_rms_m_s": 0.010748361500915554,
+    "horizontal_acceleration_rms_m_s2": 0.6293879896137772,
+    "hard_saturation_fraction": 0.0,
+    "initial_lateral_offset_m": 0.07873664796352386,
+    "initial_lateral_speed_m_s": 0.00528374221175909,
+    "longitudinal_progress_m": 10.416611671447754,
+    "wall_touched": false,
+    "reached_end": true,
+    "pass": false
+  },
+  "pipeline": {
+    "rows": 2687,
+    "evaluate_rows": 1791,
+    "maximum_lateral_center_m": 0.1413717418909073,
+    "minimum_wall_clearance_m": 0.7586282581090926,
+    "velocity_error_rms_m_s": 0.1415184029211378,
+    "along_track_velocity_error_rms_m_s": 0.14061502373984308,
+    "cross_track_velocity_error_rms_m_s": 0.01596475693497619,
+    "lateral_velocity_rms_m_s": 0.016283295470247143,
+    "horizontal_acceleration_rms_m_s2": 0.6683702886136718,
+    "hard_saturation_fraction": 0.0,
+    "initial_lateral_offset_m": 0.028417741879820824,
+    "initial_lateral_speed_m_s": 0.008881921879947186,
+    "longitudinal_progress_m": 10.031764701008797,
+    "wall_touched": false,
+    "reached_end": true,
+    "pass": true
+  },
+  "pipeline_improvement": {
+    "clearance_m": 0.04180142283439636,
+    "velocity_error_percent": -1.9912630188593972,
+    "cross_track_velocity_error_percent": 0.3047723003139913,
+    "lateral_velocity_percent": -51.49560673838631,
+    "along_track_velocity_error_percent": -2.0219035617085277
+  }
+}

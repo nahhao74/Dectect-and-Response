@@ -1,0 +1,9 @@
+update_hz: 100.0
+shadow_mode: true
+stale_limit_s: 0.03
+observer_quality_min: 0.5
+single_observer_agreement: 0.7
+disagreement_limit_m_s2: 0.5
+preferred_observer: HGDO
+selection_strategy: manual_test
+allow_backup: true

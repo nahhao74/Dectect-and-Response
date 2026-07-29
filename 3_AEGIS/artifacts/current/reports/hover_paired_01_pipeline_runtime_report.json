@@ -1,0 +1,74 @@
+{
+  "bag": "/home/nahhao74/px4_ros2_ws/Detect_and_Respond_Module/3_AEGIS/data/diagnostic/hover_paired_01_pipeline",
+  "failed_checks": [],
+  "metrics": {
+    "uav_a": {
+      "aegis_messages": 6199,
+      "aegis_rate_hz": 99.99838284193166,
+      "aura_messages": 12213,
+      "aura_rate_hz": 248.76786621547788,
+      "compensation_messages": 6199,
+      "compensation_rate_hz": 99.99828206170505,
+      "deadline_misses_10ms": 0,
+      "finite_compensation": true,
+      "moving_setpoint": {
+        "finite_acceleration_messages": 1742,
+        "finite_velocity_messages": 0,
+        "messages": 1747,
+        "nonzero_acceleration_messages": 174,
+        "peak_acceleration_m_s2": 0.07300955192743208
+      },
+      "preferred_observer": "HGDO",
+      "preferred_selection_fraction": 1.0,
+      "px4_setpoint_published": false,
+      "raw_sign_checks": 320,
+      "raw_sign_pass_fraction": 1.0,
+      "runtime_average_ms": 0.0961827815776738,
+      "runtime_outliers": [],
+      "runtime_p99_ms": 0.169952,
+      "runtime_worst_ms": 0.740252,
+      "startup_deadline_misses_10ms": 0,
+      "startup_runtime_worst_ms": 0.740252,
+      "valid_compensation_messages": 320,
+      "within_norm_limit": true
+    },
+    "uav_b": {
+      "aegis_messages": 6190,
+      "aegis_rate_hz": 99.99971976938897,
+      "aura_messages": 12188,
+      "aura_rate_hz": 248.74253781503666,
+      "compensation_messages": 6190,
+      "compensation_rate_hz": 99.99957954680906,
+      "deadline_misses_10ms": 0,
+      "finite_compensation": true,
+      "moving_setpoint": {
+        "finite_acceleration_messages": 1770,
+        "finite_velocity_messages": 0,
+        "messages": 1782,
+        "nonzero_acceleration_messages": 172,
+        "peak_acceleration_m_s2": 0.09471935071036547
+      },
+      "preferred_observer": "HGDO",
+      "preferred_selection_fraction": 1.0,
+      "px4_setpoint_published": false,
+      "raw_sign_checks": 335,
+      "raw_sign_pass_fraction": 1.0,
+      "runtime_average_ms": 0.09730756300484653,
+      "runtime_outliers": [],
+      "runtime_p99_ms": 0.17877099999999999,
+      "runtime_worst_ms": 0.634922,
+      "startup_deadline_misses_10ms": 0,
+      "startup_runtime_worst_ms": 0.634922,
+      "valid_compensation_messages": 335,
+      "within_norm_limit": true
+    }
+  },
+  "pass": true,
+  "scope": {
+    "mode": "HOVER",
+    "px4_adapter_enabled": true,
+    "px4_setpoint_published": false,
+    "shadow_mode": true
+  },
+  "status": "AEGIS_HOVER_CLOSED_LOOP_RUNTIME_PASS"
+}

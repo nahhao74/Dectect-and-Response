@@ -1,0 +1,49 @@
+{
+  "bag": "/home/nahhao74/px4_ros2_ws/Detect_and_Respond_Module/3_AEGIS/data/shadow/aegis_hover_runtime_shadow_06",
+  "failed_checks": [],
+  "metrics": {
+    "uav_a": {
+      "aegis_messages": 9571,
+      "aegis_rate_hz": 99.99983876253333,
+      "aura_messages": 19957,
+      "aura_rate_hz": 248.44796142305955,
+      "compensation_messages": 9571,
+      "compensation_rate_hz": 99.99969626013717,
+      "deadline_misses_10ms": 0,
+      "finite_compensation": true,
+      "px4_setpoint_published": false,
+      "raw_sign_checks": 674,
+      "raw_sign_pass_fraction": 1.0,
+      "runtime_average_ms": 0.09731028565458154,
+      "runtime_p99_ms": 0.146844,
+      "runtime_worst_ms": 0.314752,
+      "valid_compensation_messages": 674,
+      "within_norm_limit": true
+    },
+    "uav_b": {
+      "aegis_messages": 9570,
+      "aegis_rate_hz": 100.00015989941684,
+      "aura_messages": 18605,
+      "aura_rate_hz": 248.74551452670119,
+      "compensation_messages": 9570,
+      "compensation_rate_hz": 100.00014370414598,
+      "deadline_misses_10ms": 0,
+      "finite_compensation": true,
+      "px4_setpoint_published": false,
+      "raw_sign_checks": 573,
+      "raw_sign_pass_fraction": 1.0,
+      "runtime_average_ms": 0.10128014984326018,
+      "runtime_p99_ms": 0.155446,
+      "runtime_worst_ms": 0.359556,
+      "valid_compensation_messages": 573,
+      "within_norm_limit": true
+    }
+  },
+  "pass": true,
+  "scope": {
+    "mode": "HOVER",
+    "px4_setpoint_published": false,
+    "shadow_mode": true
+  },
+  "status": "AEGIS_HOVER_RUNTIME_SHADOW_PASS"
+}

@@ -1,0 +1,54 @@
+{
+  "status": "AEGIS_MOVING_HEADWIND_FAIL",
+  "wind_axis": "headwind",
+  "geometry": {
+    "wall_inner_half_width_m": 1.45,
+    "vehicle_collision_radius_m": 0.55,
+    "minimum_progress_m": 8.0,
+    "corridor_start_m": 2.0,
+    "corridor_end_m": 12.0
+  },
+  "baseline": {
+    "rows": 2689,
+    "evaluate_rows": 1792,
+    "maximum_lateral_center_m": 0.15474839508533478,
+    "minimum_wall_clearance_m": 0.7452516049146651,
+    "velocity_error_rms_m_s": 0.15614669836054917,
+    "along_track_velocity_error_rms_m_s": 0.1550635278755521,
+    "cross_track_velocity_error_rms_m_s": 0.018360112518397045,
+    "lateral_velocity_rms_m_s": 0.02246063249368602,
+    "horizontal_acceleration_rms_m_s2": 0.7488547958056265,
+    "hard_saturation_fraction": 0.0,
+    "initial_lateral_offset_m": 0.08115529268980026,
+    "initial_lateral_speed_m_s": 0.0071463133208453655,
+    "longitudinal_progress_m": 9.65370113402605,
+    "wall_touched": false,
+    "reached_end": true,
+    "pass": true
+  },
+  "pipeline": {
+    "rows": 2690,
+    "evaluate_rows": 1792,
+    "maximum_lateral_center_m": 0.17246416211128235,
+    "minimum_wall_clearance_m": 0.7275358378887176,
+    "velocity_error_rms_m_s": 0.14306701243824774,
+    "along_track_velocity_error_rms_m_s": 0.14031300150584983,
+    "cross_track_velocity_error_rms_m_s": 0.027936206908331672,
+    "lateral_velocity_rms_m_s": 0.04232299902776181,
+    "horizontal_acceleration_rms_m_s2": 0.7034077115749688,
+    "hard_saturation_fraction": 0.0,
+    "initial_lateral_offset_m": 0.05271480977535248,
+    "initial_lateral_speed_m_s": 0.05541207641363144,
+    "longitudinal_progress_m": 9.62395441904664,
+    "wall_touched": false,
+    "reached_end": true,
+    "pass": true
+  },
+  "pipeline_improvement": {
+    "clearance_m": -0.01771576702594757,
+    "velocity_error_percent": 8.376536974288053,
+    "cross_track_velocity_error_percent": -52.157057209422156,
+    "lateral_velocity_percent": -88.43191098763296,
+    "along_track_velocity_error_percent": 9.512569829792907
+  }
+}

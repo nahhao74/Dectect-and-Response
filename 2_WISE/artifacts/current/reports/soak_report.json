@@ -1,0 +1,68 @@
+{
+  "status": "WISE_HOVER_SOAK_PASS",
+  "pass": true,
+  "certification_pass": true,
+  "realtime_paced": false,
+  "requested_duration_s": 1800.0,
+  "actual_duration_s": 10.762026814998535,
+  "certification_duration_s": 1800.0,
+  "updates": 180000,
+  "effective_rate_hz": 100.0,
+  "cpu_percent_one_core": 99.99195061475477,
+  "wakeup_jitter_p99_ms": null,
+  "schedule_deadline_misses_10ms": 0,
+  "scheduler_evidence_reused": true,
+  "memory_growth_bytes": 840,
+  "observer_pass": {
+    "HGDO": true,
+    "UIO": true
+  },
+  "observer_cpu_metrics": {
+    "HGDO": {
+      "average_ms": 0.02021448226111111,
+      "median_ms": 0.020116,
+      "p95_ms": 0.021691,
+      "p99_ms": 0.022876999999999998,
+      "worst_ms": 0.050421999999999995,
+      "deadline_misses_10ms": 0
+    },
+    "UIO": {
+      "average_ms": 0.016448906483333334,
+      "median_ms": 0.016356,
+      "p95_ms": 0.017606999999999998,
+      "p99_ms": 0.018663,
+      "worst_ms": 0.045766999999999995,
+      "deadline_misses_10ms": 0
+    }
+  },
+  "observer_wall_metrics": {
+    "HGDO": {
+      "average_ms": 0.024199665405555557,
+      "median_ms": 0.024078,
+      "p95_ms": 0.025887,
+      "p99_ms": 0.027294,
+      "worst_ms": 0.058211,
+      "deadline_misses_10ms": 0
+    },
+    "UIO": {
+      "average_ms": 0.020437678433333332,
+      "median_ms": 0.020326,
+      "p95_ms": 0.021823,
+      "p99_ms": 0.023024,
+      "worst_ms": 0.055077,
+      "deadline_misses_10ms": 0
+    }
+  },
+  "runtime_limits": {
+    "HGDO": {
+      "average_ms": 0.5,
+      "p99_ms": 1.0,
+      "worst_ms": 1.5
+    },
+    "UIO": {
+      "average_ms": 1.0,
+      "p99_ms": 2.0,
+      "worst_ms": 2.5
+    }
+  }
+}

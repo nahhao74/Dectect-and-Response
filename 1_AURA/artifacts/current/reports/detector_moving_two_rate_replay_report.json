@@ -1,0 +1,596 @@
+{
+  "acceptance": {
+    "max_false_alarms_per_hour": 6.0,
+    "max_gust_latency_median_ms": 20.0,
+    "max_missed_strong_events": 0,
+    "min_event_recall": 0.8,
+    "min_f1": 0.8,
+    "min_gust_recall": 0.8,
+    "min_precision": 0.8,
+    "min_sample_recall": 0.8
+  },
+  "architecture": "HOVER_ONE_STEP_AND_MOVING_20_STEP_VARX_RESIDUAL_CUSUM",
+  "calibration": "all_train_nominal_profiles",
+  "detector_history_samples": 20,
+  "diagnostic_candidates": [
+    "residual",
+    "persistent_evidence",
+    "effort_change",
+    "residual_rate",
+    "acceleration",
+    "causal_attitude_shift",
+    "command_acceleration",
+    "position_error",
+    "velocity_error",
+    "control_effort",
+    "controller_acceleration"
+  ],
+  "event_metrics_scope": "global_vehicle_scenario_across_selected_modes",
+  "evidence_diagnostics_use": "report_only_not_used_for_tuning",
+  "mode_scope": "MOVING",
+  "modes": {
+    "MOVING": {
+      "two_rate_replay": {
+        "candidate_count": 4,
+        "fast_ablation": {
+          "attribute": "imu_acceleration_change",
+          "confirmation": "2_of_3",
+          "operating_points": {
+            "1_per_hour": {
+              "test": {
+                "alarm_fragments_in_events": 4283,
+                "by_disturbance_class": {
+                  "wind_gust": {
+                    "detected": 7,
+                    "events": 8,
+                    "recall": 0.875
+                  },
+                  "wind_ramp": {
+                    "detected": 8,
+                    "events": 8,
+                    "recall": 1.0
+                  },
+                  "wind_steady": {
+                    "detected": 8,
+                    "events": 8,
+                    "recall": 1.0
+                  }
+                },
+                "event_coverage_median": 0.20380354052029243,
+                "event_recall": 0.9583333333333334,
+                "events": 24,
+                "f1": 0.2592703528425088,
+                "false_alarm_events": 0,
+                "false_alarm_examples": [],
+                "false_alarm_nontransition_events": 0,
+                "false_alarm_transition_events": 0,
+                "false_alarms_per_hour": 0.0,
+                "gust_latency_median_ms": 12.44279799720971,
+                "gust_latency_p95_ms": 598.749753800439,
+                "gust_recall": 0.875,
+                "gust_recall_20ms": 0.625,
+                "latency_median_ms": 12.44279799720971,
+                "latency_p95_ms": 555.39564059909,
+                "missed_event_examples": [
+                  {
+                    "disturbance_class": "wind_gust",
+                    "scenario_id": "SHO033",
+                    "source_vehicle": "A",
+                    "start_time_s": 323.46027152900024,
+                    "wind_level": "medium"
+                  }
+                ],
+                "missed_events": 1,
+                "missed_strong_events": 0,
+                "pass": false,
+                "precision": 1.0,
+                "recall": 0.14894349232569343,
+                "strong_events": 8,
+                "strong_miss_rate": 0.0
+              },
+              "threshold": 90.75892421967913,
+              "validation": {
+                "alarm_fragments_in_events": 4801,
+                "by_disturbance_class": {
+                  "wind_gust": {
+                    "detected": 16,
+                    "events": 16,
+                    "recall": 1.0
+                  },
+                  "wind_steady": {
+                    "detected": 16,
+                    "events": 16,
+                    "recall": 1.0
+                  }
+                },
+                "event_coverage_median": 0.20385674931129477,
+                "event_recall": 1.0,
+                "events": 32,
+                "f1": 0.2683734274994482,
+                "false_alarm_events": 0,
+                "false_alarm_examples": [],
+                "false_alarm_nontransition_events": 0,
+                "false_alarm_transition_events": 0,
+                "false_alarms_per_hour": 0.0,
+                "gust_latency_median_ms": 10.841987999810954,
+                "gust_latency_p95_ms": 30.655641249722976,
+                "gust_recall": 1.0,
+                "gust_recall_20ms": 0.875,
+                "latency_median_ms": 10.792276999382011,
+                "latency_p95_ms": 35.64691494930229,
+                "missed_event_examples": [],
+                "missed_events": 0,
+                "missed_strong_events": 0,
+                "pass": false,
+                "precision": 1.0,
+                "recall": 0.1549834310476676,
+                "strong_events": 16,
+                "strong_miss_rate": 0.0
+              }
+            },
+            "2_per_hour": {
+              "test": {
+                "alarm_fragments_in_events": 4283,
+                "by_disturbance_class": {
+                  "wind_gust": {
+                    "detected": 7,
+                    "events": 8,
+                    "recall": 0.875
+                  },
+                  "wind_ramp": {
+                    "detected": 8,
+                    "events": 8,
+                    "recall": 1.0
+                  },
+                  "wind_steady": {
+                    "detected": 8,
+                    "events": 8,
+                    "recall": 1.0
+                  }
+                },
+                "event_coverage_median": 0.20380354052029243,
+                "event_recall": 0.9583333333333334,
+                "events": 24,
+                "f1": 0.2592703528425088,
+                "false_alarm_events": 0,
+                "false_alarm_examples": [],
+                "false_alarm_nontransition_events": 0,
+                "false_alarm_transition_events": 0,
+                "false_alarms_per_hour": 0.0,
+                "gust_latency_median_ms": 12.44279799720971,
+                "gust_latency_p95_ms": 598.749753800439,
+                "gust_recall": 0.875,
+                "gust_recall_20ms": 0.625,
+                "latency_median_ms": 12.44279799720971,
+                "latency_p95_ms": 555.39564059909,
+                "missed_event_examples": [
+                  {
+                    "disturbance_class": "wind_gust",
+                    "scenario_id": "SHO033",
+                    "source_vehicle": "A",
+                    "start_time_s": 323.46027152900024,
+                    "wind_level": "medium"
+                  }
+                ],
+                "missed_events": 1,
+                "missed_strong_events": 0,
+                "pass": false,
+                "precision": 1.0,
+                "recall": 0.14894349232569343,
+                "strong_events": 8,
+                "strong_miss_rate": 0.0
+              },
+              "threshold": 90.75892421967913,
+              "validation": {
+                "alarm_fragments_in_events": 4801,
+                "by_disturbance_class": {
+                  "wind_gust": {
+                    "detected": 16,
+                    "events": 16,
+                    "recall": 1.0
+                  },
+                  "wind_steady": {
+                    "detected": 16,
+                    "events": 16,
+                    "recall": 1.0
+                  }
+                },
+                "event_coverage_median": 0.20385674931129477,
+                "event_recall": 1.0,
+                "events": 32,
+                "f1": 0.2683734274994482,
+                "false_alarm_events": 0,
+                "false_alarm_examples": [],
+                "false_alarm_nontransition_events": 0,
+                "false_alarm_transition_events": 0,
+                "false_alarms_per_hour": 0.0,
+                "gust_latency_median_ms": 10.841987999810954,
+                "gust_latency_p95_ms": 30.655641249722976,
+                "gust_recall": 1.0,
+                "gust_recall_20ms": 0.875,
+                "latency_median_ms": 10.792276999382011,
+                "latency_p95_ms": 35.64691494930229,
+                "missed_event_examples": [],
+                "missed_events": 0,
+                "missed_strong_events": 0,
+                "pass": false,
+                "precision": 1.0,
+                "recall": 0.1549834310476676,
+                "strong_events": 16,
+                "strong_miss_rate": 0.0
+              }
+            },
+            "4_per_hour": {
+              "test": {
+                "alarm_fragments_in_events": 4283,
+                "by_disturbance_class": {
+                  "wind_gust": {
+                    "detected": 7,
+                    "events": 8,
+                    "recall": 0.875
+                  },
+                  "wind_ramp": {
+                    "detected": 8,
+                    "events": 8,
+                    "recall": 1.0
+                  },
+                  "wind_steady": {
+                    "detected": 8,
+                    "events": 8,
+                    "recall": 1.0
+                  }
+                },
+                "event_coverage_median": 0.20380354052029243,
+                "event_recall": 0.9583333333333334,
+                "events": 24,
+                "f1": 0.2592703528425088,
+                "false_alarm_events": 0,
+                "false_alarm_examples": [],
+                "false_alarm_nontransition_events": 0,
+                "false_alarm_transition_events": 0,
+                "false_alarms_per_hour": 0.0,
+                "gust_latency_median_ms": 12.44279799720971,
+                "gust_latency_p95_ms": 598.749753800439,
+                "gust_recall": 0.875,
+                "gust_recall_20ms": 0.625,
+                "latency_median_ms": 12.44279799720971,
+                "latency_p95_ms": 555.39564059909,
+                "missed_event_examples": [
+                  {
+                    "disturbance_class": "wind_gust",
+                    "scenario_id": "SHO033",
+                    "source_vehicle": "A",
+                    "start_time_s": 323.46027152900024,
+                    "wind_level": "medium"
+                  }
+                ],
+                "missed_events": 1,
+                "missed_strong_events": 0,
+                "pass": false,
+                "precision": 1.0,
+                "recall": 0.14894349232569343,
+                "strong_events": 8,
+                "strong_miss_rate": 0.0
+              },
+              "threshold": 90.75892421967913,
+              "validation": {
+                "alarm_fragments_in_events": 4801,
+                "by_disturbance_class": {
+                  "wind_gust": {
+                    "detected": 16,
+                    "events": 16,
+                    "recall": 1.0
+                  },
+                  "wind_steady": {
+                    "detected": 16,
+                    "events": 16,
+                    "recall": 1.0
+                  }
+                },
+                "event_coverage_median": 0.20385674931129477,
+                "event_recall": 1.0,
+                "events": 32,
+                "f1": 0.2683734274994482,
+                "false_alarm_events": 0,
+                "false_alarm_examples": [],
+                "false_alarm_nontransition_events": 0,
+                "false_alarm_transition_events": 0,
+                "false_alarms_per_hour": 0.0,
+                "gust_latency_median_ms": 10.841987999810954,
+                "gust_latency_p95_ms": 30.655641249722976,
+                "gust_recall": 1.0,
+                "gust_recall_20ms": 0.875,
+                "latency_median_ms": 10.792276999382011,
+                "latency_p95_ms": 35.64691494930229,
+                "missed_event_examples": [],
+                "missed_events": 0,
+                "missed_strong_events": 0,
+                "pass": false,
+                "precision": 1.0,
+                "recall": 0.1549834310476676,
+                "strong_events": 16,
+                "strong_miss_rate": 0.0
+              }
+            },
+            "6_per_hour": {
+              "test": {
+                "alarm_fragments_in_events": 4283,
+                "by_disturbance_class": {
+                  "wind_gust": {
+                    "detected": 7,
+                    "events": 8,
+                    "recall": 0.875
+                  },
+                  "wind_ramp": {
+                    "detected": 8,
+                    "events": 8,
+                    "recall": 1.0
+                  },
+                  "wind_steady": {
+                    "detected": 8,
+                    "events": 8,
+                    "recall": 1.0
+                  }
+                },
+                "event_coverage_median": 0.20380354052029243,
+                "event_recall": 0.9583333333333334,
+                "events": 24,
+                "f1": 0.2592703528425088,
+                "false_alarm_events": 0,
+                "false_alarm_examples": [],
+                "false_alarm_nontransition_events": 0,
+                "false_alarm_transition_events": 0,
+                "false_alarms_per_hour": 0.0,
+                "gust_latency_median_ms": 12.44279799720971,
+                "gust_latency_p95_ms": 598.749753800439,
+                "gust_recall": 0.875,
+                "gust_recall_20ms": 0.625,
+                "latency_median_ms": 12.44279799720971,
+                "latency_p95_ms": 555.39564059909,
+                "missed_event_examples": [
+                  {
+                    "disturbance_class": "wind_gust",
+                    "scenario_id": "SHO033",
+                    "source_vehicle": "A",
+                    "start_time_s": 323.46027152900024,
+                    "wind_level": "medium"
+                  }
+                ],
+                "missed_events": 1,
+                "missed_strong_events": 0,
+                "pass": false,
+                "precision": 1.0,
+                "recall": 0.14894349232569343,
+                "strong_events": 8,
+                "strong_miss_rate": 0.0
+              },
+              "threshold": 90.75892421967913,
+              "validation": {
+                "alarm_fragments_in_events": 4801,
+                "by_disturbance_class": {
+                  "wind_gust": {
+                    "detected": 16,
+                    "events": 16,
+                    "recall": 1.0
+                  },
+                  "wind_steady": {
+                    "detected": 16,
+                    "events": 16,
+                    "recall": 1.0
+                  }
+                },
+                "event_coverage_median": 0.20385674931129477,
+                "event_recall": 1.0,
+                "events": 32,
+                "f1": 0.2683734274994482,
+                "false_alarm_events": 0,
+                "false_alarm_examples": [],
+                "false_alarm_nontransition_events": 0,
+                "false_alarm_transition_events": 0,
+                "false_alarms_per_hour": 0.0,
+                "gust_latency_median_ms": 10.841987999810954,
+                "gust_latency_p95_ms": 30.655641249722976,
+                "gust_recall": 1.0,
+                "gust_recall_20ms": 0.875,
+                "latency_median_ms": 10.792276999382011,
+                "latency_p95_ms": 35.64691494930229,
+                "missed_event_examples": [],
+                "missed_events": 0,
+                "missed_strong_events": 0,
+                "pass": false,
+                "precision": 1.0,
+                "recall": 0.1549834310476676,
+                "strong_events": 16,
+                "strong_miss_rate": 0.0
+              }
+            }
+          },
+          "threshold_candidates": 74191,
+          "transition_policy": "ignored"
+        },
+        "imu_change_whitener": {
+          "cholesky": [
+            [
+              0.0013752789697691525,
+              0.0
+            ],
+            [
+              -3.517062758171882e-07,
+              0.001369787077970954
+            ]
+          ],
+          "mean": [
+            9.054940109158972e-06,
+            -3.1263379892835406e-06
+          ]
+        },
+        "pass": true,
+        "selected": {
+          "config": {
+            "clear_dwell_s": 0.6,
+            "confirmation": "2_of_3",
+            "fast_threshold": 90.75892421967913,
+            "transition_scale": 2.0
+          },
+          "holdout": {
+            "boundary_adjusted": {
+              "by_disturbance_class": {
+                "wind_gust": {
+                  "detected": 8,
+                  "events": 8,
+                  "recall": 1.0
+                },
+                "wind_ramp": {
+                  "detected": 8,
+                  "events": 8,
+                  "recall": 1.0
+                },
+                "wind_steady": {
+                  "detected": 8,
+                  "events": 8,
+                  "recall": 1.0
+                }
+              },
+              "event_recall": 1.0,
+              "events": 24,
+              "f1": 0.9421476901162226,
+              "false_alarm_events": 0,
+              "false_alarm_examples": [],
+              "false_alarm_nontransition_events": 0,
+              "false_alarm_transition_events": 0,
+              "false_alarms_per_hour": 0.0,
+              "gust_latency_median_ms": 12.047007998262416,
+              "gust_latency_p95_ms": 24.794594950253657,
+              "gust_recall": 1.0,
+              "latency_median_ms": 12.372169998343452,
+              "latency_p95_ms": 49.486873999740055,
+              "missed_event_examples": [],
+              "missed_events": 0,
+              "missed_strong_events": 0,
+              "pass": true,
+              "precision": 0.8987369136221859,
+              "recall": 0.9899649624111304,
+              "strong_events": 8,
+              "strong_miss_rate": 0.0
+            },
+            "raw": {
+              "by_disturbance_class": {
+                "wind_gust": {
+                  "detected": 8,
+                  "events": 8,
+                  "recall": 1.0
+                },
+                "wind_ramp": {
+                  "detected": 8,
+                  "events": 8,
+                  "recall": 1.0
+                },
+                "wind_steady": {
+                  "detected": 8,
+                  "events": 8,
+                  "recall": 1.0
+                }
+              },
+              "event_recall": 1.0,
+              "events": 24,
+              "f1": 0.941779651361513,
+              "false_alarm_events": 0,
+              "false_alarm_examples": [],
+              "false_alarm_nontransition_events": 0,
+              "false_alarm_transition_events": 0,
+              "false_alarms_per_hour": 0.0,
+              "gust_latency_median_ms": 12.047007998262416,
+              "gust_latency_p95_ms": 24.794594950253657,
+              "gust_recall": 1.0,
+              "latency_median_ms": 12.372169998343452,
+              "latency_p95_ms": 49.486873999740055,
+              "missed_event_examples": [],
+              "missed_events": 0,
+              "missed_strong_events": 0,
+              "pass": true,
+              "precision": 0.8934560390352367,
+              "recall": 0.9956294307935852,
+              "strong_events": 8,
+              "strong_miss_rate": 0.0
+            }
+          },
+          "validation": {
+            "boundary_adjusted": {
+              "by_disturbance_class": {
+                "wind_gust": {
+                  "detected": 16,
+                  "events": 16,
+                  "recall": 1.0
+                },
+                "wind_steady": {
+                  "detected": 16,
+                  "events": 16,
+                  "recall": 1.0
+                }
+              },
+              "event_recall": 1.0,
+              "events": 32,
+              "f1": 0.9297554207442177,
+              "false_alarm_events": 0,
+              "false_alarm_examples": [],
+              "false_alarm_nontransition_events": 0,
+              "false_alarm_transition_events": 0,
+              "false_alarms_per_hour": 0.0,
+              "gust_latency_median_ms": 10.841987999810954,
+              "gust_latency_p95_ms": 30.655641249722976,
+              "gust_recall": 1.0,
+              "latency_median_ms": 10.792276999382011,
+              "latency_p95_ms": 32.47757844947046,
+              "missed_event_examples": [],
+              "missed_events": 0,
+              "missed_strong_events": 0,
+              "pass": true,
+              "precision": 0.8768828131525461,
+              "recall": 0.9894131691379744,
+              "strong_events": 16,
+              "strong_miss_rate": 0.0
+            },
+            "raw": {
+              "by_disturbance_class": {
+                "wind_gust": {
+                  "detected": 16,
+                  "events": 16,
+                  "recall": 1.0
+                },
+                "wind_steady": {
+                  "detected": 16,
+                  "events": 16,
+                  "recall": 1.0
+                }
+              },
+              "event_recall": 1.0,
+              "events": 32,
+              "f1": 0.9292878263324468,
+              "false_alarm_events": 0,
+              "false_alarm_examples": [],
+              "false_alarm_nontransition_events": 0,
+              "false_alarm_transition_events": 0,
+              "false_alarms_per_hour": 0.0,
+              "gust_latency_median_ms": 10.841987999810954,
+              "gust_latency_p95_ms": 30.655641249722976,
+              "gust_recall": 1.0,
+              "latency_median_ms": 10.792276999382011,
+              "latency_p95_ms": 32.47757844947046,
+              "missed_event_examples": [],
+              "missed_events": 0,
+              "missed_strong_events": 0,
+              "pass": true,
+              "precision": 0.8706462121001197,
+              "recall": 0.9963994392046903,
+              "strong_events": 16,
+              "strong_miss_rate": 0.0
+            }
+          }
+        },
+        "selection_status": "feasible"
+      }
+    }
+  },
+  "status": "AURA_MOVING_TWO_RATE_REPLAY_COMPLETE",
+  "suspect_state": false
+}

@@ -1,0 +1,48 @@
+{
+  "status": "AEGIS_MOVING_CORRIDOR_FAIL",
+  "geometry": {
+    "wall_inner_half_width_m": 1.45,
+    "vehicle_collision_radius_m": 0.55,
+    "minimum_progress_m": 8.0,
+    "corridor_start_m": 2.0,
+    "corridor_end_m": 12.0
+  },
+  "baseline": {
+    "rows": 2391,
+    "evaluate_rows": 1792,
+    "maximum_lateral_center_m": 0.20583997666835785,
+    "minimum_wall_clearance_m": 0.6941600233316421,
+    "velocity_error_rms_m_s": 0.16252232720365814,
+    "along_track_velocity_error_rms_m_s": 0.15526243938648587,
+    "cross_track_velocity_error_rms_m_s": 0.048032090891931015,
+    "lateral_velocity_rms_m_s": 0.04912473917186241,
+    "horizontal_acceleration_rms_m_s2": 0.6205949088114862,
+    "hard_saturation_fraction": 0.0,
+    "longitudinal_progress_m": 9.953155726194382,
+    "wall_touched": false,
+    "reached_end": true,
+    "pass": true
+  },
+  "pipeline": {
+    "rows": 2392,
+    "evaluate_rows": 1792,
+    "maximum_lateral_center_m": 0.33860594034194946,
+    "minimum_wall_clearance_m": 0.5613940596580504,
+    "velocity_error_rms_m_s": 0.16143532043643377,
+    "along_track_velocity_error_rms_m_s": 0.15677174416111134,
+    "cross_track_velocity_error_rms_m_s": 0.038522498842846524,
+    "lateral_velocity_rms_m_s": 0.058903946456065295,
+    "horizontal_acceleration_rms_m_s2": 0.6081334602605766,
+    "hard_saturation_fraction": 0.0,
+    "longitudinal_progress_m": 9.542980074882507,
+    "wall_touched": false,
+    "reached_end": true,
+    "pass": true
+  },
+  "pipeline_improvement": {
+    "clearance_m": -0.1327659636735916,
+    "velocity_error_percent": 0.6688353446122091,
+    "cross_track_velocity_error_percent": 19.798413669895062,
+    "lateral_velocity_percent": -19.90688897093261
+  }
+}

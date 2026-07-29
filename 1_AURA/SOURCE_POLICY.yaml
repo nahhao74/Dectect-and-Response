@@ -1,0 +1,13 @@
+project: AURA
+full_name: Adaptive UAV Wind Recognition and Attenuation
+source_policy: single_source_overwrite
+canonical_root: /home/nahhao74/px4_ros2_ws/Detect_and_Respond_Module/1_AURA
+release_directories: false
+versioned_archives: false
+update_rule: overwrite_code_in_place
+preserve_on_update:
+  - data/raw
+  - data/current
+  - data/metadata
+technical_ros_package_version: 1.0.0
+note: The ROS package version is fixed metadata and is not used to create new source versions.

@@ -1,0 +1,108 @@
+{
+  "status": "WISE_HOVER_RUNTIME_SHADOW_PASS",
+  "pass": true,
+  "scope": {
+    "mode": "HOVER",
+    "compensation_enabled": false
+  },
+  "bag": "/home/nahhao74/px4_ros2_ws/Detect_and_Respond_Module/2_WISE/data/shadow/wise_hover_runtime_shadow_05",
+  "campaign_root": "/home/nahhao74/px4_ros2_ws/Detect_and_Respond_Module/1_AURA/data/raw/wise_hover_runtime_shadow_05",
+  "estimate_metrics": {
+    "/uav_a/wise/hgdo/disturbance_ned": {
+      "messages": 5900,
+      "aligned_messages": 3810,
+      "effective_rate_hz": 100.00012353465188,
+      "active_vector_rmse_m_s2": 0.11511577580764651,
+      "direction_error_median_deg": 31.700141062408296,
+      "event_recall": 1.0,
+      "detected_events": 2,
+      "events": 2,
+      "latency_median_ms": 590.0466442108154
+    },
+    "/uav_a/wise/uio/disturbance_ned": {
+      "messages": 5900,
+      "aligned_messages": 3810,
+      "effective_rate_hz": 100.00010475656393,
+      "active_vector_rmse_m_s2": 0.11445440801132459,
+      "direction_error_median_deg": 31.910633578748474,
+      "event_recall": 1.0,
+      "detected_events": 2,
+      "events": 2,
+      "latency_median_ms": 614.9344444274902
+    },
+    "/uav_b/wise/hgdo/disturbance_ned": {
+      "messages": 6123,
+      "aligned_messages": 3810,
+      "effective_rate_hz": 100.0000208811905,
+      "active_vector_rmse_m_s2": 0.07206916388010634,
+      "direction_error_median_deg": 15.843246759333699,
+      "event_recall": 1.0,
+      "detected_events": 2,
+      "events": 2,
+      "latency_median_ms": 79.96499538421631
+    },
+    "/uav_b/wise/uio/disturbance_ned": {
+      "messages": 6123,
+      "aligned_messages": 3810,
+      "effective_rate_hz": 100.00004278892371,
+      "active_vector_rmse_m_s2": 0.0709373369231122,
+      "direction_error_median_deg": 16.449984203123464,
+      "event_recall": 1.0,
+      "detected_events": 2,
+      "events": 2,
+      "latency_median_ms": 109.97509956359863
+    }
+  },
+  "diagnostic_metrics": {
+    "/uav_a/wise/diagnostics": {
+      "messages": 362,
+      "valid_messages": 362,
+      "reasons": {
+        "shadow estimates only": 362
+      },
+      "unexpected_reasons": [],
+      "hgdo": {
+        "p99_ms": 0.013864999999999999,
+        "worst_ms": 0.015903,
+        "deadline_misses_10ms": 0,
+        "saturation_fraction": 0.0
+      },
+      "uio": {
+        "p99_ms": 0.010496,
+        "worst_ms": 0.018043,
+        "deadline_misses_10ms": 0,
+        "saturation_fraction": 0.0
+      },
+      "observer_disagreement_m_s2": {
+        "median": 0.0038681010741349253,
+        "p95": 0.012089741059946446
+      }
+    },
+    "/uav_b/wise/diagnostics": {
+      "messages": 361,
+      "valid_messages": 361,
+      "reasons": {
+        "shadow estimates only": 361
+      },
+      "unexpected_reasons": [],
+      "hgdo": {
+        "p99_ms": 0.019188999999999998,
+        "worst_ms": 0.032477,
+        "deadline_misses_10ms": 0,
+        "saturation_fraction": 0.0
+      },
+      "uio": {
+        "p99_ms": 0.012679,
+        "worst_ms": 0.026234999999999998,
+        "deadline_misses_10ms": 0,
+        "saturation_fraction": 0.0
+      },
+      "observer_disagreement_m_s2": {
+        "median": 0.003934658943441734,
+        "p95": 0.011700238718477467
+      }
+    }
+  },
+  "failed_checks": [],
+  "selection_written": false
+}

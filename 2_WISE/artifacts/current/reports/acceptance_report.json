@@ -1,0 +1,77 @@
+{
+  "status": "WISE_HOVER_OPEN_LOOP_ACCEPTANCE_PASS",
+  "pass": true,
+  "scope": {
+    "pipeline_stage": 2,
+    "mode": "HOVER",
+    "moving_deferred": true,
+    "compensation_enabled": false
+  },
+  "checks": {
+    "offline_input": true,
+    "nominal_dynamics": true,
+    "hgdo_replay": true,
+    "uio_replay": true,
+    "fair_runtime_comparison": true,
+    "robustness": true,
+    "gazebo_runtime_shadow": true,
+    "thirty_minute_soak": true
+  },
+  "official_selection": "NO_CLEAR_WINNER",
+  "provisional_hover_observer": "HGDO",
+  "selection_written": false,
+  "pipeline_stage_2_complete": false,
+  "remaining_before_stage_2_complete": [
+    "MOVING observer development and validation",
+    "closed-loop comparison through AEGIS before official selection"
+  ],
+  "known_limitations": [
+    {
+      "id": "WEAK_FORCE_DIRECTION_UAV_A",
+      "evidence": "maximum HGDO median direction error in the 0.5 N runtime shadow was 31.70 deg",
+      "policy": "do not interpret lumped-disturbance output as exact wind direction at weak force"
+    }
+  ],
+  "source_reports": {
+    "input": {
+      "path": "/home/nahhao74/px4_ros2_ws/Detect_and_Respond_Module/2_WISE/artifacts/current/reports/input_audit.json",
+      "sha256": "57f4134ffe979807b177e13d0f90678ede4be3fbf34d660d5f6cf811e892a9c6",
+      "status": "WISE_HOVER_OFFLINE_INPUT_PASS"
+    },
+    "nominal_dynamics": {
+      "path": "/home/nahhao74/px4_ros2_ws/Detect_and_Respond_Module/2_WISE/artifacts/current/reports/nominal_dynamics_report.json",
+      "sha256": "1b360dfd04593bd3a5c855ec4d0f98702a94a6a662f16b0b1ade54793b912f40",
+      "status": "WISE_NOMINAL_DYNAMICS_PASS"
+    },
+    "hgdo": {
+      "path": "/home/nahhao74/px4_ros2_ws/Detect_and_Respond_Module/2_WISE/artifacts/current/reports/hgdo_tuning_report.json",
+      "sha256": "56daefbe05159666fe9140d21fec99313e46083177a7a859de056173880ef564",
+      "status": "WISE_HGDO_BASELINE_PASS"
+    },
+    "uio": {
+      "path": "/home/nahhao74/px4_ros2_ws/Detect_and_Respond_Module/2_WISE/artifacts/current/reports/uio_tuning_report.json",
+      "sha256": "a1f19797dcc29fa6ab070577411de6eee7f28a7128c96989c6336617457fe981",
+      "status": "WISE_UIO_BASELINE_PASS"
+    },
+    "comparison": {
+      "path": "/home/nahhao74/px4_ros2_ws/Detect_and_Respond_Module/2_WISE/artifacts/current/reports/observer_comparison_report.json",
+      "sha256": "6a0e58230a582dadb4b7f5db838209a9233be2cf8a82783e9099f9ef43dae1e8",
+      "status": "WISE_OBSERVER_COMPARISON_PASS"
+    },
+    "robustness": {
+      "path": "/home/nahhao74/px4_ros2_ws/Detect_and_Respond_Module/2_WISE/artifacts/current/reports/robustness_report.json",
+      "sha256": "0ab8974fc6dc58c87382f63e28a76f8317859912613951a30daaa9f289449bb0",
+      "status": "WISE_ROBUSTNESS_PASS"
+    },
+    "runtime_shadow": {
+      "path": "/home/nahhao74/px4_ros2_ws/Detect_and_Respond_Module/2_WISE/artifacts/current/reports/runtime_shadow_report.json",
+      "sha256": "648342699e8ef14750e3d05b65a09b7c0657bc3fab3bdf6100c5384037fc3290",
+      "status": "WISE_HOVER_RUNTIME_SHADOW_PASS"
+    },
+    "soak": {
+      "path": "/home/nahhao74/px4_ros2_ws/Detect_and_Respond_Module/2_WISE/artifacts/current/reports/soak_report.json",
+      "sha256": "830db05fe80912ffdb12fd2122c8d4bbf1694e69fca18c4aeadb94ea27a1737c",
+      "status": "WISE_HOVER_SOAK_PASS"
+    }
+  }
+}

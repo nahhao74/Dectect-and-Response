@@ -1,0 +1,14 @@
+**/data/
+**/.codegraph/
+**/.pytest_cache/
+.agents/
+.codex/
+build/
+install/
+log/
+**/.build/
+**/.install/
+**/.log/
+__pycache__/
+*.py[cod]
+*.egg-info/

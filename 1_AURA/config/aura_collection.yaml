@@ -1,0 +1,85 @@
+source_policy: single_source_overwrite
+project_root: /home/nahhao74/px4_ros2_ws/Detect_and_Respond_Module/1_AURA
+model_name: sparrow_6cam
+px4_sim_model: gz_sparrow_6cam
+vehicle_mass_kg: 2.3
+payload_mass_kg: 0.0
+sensor_calibration_policy: px4_sitl_default
+expected_timestamp_domain: boot
+coordinate_frame_contract: body_flu
+ros_domain_id: 41
+px4_dir: /home/nahhao74/PX4-Autopilot
+workspace: /home/nahhao74/px4_ros2_ws
+data_root: /home/nahhao74/px4_ros2_ws/Detect_and_Respond_Module/1_AURA/data
+runtime_root: /tmp/aura_data_acquisition
+stack_runtime_root: /tmp/aura_data_acquisition/stack
+campaign_profile: full
+control_hz: 100.0
+command_hz: 50.0
+wrench_hz: 250.0
+state_log_hz: 50.0
+takeoff_altitude_m: 8.0
+operating_radius_m: 50.0
+stop_stack_between_stages: true
+restore_power_profile: true
+require_performance_profile: true
+headless: true
+raw_immutable: true
+current_overwrite: true
+progress_interval_s: 2.0
+collector:
+  buffer_rows: 1000
+  flush_period_s: 2.0
+  prestream_seconds: 2.0
+  ready_timeout_s: 90.0
+  offboard_timeout_s: 15.0
+  preflight_timeout_s: 60.0
+  arm_timeout_s: 20.0
+  takeoff_timeout_s: 60.0
+  landing_timeout_s: 100.0
+  disarm_timeout_s: 20.0
+  recenter_between_scenarios: 1
+  recenter_timeout_s: 75.0
+  recenter_horizontal_tolerance_m: 0.7
+  recenter_vertical_tolerance_m: 0.4
+  recenter_speed_tolerance_m_s: 0.45
+  hard_max_tilt_deg: 60.0
+  soft_max_tilt_deg: 48.0
+  hard_max_horizontal_speed_m_s: 10.0
+  hard_max_vertical_speed_m_s: 4.0
+  minimum_altitude_agl_m: 0.8
+  maximum_altitude_agl_m: 16.0
+  motor_near_upper_threshold: 0.95
+  require_actuator_telemetry: 1
+stages:
+  - id: 01_hover_nominal
+    scenario_file: scenarios_aura_hover_nominal.yaml
+    output_split: train
+    dataset_split: train
+  - id: 02_moving_nominal
+    scenario_file: scenarios_aura_moving_nominal.yaml
+    output_split: train
+    dataset_split: train
+  - id: 03_hover_wind
+    scenario_file: scenarios_aura_hover_wind.yaml
+    output_split: train
+    dataset_split: train
+  - id: 04_moving_wind
+    scenario_file: scenarios_aura_moving_wind.yaml
+    output_split: train
+    dataset_split: train
+  - id: 05_validation
+    scenario_file: scenarios_aura_validation.yaml
+    output_split: validation
+    dataset_split: validation
+  - id: 06_holdout
+    scenario_file: scenarios_aura_holdout.yaml
+    output_split: holdout
+    dataset_split: test
+profiles:
+  smoke:
+    maximum_runs_per_vehicle_per_stage: 2
+  core:
+    maximum_runs_per_vehicle_per_stage: 12
+  full:
+    maximum_runs_per_vehicle_per_stage: 0

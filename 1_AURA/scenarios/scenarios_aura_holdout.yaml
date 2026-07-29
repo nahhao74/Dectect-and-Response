@@ -1,0 +1,3325 @@
+schema_version: 1
+dataset_schema_version: 7
+contract_versions:
+  signal_contract: V7
+  runtime_mode_spec: V7
+  failsafe_policy: V7
+  solver: BYPASSED_STAGE01_BASELINE
+package: aura_data_acquisition
+dataset_version: AURA-current-wind-only-sparrow-6cam
+split: holdout
+target_vehicle:
+  model_name: sparrow_6cam
+  px4_sim_model: gz_sparrow_6cam
+  gazebo_entity_pattern: sparrow_6cam_<instance>
+  nominal_base_link_mass_kg: 2.235692307692308
+  vehicle_mass_kg: 2.3
+  simulated_total_mass_kg: 2.3
+  mass_breakdown_kg:
+    base_link: 2.235692307692308
+    four_rotors: 0.0643076923076923
+  source: Sparrow 6CAM current PX4/Gazebo model
+  model_parameters_modified: true
+  note: Frozen Sparrow 6CAM 2.3 kg dynamics contract.
+tuning_axes:
+- vx
+- vy
+fixed_axes:
+  vz_m_s: 0.0
+  yaw_rate_rad_s: 0.0
+velocity_envelope_body_flu:
+  vx_m_s:
+  - -3.0
+  - 3.0
+  vy_m_s:
+  - -2.5
+  - 2.5
+  vz_m_s:
+  - 0.0
+  - 0.0
+  yaw_rate_rad_s:
+  - 0.0
+  - 0.0
+horizontal_speed_norm_limit_m_s: 3.905124837953327
+disturbance_envelope:
+  configured_maximum_force_n: 3.0
+  configured_maximum_torque_nm: 0.0
+  generated_maximum_force_n: 3.0
+  generated_maximum_torque_nm: 0.0
+operating_intent: Sealed wind-only holdout for Hover and Moving.
+actuator_telemetry_required: true
+actuator_feasibility_policy:
+  do_not_fit_persistent_hard_saturation: true
+  do_not_fit_unallocated_thrust_or_torque: true
+  motor_near_upper_threshold: 0.95
+  recommended_fit_headroom_minimum: 0.08
+runtime_feature_policy: observable_only_wind_no_vibration
+runtime_supervisor_features:
+- reference_rate
+- reference_jerk
+- velocity_error
+- velocity_error_rate
+- acceleration_tracking_residual
+- residual_rate
+- command_age
+- reference_transition_active
+- motor_headroom
+- unallocated_thrust
+- attitude_setpoint_error
+- position_controller_acceleration_setpoint
+- individual_motor_commands
+lut_branch_features:
+  hover:
+  - position_hold_error
+  - velocity_error
+  - acceleration_tracking_residual
+  - residual_rate
+  - motor_headroom
+  moving:
+  - reference_velocity
+  - reference_rate
+  - reference_jerk
+  - velocity_error
+  - acceleration_tracking_residual
+  - residual_rate
+  - motor_headroom
+topk_default_neighbors: 6
+expected_scenario_count: 48
+expected_assignments:
+  A: 24
+  B: 24
+  OVERLAP: 0
+generator_seed: 1600
+scenarios:
+- id: SHO001
+  group: aura_holdout_hover_steady
+  seed: 160000
+  reference_seed: 160001
+  disturbance_seed: 160002
+  vehicle_parameter_seed: 0
+  assignment: A
+  severity: aura_collection
+  sample_weight: 1.0
+  tracking_expectation: wind_only_state_aware_identification
+  tuning_eligible: true
+  control_mode: position_hold
+  disturbance_class: wind_steady
+  supervisor_expected_mode: disturbance
+  settle_seconds: 3.0
+  evaluate_seconds: 12.0
+  recovery_seconds: 4.0
+  command_body_flu:
+    vx_m_s: 0.0
+    vy_m_s: 0.0
+    vz_m_s: 0.0
+    yaw_rate_rad_s: 0.0
+  command_profiles: {}
+  disturbance:
+    frame: body_flu
+    events:
+    - force_n:
+      - 0.669413329
+      - 0.204660193
+      - 0.0
+      torque_nm:
+      - 0.0
+      - 0.0
+      - 0.0
+      event_start_seconds: 2.4
+      event_duration_seconds: 6.5
+      rise_seconds: 0.35
+      fall_seconds: 0.5
+      frame: body_flu
+      disturbance_class: wind_steady
+  capability_probe:
+    enabled: false
+  safety: {}
+  campaign_id: AURA_WIND_ONLY_CURRENT
+  pair_id: AURA_SHO_000
+  condition_id: holdout_HOVER_steady_A_00
+  counterfactual_role: holdout
+  repeat_index: 0
+  disturbance_axis: 17deg
+  force_level_n: 0.7
+  mission_role: HOVER
+  paired_reference_seed: 160001
+  aura_mode: HOVER
+  aura_position_error_allowance:
+    base_m: 0.35
+    per_force_n_m: 0.25
+    maximum_m: 1.6
+  notes: AURA wind-only collection. Vibration is not a label or runtime target.
+- id: SHO002
+  group: aura_holdout_hover_steady
+  seed: 160101
+  reference_seed: 160102
+  disturbance_seed: 160103
+  vehicle_parameter_seed: 0
+  assignment: A
+  severity: aura_collection
+  sample_weight: 1.0
+  tracking_expectation: wind_only_state_aware_identification
+  tuning_eligible: true
+  control_mode: position_hold
+  disturbance_class: wind_steady
+  supervisor_expected_mode: disturbance
+  settle_seconds: 3.0
+  evaluate_seconds: 12.0
+  recovery_seconds: 4.0
+  command_body_flu:
+    vx_m_s: 0.0
+    vy_m_s: 0.0
+    vz_m_s: 0.0
+    yaw_rate_rad_s: 0.0
+  command_profiles: {}
+  disturbance:
+    frame: body_flu
+    events:
+    - force_n:
+      - 0.789068064
+      - 1.617829283
+      - 0.0
+      torque_nm:
+      - 0.0
+      - 0.0
+      - 0.0
+      event_start_seconds: 2.4
+      event_duration_seconds: 6.5
+      rise_seconds: 0.35
+      fall_seconds: 0.5
+      frame: body_flu
+      disturbance_class: wind_steady
+  capability_probe:
+    enabled: false
+  safety: {}
+  campaign_id: AURA_WIND_ONLY_CURRENT
+  pair_id: AURA_SHO_000
+  condition_id: holdout_HOVER_steady_A_01
+  counterfactual_role: holdout
+  repeat_index: 1
+  disturbance_axis: 64deg
+  force_level_n: 1.8
+  mission_role: HOVER
+  paired_reference_seed: 160102
+  aura_mode: HOVER
+  aura_position_error_allowance:
+    base_m: 0.35
+    per_force_n_m: 0.25
+    maximum_m: 1.6
+  notes: AURA wind-only collection. Vibration is not a label or runtime target.
+- id: SHO003
+  group: aura_holdout_hover_steady
+  seed: 160202
+  reference_seed: 160203
+  disturbance_seed: 160204
+  vehicle_parameter_seed: 0
+  assignment: A
+  severity: aura_collection
+  sample_weight: 1.0
+  tracking_expectation: wind_only_state_aware_identification
+  tuning_eligible: true
+  control_mode: position_hold
+  disturbance_class: wind_steady
+  supervisor_expected_mode: disturbance
+  settle_seconds: 3.0
+  evaluate_seconds: 12.0
+  recovery_seconds: 4.0
+  command_body_flu:
+    vx_m_s: 0.0
+    vy_m_s: 0.0
+    vz_m_s: 0.0
+    yaw_rate_rad_s: 0.0
+  command_profiles: {}
+  disturbance:
+    frame: body_flu
+    events:
+    - force_n:
+      - -1.003430259
+      - 2.614025194
+      - 0.0
+      torque_nm:
+      - 0.0
+      - 0.0
+      - 0.0
+      event_start_seconds: 2.4
+      event_duration_seconds: 6.5
+      rise_seconds: 0.35
+      fall_seconds: 0.5
+      frame: body_flu
+      disturbance_class: wind_steady
+  capability_probe:
+    enabled: false
+  safety: {}
+  campaign_id: AURA_WIND_ONLY_CURRENT
+  pair_id: AURA_SHO_001
+  condition_id: holdout_HOVER_steady_A_02
+  counterfactual_role: holdout
+  repeat_index: 2
+  disturbance_axis: 111deg
+  force_level_n: 2.8
+  mission_role: HOVER
+  paired_reference_seed: 160203
+  aura_mode: HOVER
+  aura_position_error_allowance:
+    base_m: 0.35
+    per_force_n_m: 0.25
+    maximum_m: 1.6
+  notes: AURA wind-only collection. Vibration is not a label or runtime target.
+- id: SHO004
+  group: aura_holdout_hover_steady
+  seed: 160303
+  reference_seed: 160304
+  disturbance_seed: 160305
+  vehicle_parameter_seed: 0
+  assignment: A
+  severity: aura_collection
+  sample_weight: 1.0
+  tracking_expectation: wind_only_state_aware_identification
+  tuning_eligible: true
+  control_mode: position_hold
+  disturbance_class: wind_steady
+  supervisor_expected_mode: disturbance
+  settle_seconds: 3.0
+  evaluate_seconds: 12.0
+  recovery_seconds: 4.0
+  command_body_flu:
+    vx_m_s: 0.0
+    vy_m_s: 0.0
+    vz_m_s: 0.0
+    yaw_rate_rad_s: 0.0
+  command_profiles: {}
+  disturbance:
+    frame: body_flu
+    events:
+    - force_n:
+      - -0.649028698
+      - 0.262224615
+      - 0.0
+      torque_nm:
+      - 0.0
+      - 0.0
+      - 0.0
+      event_start_seconds: 2.4
+      event_duration_seconds: 6.5
+      rise_seconds: 0.35
+      fall_seconds: 0.5
+      frame: body_flu
+      disturbance_class: wind_steady
+  capability_probe:
+    enabled: false
+  safety: {}
+  campaign_id: AURA_WIND_ONLY_CURRENT
+  pair_id: AURA_SHO_001
+  condition_id: holdout_HOVER_steady_A_03
+  counterfactual_role: holdout
+  repeat_index: 3
+  disturbance_axis: 158deg
+  force_level_n: 0.7
+  mission_role: HOVER
+  paired_reference_seed: 160304
+  aura_mode: HOVER
+  aura_position_error_allowance:
+    base_m: 0.35
+    per_force_n_m: 0.25
+    maximum_m: 1.6
+  notes: AURA wind-only collection. Vibration is not a label or runtime target.
+- id: SHO005
+  group: aura_holdout_hover_steady
+  seed: 160404
+  reference_seed: 160405
+  disturbance_seed: 160406
+  vehicle_parameter_seed: 0
+  assignment: B
+  severity: aura_collection
+  sample_weight: 1.0
+  tracking_expectation: wind_only_state_aware_identification
+  tuning_eligible: true
+  control_mode: position_hold
+  disturbance_class: wind_steady
+  supervisor_expected_mode: disturbance
+  settle_seconds: 3.0
+  evaluate_seconds: 12.0
+  recovery_seconds: 4.0
+  command_body_flu:
+    vx_m_s: 0.0
+    vy_m_s: 0.0
+    vz_m_s: 0.0
+    yaw_rate_rad_s: 0.0
+  command_profiles: {}
+  disturbance:
+    frame: body_flu
+    events:
+    - force_n:
+      - -0.634415451
+      - -0.295832783
+      - 0.0
+      torque_nm:
+      - 0.0
+      - 0.0
+      - 0.0
+      event_start_seconds: 2.4
+      event_duration_seconds: 6.5
+      rise_seconds: 0.35
+      fall_seconds: 0.5
+      frame: body_flu
+      disturbance_class: wind_steady
+  capability_probe:
+    enabled: false
+  safety: {}
+  campaign_id: AURA_WIND_ONLY_CURRENT
+  pair_id: AURA_SHO_002
+  condition_id: holdout_HOVER_steady_B_00
+  counterfactual_role: holdout
+  repeat_index: 4
+  disturbance_axis: 205deg
+  force_level_n: 0.7
+  mission_role: HOVER
+  paired_reference_seed: 160405
+  aura_mode: HOVER
+  aura_position_error_allowance:
+    base_m: 0.35
+    per_force_n_m: 0.25
+    maximum_m: 1.6
+  notes: AURA wind-only collection. Vibration is not a label or runtime target.
+- id: SHO006
+  group: aura_holdout_hover_steady
+  seed: 160505
+  reference_seed: 160506
+  disturbance_seed: 160507
+  vehicle_parameter_seed: 0
+  assignment: B
+  severity: aura_collection
+  sample_weight: 1.0
+  tracking_expectation: wind_only_state_aware_identification
+  tuning_eligible: true
+  control_mode: position_hold
+  disturbance_class: wind_steady
+  supervisor_expected_mode: disturbance
+  settle_seconds: 3.0
+  evaluate_seconds: 12.0
+  recovery_seconds: 4.0
+  command_body_flu:
+    vx_m_s: 0.0
+    vy_m_s: 0.0
+    vz_m_s: 0.0
+    yaw_rate_rad_s: 0.0
+  command_profiles: {}
+  disturbance:
+    frame: body_flu
+    events:
+    - force_n:
+      - -0.55623059
+      - -1.711901729
+      - 0.0
+      torque_nm:
+      - 0.0
+      - 0.0
+      - 0.0
+      event_start_seconds: 2.4
+      event_duration_seconds: 6.5
+      rise_seconds: 0.35
+      fall_seconds: 0.5
+      frame: body_flu
+      disturbance_class: wind_steady
+  capability_probe:
+    enabled: false
+  safety: {}
+  campaign_id: AURA_WIND_ONLY_CURRENT
+  pair_id: AURA_SHO_002
+  condition_id: holdout_HOVER_steady_B_01
+  counterfactual_role: holdout
+  repeat_index: 5
+  disturbance_axis: 252deg
+  force_level_n: 1.8
+  mission_role: HOVER
+  paired_reference_seed: 160506
+  aura_mode: HOVER
+  aura_position_error_allowance:
+    base_m: 0.35
+    per_force_n_m: 0.25
+    maximum_m: 1.6
+  notes: AURA wind-only collection. Vibration is not a label or runtime target.
+- id: SHO007
+  group: aura_holdout_hover_steady
+  seed: 160606
+  reference_seed: 160607
+  disturbance_seed: 160608
+  vehicle_parameter_seed: 0
+  assignment: B
+  severity: aura_collection
+  sample_weight: 1.0
+  tracking_expectation: wind_only_state_aware_identification
+  tuning_eligible: true
+  control_mode: position_hold
+  disturbance_class: wind_steady
+  supervisor_expected_mode: disturbance
+  settle_seconds: 3.0
+  evaluate_seconds: 12.0
+  recovery_seconds: 4.0
+  command_body_flu:
+    vx_m_s: 0.0
+    vy_m_s: 0.0
+    vz_m_s: 0.0
+    yaw_rate_rad_s: 0.0
+  command_profiles: {}
+  disturbance:
+    frame: body_flu
+    events:
+    - force_n:
+      - 1.357466937
+      - -2.44893518
+      - 0.0
+      torque_nm:
+      - 0.0
+      - 0.0
+      - 0.0
+      event_start_seconds: 2.4
+      event_duration_seconds: 6.5
+      rise_seconds: 0.35
+      fall_seconds: 0.5
+      frame: body_flu
+      disturbance_class: wind_steady
+  capability_probe:
+    enabled: false
+  safety: {}
+  campaign_id: AURA_WIND_ONLY_CURRENT
+  pair_id: AURA_SHO_003
+  condition_id: holdout_HOVER_steady_B_02
+  counterfactual_role: holdout
+  repeat_index: 6
+  disturbance_axis: 299deg
+  force_level_n: 2.8
+  mission_role: HOVER
+  paired_reference_seed: 160607
+  aura_mode: HOVER
+  aura_position_error_allowance:
+    base_m: 0.35
+    per_force_n_m: 0.25
+    maximum_m: 1.6
+  notes: AURA wind-only collection. Vibration is not a label or runtime target.
+- id: SHO008
+  group: aura_holdout_hover_steady
+  seed: 160707
+  reference_seed: 160708
+  disturbance_seed: 160709
+  vehicle_parameter_seed: 0
+  assignment: B
+  severity: aura_collection
+  sample_weight: 1.0
+  tracking_expectation: wind_only_state_aware_identification
+  tuning_eligible: true
+  control_mode: position_hold
+  disturbance_class: wind_steady
+  supervisor_expected_mode: disturbance
+  settle_seconds: 3.0
+  evaluate_seconds: 12.0
+  recovery_seconds: 4.0
+  command_body_flu:
+    vx_m_s: 0.0
+    vy_m_s: 0.0
+    vz_m_s: 0.0
+    yaw_rate_rad_s: 0.0
+  command_profiles: {}
+  disturbance:
+    frame: body_flu
+    events:
+    - force_n:
+      - 0.679207008
+      - -0.169345327
+      - 0.0
+      torque_nm:
+      - 0.0
+      - 0.0
+      - 0.0
+      event_start_seconds: 2.4
+      event_duration_seconds: 6.5
+      rise_seconds: 0.35
+      fall_seconds: 0.5
+      frame: body_flu
+      disturbance_class: wind_steady
+  capability_probe:
+    enabled: false
+  safety: {}
+  campaign_id: AURA_WIND_ONLY_CURRENT
+  pair_id: AURA_SHO_003
+  condition_id: holdout_HOVER_steady_B_03
+  counterfactual_role: holdout
+  repeat_index: 7
+  disturbance_axis: 346deg
+  force_level_n: 0.7
+  mission_role: HOVER
+  paired_reference_seed: 160708
+  aura_mode: HOVER
+  aura_position_error_allowance:
+    base_m: 0.35
+    per_force_n_m: 0.25
+    maximum_m: 1.6
+  notes: AURA wind-only collection. Vibration is not a label or runtime target.
+- id: SHO009
+  group: aura_holdout_hover_gust
+  seed: 160808
+  reference_seed: 160809
+  disturbance_seed: 160810
+  vehicle_parameter_seed: 0
+  assignment: A
+  severity: aura_collection
+  sample_weight: 1.0
+  tracking_expectation: wind_only_state_aware_identification
+  tuning_eligible: true
+  control_mode: position_hold
+  disturbance_class: wind_gust
+  supervisor_expected_mode: disturbance
+  settle_seconds: 3.0
+  evaluate_seconds: 12.0
+  recovery_seconds: 4.0
+  command_body_flu:
+    vx_m_s: 0.0
+    vy_m_s: 0.0
+    vz_m_s: 0.0
+    yaw_rate_rad_s: 0.0
+  command_profiles: {}
+  disturbance:
+    frame: body_flu
+    events:
+    - force_n:
+      - 1.509607022
+      - 0.980350263
+      - 0.0
+      torque_nm:
+      - 0.0
+      - 0.0
+      - 0.0
+      event_start_seconds: 2.4
+      event_duration_seconds: 1.5
+      rise_seconds: 0.12
+      fall_seconds: 0.22
+      frame: body_flu
+      disturbance_class: wind_gust
+  capability_probe:
+    enabled: false
+  safety: {}
+  campaign_id: AURA_WIND_ONLY_CURRENT
+  pair_id: AURA_SHO_004
+  condition_id: holdout_HOVER_gust_A_00
+  counterfactual_role: holdout
+  repeat_index: 8
+  disturbance_axis: 33deg
+  force_level_n: 1.8
+  mission_role: HOVER
+  paired_reference_seed: 160809
+  aura_mode: HOVER
+  aura_position_error_allowance:
+    base_m: 0.35
+    per_force_n_m: 0.25
+    maximum_m: 1.6
+  notes: AURA wind-only collection. Vibration is not a label or runtime target.
+- id: SHO010
+  group: aura_holdout_hover_gust
+  seed: 160909
+  reference_seed: 160910
+  disturbance_seed: 160911
+  vehicle_parameter_seed: 0
+  assignment: A
+  severity: aura_collection
+  sample_weight: 1.0
+  tracking_expectation: wind_only_state_aware_identification
+  tuning_eligible: true
+  control_mode: position_hold
+  disturbance_class: wind_gust
+  supervisor_expected_mode: disturbance
+  settle_seconds: 3.0
+  evaluate_seconds: 12.0
+  recovery_seconds: 4.0
+  command_body_flu:
+    vx_m_s: 0.0
+    vy_m_s: 0.0
+    vz_m_s: 0.0
+    yaw_rate_rad_s: 0.0
+  command_profiles: {}
+  disturbance:
+    frame: body_flu
+    events:
+    - force_n:
+      - 0.486214897
+      - 2.757461708
+      - 0.0
+      torque_nm:
+      - 0.0
+      - 0.0
+      - 0.0
+      event_start_seconds: 2.4
+      event_duration_seconds: 1.5
+      rise_seconds: 0.12
+      fall_seconds: 0.22
+      frame: body_flu
+      disturbance_class: wind_gust
+  capability_probe:
+    enabled: false
+  safety: {}
+  campaign_id: AURA_WIND_ONLY_CURRENT
+  pair_id: AURA_SHO_004
+  condition_id: holdout_HOVER_gust_A_01
+  counterfactual_role: holdout
+  repeat_index: 9
+  disturbance_axis: 80deg
+  force_level_n: 2.8
+  mission_role: HOVER
+  paired_reference_seed: 160910
+  aura_mode: HOVER
+  aura_position_error_allowance:
+    base_m: 0.35
+    per_force_n_m: 0.25
+    maximum_m: 1.6
+  notes: AURA wind-only collection. Vibration is not a label or runtime target.
+- id: SHO011
+  group: aura_holdout_hover_gust
+  seed: 161010
+  reference_seed: 161011
+  disturbance_seed: 161012
+  vehicle_parameter_seed: 0
+  assignment: A
+  severity: aura_collection
+  sample_weight: 1.0
+  tracking_expectation: wind_only_state_aware_identification
+  tuning_eligible: true
+  control_mode: position_hold
+  disturbance_class: wind_gust
+  supervisor_expected_mode: disturbance
+  settle_seconds: 3.0
+  evaluate_seconds: 12.0
+  recovery_seconds: 4.0
+  command_body_flu:
+    vx_m_s: 0.0
+    vy_m_s: 0.0
+    vz_m_s: 0.0
+    yaw_rate_rad_s: 0.0
+  command_profiles: {}
+  disturbance:
+    frame: body_flu
+    events:
+    - force_n:
+      - -0.421270516
+      - 0.559044857
+      - 0.0
+      torque_nm:
+      - 0.0
+      - 0.0
+      - 0.0
+      event_start_seconds: 2.4
+      event_duration_seconds: 1.5
+      rise_seconds: 0.12
+      fall_seconds: 0.22
+      frame: body_flu
+      disturbance_class: wind_gust
+  capability_probe:
+    enabled: false
+  safety: {}
+  campaign_id: AURA_WIND_ONLY_CURRENT
+  pair_id: AURA_SHO_005
+  condition_id: holdout_HOVER_gust_A_02
+  counterfactual_role: holdout
+  repeat_index: 10
+  disturbance_axis: 127deg
+  force_level_n: 0.7
+  mission_role: HOVER
+  paired_reference_seed: 161011
+  aura_mode: HOVER
+  aura_position_error_allowance:
+    base_m: 0.35
+    per_force_n_m: 0.25
+    maximum_m: 1.6
+  notes: AURA wind-only collection. Vibration is not a label or runtime target.
+- id: SHO012
+  group: aura_holdout_hover_gust
+  seed: 161111
+  reference_seed: 161112
+  disturbance_seed: 161113
+  vehicle_parameter_seed: 0
+  assignment: A
+  severity: aura_collection
+  sample_weight: 1.0
+  tracking_expectation: wind_only_state_aware_identification
+  tuning_eligible: true
+  control_mode: position_hold
+  disturbance_class: wind_gust
+  supervisor_expected_mode: disturbance
+  settle_seconds: 3.0
+  evaluate_seconds: 12.0
+  recovery_seconds: 4.0
+  command_body_flu:
+    vx_m_s: 0.0
+    vy_m_s: 0.0
+    vz_m_s: 0.0
+    yaw_rate_rad_s: 0.0
+  command_profiles: {}
+  disturbance:
+    frame: body_flu
+    events:
+    - force_n:
+      - -1.790139412
+      - 0.188151234
+      - 0.0
+      torque_nm:
+      - 0.0
+      - 0.0
+      - 0.0
+      event_start_seconds: 2.4
+      event_duration_seconds: 1.5
+      rise_seconds: 0.12
+      fall_seconds: 0.22
+      frame: body_flu
+      disturbance_class: wind_gust
+  capability_probe:
+    enabled: false
+  safety: {}
+  campaign_id: AURA_WIND_ONLY_CURRENT
+  pair_id: AURA_SHO_005
+  condition_id: holdout_HOVER_gust_A_03
+  counterfactual_role: holdout
+  repeat_index: 11
+  disturbance_axis: 174deg
+  force_level_n: 1.8
+  mission_role: HOVER
+  paired_reference_seed: 161112
+  aura_mode: HOVER
+  aura_position_error_allowance:
+    base_m: 0.35
+    per_force_n_m: 0.25
+    maximum_m: 1.6
+  notes: AURA wind-only collection. Vibration is not a label or runtime target.
+- id: SHO013
+  group: aura_holdout_hover_gust
+  seed: 161212
+  reference_seed: 161213
+  disturbance_seed: 161214
+  vehicle_parameter_seed: 0
+  assignment: B
+  severity: aura_collection
+  sample_weight: 1.0
+  tracking_expectation: wind_only_state_aware_identification
+  tuning_eligible: true
+  control_mode: position_hold
+  disturbance_class: wind_gust
+  supervisor_expected_mode: disturbance
+  settle_seconds: 3.0
+  evaluate_seconds: 12.0
+  recovery_seconds: 4.0
+  command_body_flu:
+    vx_m_s: 0.0
+    vy_m_s: 0.0
+    vz_m_s: 0.0
+    yaw_rate_rad_s: 0.0
+  command_profiles: {}
+  disturbance:
+    frame: body_flu
+    events:
+    - force_n:
+      - -1.358477244
+      - -1.180906252
+      - 0.0
+      torque_nm:
+      - 0.0
+      - 0.0
+      - 0.0
+      event_start_seconds: 2.4
+      event_duration_seconds: 1.5
+      rise_seconds: 0.12
+      fall_seconds: 0.22
+      frame: body_flu
+      disturbance_class: wind_gust
+  capability_probe:
+    enabled: false
+  safety: {}
+  campaign_id: AURA_WIND_ONLY_CURRENT
+  pair_id: AURA_SHO_006
+  condition_id: holdout_HOVER_gust_B_00
+  counterfactual_role: holdout
+  repeat_index: 12
+  disturbance_axis: 221deg
+  force_level_n: 1.8
+  mission_role: HOVER
+  paired_reference_seed: 161213
+  aura_mode: HOVER
+  aura_position_error_allowance:
+    base_m: 0.35
+    per_force_n_m: 0.25
+    maximum_m: 1.6
+  notes: AURA wind-only collection. Vibration is not a label or runtime target.
+- id: SHO014
+  group: aura_holdout_hover_gust
+  seed: 161313
+  reference_seed: 161314
+  disturbance_seed: 161315
+  vehicle_parameter_seed: 0
+  assignment: B
+  severity: aura_collection
+  sample_weight: 1.0
+  tracking_expectation: wind_only_state_aware_identification
+  tuning_eligible: true
+  control_mode: position_hold
+  disturbance_class: wind_gust
+  supervisor_expected_mode: disturbance
+  settle_seconds: 3.0
+  evaluate_seconds: 12.0
+  recovery_seconds: 4.0
+  command_body_flu:
+    vx_m_s: 0.0
+    vy_m_s: 0.0
+    vz_m_s: 0.0
+    yaw_rate_rad_s: 0.0
+  command_profiles: {}
+  disturbance:
+    frame: body_flu
+    events:
+    - force_n:
+      - -0.097718591
+      - -2.798294316
+      - 0.0
+      torque_nm:
+      - 0.0
+      - 0.0
+      - 0.0
+      event_start_seconds: 2.4
+      event_duration_seconds: 1.5
+      rise_seconds: 0.12
+      fall_seconds: 0.22
+      frame: body_flu
+      disturbance_class: wind_gust
+  capability_probe:
+    enabled: false
+  safety: {}
+  campaign_id: AURA_WIND_ONLY_CURRENT
+  pair_id: AURA_SHO_006
+  condition_id: holdout_HOVER_gust_B_01
+  counterfactual_role: holdout
+  repeat_index: 13
+  disturbance_axis: 268deg
+  force_level_n: 2.8
+  mission_role: HOVER
+  paired_reference_seed: 161314
+  aura_mode: HOVER
+  aura_position_error_allowance:
+    base_m: 0.35
+    per_force_n_m: 0.25
+    maximum_m: 1.6
+  notes: AURA wind-only collection. Vibration is not a label or runtime target.
+- id: SHO015
+  group: aura_holdout_hover_gust
+  seed: 161414
+  reference_seed: 161415
+  disturbance_seed: 161416
+  vehicle_parameter_seed: 0
+  assignment: B
+  severity: aura_collection
+  sample_weight: 1.0
+  tracking_expectation: wind_only_state_aware_identification
+  tuning_eligible: true
+  control_mode: position_hold
+  disturbance_class: wind_gust
+  supervisor_expected_mode: disturbance
+  settle_seconds: 3.0
+  evaluate_seconds: 12.0
+  recovery_seconds: 4.0
+  command_body_flu:
+    vx_m_s: 0.0
+    vy_m_s: 0.0
+    vz_m_s: 0.0
+    yaw_rate_rad_s: 0.0
+  command_profiles: {}
+  disturbance:
+    frame: body_flu
+    events:
+    - force_n:
+      - 0.494974747
+      - -0.494974747
+      - 0.0
+      torque_nm:
+      - 0.0
+      - 0.0
+      - 0.0
+      event_start_seconds: 2.4
+      event_duration_seconds: 1.5
+      rise_seconds: 0.12
+      fall_seconds: 0.22
+      frame: body_flu
+      disturbance_class: wind_gust
+  capability_probe:
+    enabled: false
+  safety: {}
+  campaign_id: AURA_WIND_ONLY_CURRENT
+  pair_id: AURA_SHO_007
+  condition_id: holdout_HOVER_gust_B_02
+  counterfactual_role: holdout
+  repeat_index: 14
+  disturbance_axis: 315deg
+  force_level_n: 0.7
+  mission_role: HOVER
+  paired_reference_seed: 161415
+  aura_mode: HOVER
+  aura_position_error_allowance:
+    base_m: 0.35
+    per_force_n_m: 0.25
+    maximum_m: 1.6
+  notes: AURA wind-only collection. Vibration is not a label or runtime target.
+- id: SHO016
+  group: aura_holdout_hover_gust
+  seed: 161515
+  reference_seed: 161516
+  disturbance_seed: 161517
+  vehicle_parameter_seed: 0
+  assignment: B
+  severity: aura_collection
+  sample_weight: 1.0
+  tracking_expectation: wind_only_state_aware_identification
+  tuning_eligible: true
+  control_mode: position_hold
+  disturbance_class: wind_gust
+  supervisor_expected_mode: disturbance
+  settle_seconds: 3.0
+  evaluate_seconds: 12.0
+  recovery_seconds: 4.0
+  command_body_flu:
+    vx_m_s: 0.0
+    vy_m_s: 0.0
+    vz_m_s: 0.0
+    yaw_rate_rad_s: 0.0
+  command_profiles: {}
+  disturbance:
+    frame: body_flu
+    events:
+    - force_n:
+      - 1.798903489
+      - 0.062819094
+      - 0.0
+      torque_nm:
+      - 0.0
+      - 0.0
+      - 0.0
+      event_start_seconds: 2.4
+      event_duration_seconds: 1.5
+      rise_seconds: 0.12
+      fall_seconds: 0.22
+      frame: body_flu
+      disturbance_class: wind_gust
+  capability_probe:
+    enabled: false
+  safety: {}
+  campaign_id: AURA_WIND_ONLY_CURRENT
+  pair_id: AURA_SHO_007
+  condition_id: holdout_HOVER_gust_B_03
+  counterfactual_role: holdout
+  repeat_index: 15
+  disturbance_axis: 2deg
+  force_level_n: 1.8
+  mission_role: HOVER
+  paired_reference_seed: 161516
+  aura_mode: HOVER
+  aura_position_error_allowance:
+    base_m: 0.35
+    per_force_n_m: 0.25
+    maximum_m: 1.6
+  notes: AURA wind-only collection. Vibration is not a label or runtime target.
+- id: SHO017
+  group: aura_holdout_hover_ramp
+  seed: 161616
+  reference_seed: 161617
+  disturbance_seed: 161618
+  vehicle_parameter_seed: 0
+  assignment: A
+  severity: aura_collection
+  sample_weight: 1.0
+  tracking_expectation: wind_only_state_aware_identification
+  tuning_eligible: true
+  control_mode: position_hold
+  disturbance_class: wind_ramp
+  supervisor_expected_mode: disturbance
+  settle_seconds: 3.0
+  evaluate_seconds: 12.0
+  recovery_seconds: 4.0
+  command_body_flu:
+    vx_m_s: 0.0
+    vy_m_s: 0.0
+    vz_m_s: 0.0
+    yaw_rate_rad_s: 0.0
+  command_profiles: {}
+  disturbance:
+    frame: body_flu
+    events:
+    - force_n:
+      - 1.836965281
+      - 2.113186825
+      - 0.0
+      torque_nm:
+      - 0.0
+      - 0.0
+      - 0.0
+      event_start_seconds: 2.4
+      event_duration_seconds: 7.0
+      rise_seconds: 1.5
+      fall_seconds: 1.0
+      frame: body_flu
+      disturbance_class: wind_ramp
+  capability_probe:
+    enabled: false
+  safety: {}
+  campaign_id: AURA_WIND_ONLY_CURRENT
+  pair_id: AURA_SHO_008
+  condition_id: holdout_HOVER_ramp_A_00
+  counterfactual_role: holdout
+  repeat_index: 16
+  disturbance_axis: 49deg
+  force_level_n: 2.8
+  mission_role: HOVER
+  paired_reference_seed: 161617
+  aura_mode: HOVER
+  aura_position_error_allowance:
+    base_m: 0.35
+    per_force_n_m: 0.25
+    maximum_m: 1.6
+  notes: AURA wind-only collection. Vibration is not a label or runtime target.
+- id: SHO018
+  group: aura_holdout_hover_ramp
+  seed: 161717
+  reference_seed: 161718
+  disturbance_seed: 161719
+  vehicle_parameter_seed: 0
+  assignment: A
+  severity: aura_collection
+  sample_weight: 1.0
+  tracking_expectation: wind_only_state_aware_identification
+  tuning_eligible: true
+  control_mode: position_hold
+  disturbance_class: wind_ramp
+  supervisor_expected_mode: disturbance
+  settle_seconds: 3.0
+  evaluate_seconds: 12.0
+  recovery_seconds: 4.0
+  command_body_flu:
+    vx_m_s: 0.0
+    vy_m_s: 0.0
+    vz_m_s: 0.0
+    yaw_rate_rad_s: 0.0
+  command_profiles: {}
+  disturbance:
+    frame: body_flu
+    events:
+    - force_n:
+      - -0.073169924
+      - 0.696165327
+      - 0.0
+      torque_nm:
+      - 0.0
+      - 0.0
+      - 0.0
+      event_start_seconds: 2.4
+      event_duration_seconds: 7.0
+      rise_seconds: 1.5
+      fall_seconds: 1.0
+      frame: body_flu
+      disturbance_class: wind_ramp
+  capability_probe:
+    enabled: false
+  safety: {}
+  campaign_id: AURA_WIND_ONLY_CURRENT
+  pair_id: AURA_SHO_008
+  condition_id: holdout_HOVER_ramp_A_01
+  counterfactual_role: holdout
+  repeat_index: 17
+  disturbance_axis: 96deg
+  force_level_n: 0.7
+  mission_role: HOVER
+  paired_reference_seed: 161718
+  aura_mode: HOVER
+  aura_position_error_allowance:
+    base_m: 0.35
+    per_force_n_m: 0.25
+    maximum_m: 1.6
+  notes: AURA wind-only collection. Vibration is not a label or runtime target.
+- id: SHO019
+  group: aura_holdout_hover_ramp
+  seed: 161818
+  reference_seed: 161819
+  disturbance_seed: 161820
+  vehicle_parameter_seed: 0
+  assignment: A
+  severity: aura_collection
+  sample_weight: 1.0
+  tracking_expectation: wind_only_state_aware_identification
+  tuning_eligible: true
+  control_mode: position_hold
+  disturbance_class: wind_ramp
+  supervisor_expected_mode: disturbance
+  settle_seconds: 3.0
+  evaluate_seconds: 12.0
+  recovery_seconds: 4.0
+  command_body_flu:
+    vx_m_s: 0.0
+    vy_m_s: 0.0
+    vz_m_s: 0.0
+    yaw_rate_rad_s: 0.0
+  command_profiles: {}
+  disturbance:
+    frame: body_flu
+    events:
+    - force_n:
+      - -1.437543918
+      - 1.083267042
+      - 0.0
+      torque_nm:
+      - 0.0
+      - 0.0
+      - 0.0
+      event_start_seconds: 2.4
+      event_duration_seconds: 7.0
+      rise_seconds: 1.5
+      fall_seconds: 1.0
+      frame: body_flu
+      disturbance_class: wind_ramp
+  capability_probe:
+    enabled: false
+  safety: {}
+  campaign_id: AURA_WIND_ONLY_CURRENT
+  pair_id: AURA_SHO_009
+  condition_id: holdout_HOVER_ramp_A_02
+  counterfactual_role: holdout
+  repeat_index: 18
+  disturbance_axis: 143deg
+  force_level_n: 1.8
+  mission_role: HOVER
+  paired_reference_seed: 161819
+  aura_mode: HOVER
+  aura_position_error_allowance:
+    base_m: 0.35
+    per_force_n_m: 0.25
+    maximum_m: 1.6
+  notes: AURA wind-only collection. Vibration is not a label or runtime target.
+- id: SHO020
+  group: aura_holdout_hover_ramp
+  seed: 161919
+  reference_seed: 161920
+  disturbance_seed: 161921
+  vehicle_parameter_seed: 0
+  assignment: A
+  severity: aura_collection
+  sample_weight: 1.0
+  tracking_expectation: wind_only_state_aware_identification
+  tuning_eligible: true
+  control_mode: position_hold
+  disturbance_class: wind_ramp
+  supervisor_expected_mode: disturbance
+  settle_seconds: 3.0
+  evaluate_seconds: 12.0
+  recovery_seconds: 4.0
+  command_body_flu:
+    vx_m_s: 0.0
+    vy_m_s: 0.0
+    vz_m_s: 0.0
+    yaw_rate_rad_s: 0.0
+  command_profiles: {}
+  disturbance:
+    frame: body_flu
+    events:
+    - force_n:
+      - -2.757461708
+      - -0.486214897
+      - 0.0
+      torque_nm:
+      - 0.0
+      - 0.0
+      - 0.0
+      event_start_seconds: 2.4
+      event_duration_seconds: 7.0
+      rise_seconds: 1.5
+      fall_seconds: 1.0
+      frame: body_flu
+      disturbance_class: wind_ramp
+  capability_probe:
+    enabled: false
+  safety: {}
+  campaign_id: AURA_WIND_ONLY_CURRENT
+  pair_id: AURA_SHO_009
+  condition_id: holdout_HOVER_ramp_A_03
+  counterfactual_role: holdout
+  repeat_index: 19
+  disturbance_axis: 190deg
+  force_level_n: 2.8
+  mission_role: HOVER
+  paired_reference_seed: 161920
+  aura_mode: HOVER
+  aura_position_error_allowance:
+    base_m: 0.35
+    per_force_n_m: 0.25
+    maximum_m: 1.6
+  notes: AURA wind-only collection. Vibration is not a label or runtime target.
+- id: SHO021
+  group: aura_holdout_hover_ramp
+  seed: 162020
+  reference_seed: 162021
+  disturbance_seed: 162022
+  vehicle_parameter_seed: 0
+  assignment: B
+  severity: aura_collection
+  sample_weight: 1.0
+  tracking_expectation: wind_only_state_aware_identification
+  tuning_eligible: true
+  control_mode: position_hold
+  disturbance_class: wind_ramp
+  supervisor_expected_mode: disturbance
+  settle_seconds: 3.0
+  evaluate_seconds: 12.0
+  recovery_seconds: 4.0
+  command_body_flu:
+    vx_m_s: 0.0
+    vy_m_s: 0.0
+    vz_m_s: 0.0
+    yaw_rate_rad_s: 0.0
+  command_profiles: {}
+  disturbance:
+    frame: body_flu
+    events:
+    - force_n:
+      - -1.524989298
+      - -2.34827759
+      - 0.0
+      torque_nm:
+      - 0.0
+      - 0.0
+      - 0.0
+      event_start_seconds: 2.4
+      event_duration_seconds: 7.0
+      rise_seconds: 1.5
+      fall_seconds: 1.0
+      frame: body_flu
+      disturbance_class: wind_ramp
+  capability_probe:
+    enabled: false
+  safety: {}
+  campaign_id: AURA_WIND_ONLY_CURRENT
+  pair_id: AURA_SHO_010
+  condition_id: holdout_HOVER_ramp_B_00
+  counterfactual_role: holdout
+  repeat_index: 20
+  disturbance_axis: 237deg
+  force_level_n: 2.8
+  mission_role: HOVER
+  paired_reference_seed: 162021
+  aura_mode: HOVER
+  aura_position_error_allowance:
+    base_m: 0.35
+    per_force_n_m: 0.25
+    maximum_m: 1.6
+  notes: AURA wind-only collection. Vibration is not a label or runtime target.
+- id: SHO022
+  group: aura_holdout_hover_ramp
+  seed: 162121
+  reference_seed: 162122
+  disturbance_seed: 162123
+  vehicle_parameter_seed: 0
+  assignment: B
+  severity: aura_collection
+  sample_weight: 1.0
+  tracking_expectation: wind_only_state_aware_identification
+  tuning_eligible: true
+  control_mode: position_hold
+  disturbance_class: wind_ramp
+  supervisor_expected_mode: disturbance
+  settle_seconds: 3.0
+  evaluate_seconds: 12.0
+  recovery_seconds: 4.0
+  command_body_flu:
+    vx_m_s: 0.0
+    vy_m_s: 0.0
+    vz_m_s: 0.0
+    yaw_rate_rad_s: 0.0
+  command_profiles: {}
+  disturbance:
+    frame: body_flu
+    events:
+    - force_n:
+      - 0.169345327
+      - -0.679207008
+      - 0.0
+      torque_nm:
+      - 0.0
+      - 0.0
+      - 0.0
+      event_start_seconds: 2.4
+      event_duration_seconds: 7.0
+      rise_seconds: 1.5
+      fall_seconds: 1.0
+      frame: body_flu
+      disturbance_class: wind_ramp
+  capability_probe:
+    enabled: false
+  safety: {}
+  campaign_id: AURA_WIND_ONLY_CURRENT
+  pair_id: AURA_SHO_010
+  condition_id: holdout_HOVER_ramp_B_01
+  counterfactual_role: holdout
+  repeat_index: 21
+  disturbance_axis: 284deg
+  force_level_n: 0.7
+  mission_role: HOVER
+  paired_reference_seed: 162122
+  aura_mode: HOVER
+  aura_position_error_allowance:
+    base_m: 0.35
+    per_force_n_m: 0.25
+    maximum_m: 1.6
+  notes: AURA wind-only collection. Vibration is not a label or runtime target.
+- id: SHO023
+  group: aura_holdout_hover_ramp
+  seed: 162222
+  reference_seed: 162223
+  disturbance_seed: 162224
+  vehicle_parameter_seed: 0
+  assignment: B
+  severity: aura_collection
+  sample_weight: 1.0
+  tracking_expectation: wind_only_state_aware_identification
+  tuning_eligible: true
+  control_mode: position_hold
+  disturbance_class: wind_ramp
+  supervisor_expected_mode: disturbance
+  settle_seconds: 3.0
+  evaluate_seconds: 12.0
+  recovery_seconds: 4.0
+  command_body_flu:
+    vx_m_s: 0.0
+    vy_m_s: 0.0
+    vz_m_s: 0.0
+    yaw_rate_rad_s: 0.0
+  command_profiles: {}
+  disturbance:
+    frame: body_flu
+    events:
+    - force_n:
+      - 1.574315473
+      - -0.872657316
+      - 0.0
+      torque_nm:
+      - 0.0
+      - 0.0
+      - 0.0
+      event_start_seconds: 2.4
+      event_duration_seconds: 7.0
+      rise_seconds: 1.5
+      fall_seconds: 1.0
+      frame: body_flu
+      disturbance_class: wind_ramp
+  capability_probe:
+    enabled: false
+  safety: {}
+  campaign_id: AURA_WIND_ONLY_CURRENT
+  pair_id: AURA_SHO_011
+  condition_id: holdout_HOVER_ramp_B_02
+  counterfactual_role: holdout
+  repeat_index: 22
+  disturbance_axis: 331deg
+  force_level_n: 1.8
+  mission_role: HOVER
+  paired_reference_seed: 162223
+  aura_mode: HOVER
+  aura_position_error_allowance:
+    base_m: 0.35
+    per_force_n_m: 0.25
+    maximum_m: 1.6
+  notes: AURA wind-only collection. Vibration is not a label or runtime target.
+- id: SHO024
+  group: aura_holdout_hover_ramp
+  seed: 162323
+  reference_seed: 162324
+  disturbance_seed: 162325
+  vehicle_parameter_seed: 0
+  assignment: B
+  severity: aura_collection
+  sample_weight: 1.0
+  tracking_expectation: wind_only_state_aware_identification
+  tuning_eligible: true
+  control_mode: position_hold
+  disturbance_class: wind_ramp
+  supervisor_expected_mode: disturbance
+  settle_seconds: 3.0
+  evaluate_seconds: 12.0
+  recovery_seconds: 4.0
+  command_body_flu:
+    vx_m_s: 0.0
+    vy_m_s: 0.0
+    vz_m_s: 0.0
+    yaw_rate_rad_s: 0.0
+  command_profiles: {}
+  disturbance:
+    frame: body_flu
+    events:
+    - force_n:
+      - 2.662958246
+      - 0.865247584
+      - 0.0
+      torque_nm:
+      - 0.0
+      - 0.0
+      - 0.0
+      event_start_seconds: 2.4
+      event_duration_seconds: 7.0
+      rise_seconds: 1.5
+      fall_seconds: 1.0
+      frame: body_flu
+      disturbance_class: wind_ramp
+  capability_probe:
+    enabled: false
+  safety: {}
+  campaign_id: AURA_WIND_ONLY_CURRENT
+  pair_id: AURA_SHO_011
+  condition_id: holdout_HOVER_ramp_B_03
+  counterfactual_role: holdout
+  repeat_index: 23
+  disturbance_axis: 18deg
+  force_level_n: 2.8
+  mission_role: HOVER
+  paired_reference_seed: 162324
+  aura_mode: HOVER
+  aura_position_error_allowance:
+    base_m: 0.35
+    per_force_n_m: 0.25
+    maximum_m: 1.6
+  notes: AURA wind-only collection. Vibration is not a label or runtime target.
+- id: SHO025
+  group: aura_holdout_moving_steady
+  seed: 162424
+  reference_seed: 162425
+  disturbance_seed: 162426
+  vehicle_parameter_seed: 0
+  assignment: A
+  severity: aura_collection
+  sample_weight: 1.0
+  tracking_expectation: wind_only_state_aware_identification
+  tuning_eligible: true
+  control_mode: velocity
+  disturbance_class: wind_steady
+  supervisor_expected_mode: mixed
+  settle_seconds: 3.0
+  evaluate_seconds: 12.0
+  recovery_seconds: 4.0
+  command_body_flu:
+    vx_m_s: -0.531259204
+    vy_m_s: -0.142350475
+    vz_m_s: 0.0
+    yaw_rate_rad_s: 0.0
+  command_profiles: {}
+  disturbance:
+    frame: body_flu
+    events:
+    - force_n:
+      - 0.295832783
+      - 0.634415451
+      - 0.0
+      torque_nm:
+      - 0.0
+      - 0.0
+      - 0.0
+      event_start_seconds: 2.4
+      event_duration_seconds: 6.5
+      rise_seconds: 0.35
+      fall_seconds: 0.5
+      frame: body_flu
+      disturbance_class: wind_steady
+  capability_probe:
+    enabled: false
+  safety: {}
+  campaign_id: AURA_WIND_ONLY_CURRENT
+  pair_id: AURA_SHO_012
+  condition_id: holdout_MOVING_steady_A_00
+  counterfactual_role: holdout
+  repeat_index: 24
+  disturbance_axis: 65deg
+  force_level_n: 0.7
+  mission_role: MOVING
+  paired_reference_seed: 162425
+  aura_mode: MOVING
+  aura_position_error_allowance:
+    base_m: 0.35
+    per_force_n_m: 0.25
+    maximum_m: 1.6
+  notes: AURA wind-only collection. Vibration is not a label or runtime target.
+  command_profile_kind: constant
+  command_speed_m_s: 0.55
+- id: SHO026
+  group: aura_holdout_moving_steady
+  seed: 162525
+  reference_seed: 162526
+  disturbance_seed: 162527
+  vehicle_parameter_seed: 0
+  assignment: A
+  severity: aura_collection
+  sample_weight: 1.0
+  tracking_expectation: wind_only_state_aware_identification
+  tuning_eligible: true
+  control_mode: velocity
+  disturbance_class: wind_steady
+  supervisor_expected_mode: mixed
+  settle_seconds: 3.0
+  evaluate_seconds: 12.0
+  recovery_seconds: 4.0
+  command_body_flu:
+    vx_m_s: -0.25820936
+    vy_m_s: -0.485621176
+    vz_m_s: 0.0
+    yaw_rate_rad_s: 0.0
+  command_profiles:
+    vx:
+      type: trapezoid
+      start_seconds: 0.3
+      duration_seconds: 11.0
+      rise_seconds: 0.8
+      fall_seconds: 0.8
+      amplitude: 1.0
+    vy:
+      type: trapezoid
+      start_seconds: 0.3
+      duration_seconds: 11.0
+      rise_seconds: 0.8
+      fall_seconds: 0.8
+      amplitude: 1.0
+  disturbance:
+    frame: body_flu
+    events:
+    - force_n:
+      - -0.674291868
+      - 1.668930938
+      - 0.0
+      torque_nm:
+      - 0.0
+      - 0.0
+      - 0.0
+      event_start_seconds: 2.4
+      event_duration_seconds: 6.5
+      rise_seconds: 0.35
+      fall_seconds: 0.5
+      frame: body_flu
+      disturbance_class: wind_steady
+  capability_probe:
+    enabled: false
+  safety: {}
+  campaign_id: AURA_WIND_ONLY_CURRENT
+  pair_id: AURA_SHO_012
+  condition_id: holdout_MOVING_steady_A_01
+  counterfactual_role: holdout
+  repeat_index: 25
+  disturbance_axis: 112deg
+  force_level_n: 1.8
+  mission_role: MOVING
+  paired_reference_seed: 162526
+  aura_mode: MOVING
+  aura_position_error_allowance:
+    base_m: 0.35
+    per_force_n_m: 0.25
+    maximum_m: 1.6
+  notes: AURA wind-only collection. Vibration is not a label or runtime target.
+  command_profile_kind: trapezoid
+  command_speed_m_s: 0.55
+- id: SHO027
+  group: aura_holdout_moving_steady
+  seed: 162626
+  reference_seed: 162627
+  disturbance_seed: 162628
+  vehicle_parameter_seed: 0
+  assignment: A
+  severity: aura_collection
+  sample_weight: 1.0
+  tracking_expectation: wind_only_state_aware_identification
+  tuning_eligible: true
+  control_mode: velocity
+  disturbance_class: wind_steady
+  supervisor_expected_mode: mixed
+  settle_seconds: 3.0
+  evaluate_seconds: 12.0
+  recovery_seconds: 4.0
+  command_body_flu:
+    vx_m_s: 0.179062485
+    vy_m_s: -0.520035217
+    vz_m_s: 0.0
+    yaw_rate_rad_s: 0.0
+  command_profiles:
+    vx:
+      type: multisine
+      start_seconds: 0.3
+      duration_seconds: 11.0
+      rise_seconds: 0.5
+      fall_seconds: 0.7
+      amplitude: 1.0
+      normalize: true
+      components:
+      - frequency_hz: 0.08
+        amplitude: 1.0
+        phase_rad: 0.55
+      - frequency_hz: 0.23
+        amplitude: 0.55
+        phase_rad: 1.25
+      - frequency_hz: 0.48
+        amplitude: 0.25
+        phase_rad: 1.6500000000000001
+    vy:
+      type: multisine
+      start_seconds: 0.3
+      duration_seconds: 11.0
+      rise_seconds: 0.5
+      fall_seconds: 0.7
+      amplitude: 1.0
+      normalize: true
+      components:
+      - frequency_hz: 0.08
+        amplitude: 1.0
+        phase_rad: 0.66
+      - frequency_hz: 0.23
+        amplitude: 0.55
+        phase_rad: 1.3599999999999999
+      - frequency_hz: 0.48
+        amplitude: 0.25
+        phase_rad: 1.7600000000000002
+  disturbance:
+    frame: body_flu
+    events:
+    - force_n:
+      - -2.614025194
+      - 1.003430259
+      - 0.0
+      torque_nm:
+      - 0.0
+      - 0.0
+      - 0.0
+      event_start_seconds: 2.4
+      event_duration_seconds: 6.5
+      rise_seconds: 0.35
+      fall_seconds: 0.5
+      frame: body_flu
+      disturbance_class: wind_steady
+  capability_probe:
+    enabled: false
+  safety: {}
+  campaign_id: AURA_WIND_ONLY_CURRENT
+  pair_id: AURA_SHO_013
+  condition_id: holdout_MOVING_steady_A_02
+  counterfactual_role: holdout
+  repeat_index: 26
+  disturbance_axis: 159deg
+  force_level_n: 2.8
+  mission_role: MOVING
+  paired_reference_seed: 162627
+  aura_mode: MOVING
+  aura_position_error_allowance:
+    base_m: 0.35
+    per_force_n_m: 0.25
+    maximum_m: 1.6
+  notes: AURA wind-only collection. Vibration is not a label or runtime target.
+  command_profile_kind: multisine
+  command_speed_m_s: 0.55
+- id: SHO028
+  group: aura_holdout_moving_steady
+  seed: 162727
+  reference_seed: 162728
+  disturbance_seed: 162729
+  vehicle_parameter_seed: 0
+  assignment: A
+  severity: aura_collection
+  sample_weight: 1.0
+  tracking_expectation: wind_only_state_aware_identification
+  tuning_eligible: true
+  control_mode: velocity
+  disturbance_class: wind_steady
+  supervisor_expected_mode: mixed
+  settle_seconds: 3.0
+  evaluate_seconds: 12.0
+  recovery_seconds: 4.0
+  command_body_flu:
+    vx_m_s: 0.913545458
+    vy_m_s: -0.406736643
+    vz_m_s: 0.0
+    yaw_rate_rad_s: 0.0
+  command_profiles: {}
+  disturbance:
+    frame: body_flu
+    events:
+    - force_n:
+      - -0.629155832
+      - -0.306859803
+      - 0.0
+      torque_nm:
+      - 0.0
+      - 0.0
+      - 0.0
+      event_start_seconds: 2.4
+      event_duration_seconds: 6.5
+      rise_seconds: 0.35
+      fall_seconds: 0.5
+      frame: body_flu
+      disturbance_class: wind_steady
+  capability_probe:
+    enabled: false
+  safety: {}
+  campaign_id: AURA_WIND_ONLY_CURRENT
+  pair_id: AURA_SHO_013
+  condition_id: holdout_MOVING_steady_A_03
+  counterfactual_role: holdout
+  repeat_index: 27
+  disturbance_axis: 206deg
+  force_level_n: 0.7
+  mission_role: MOVING
+  paired_reference_seed: 162728
+  aura_mode: MOVING
+  aura_position_error_allowance:
+    base_m: 0.35
+    per_force_n_m: 0.25
+    maximum_m: 1.6
+  notes: AURA wind-only collection. Vibration is not a label or runtime target.
+  command_profile_kind: constant
+  command_speed_m_s: 1.0
+- id: SHO029
+  group: aura_holdout_moving_steady
+  seed: 162828
+  reference_seed: 162829
+  disturbance_seed: 162830
+  vehicle_parameter_seed: 0
+  assignment: B
+  severity: aura_collection
+  sample_weight: 1.0
+  tracking_expectation: wind_only_state_aware_identification
+  tuning_eligible: true
+  control_mode: velocity
+  disturbance_class: wind_steady
+  supervisor_expected_mode: mixed
+  settle_seconds: 3.0
+  evaluate_seconds: 12.0
+  recovery_seconds: 4.0
+  command_body_flu:
+    vx_m_s: 0.920504853
+    vy_m_s: 0.390731128
+    vz_m_s: 0.0
+    yaw_rate_rad_s: 0.0
+  command_profiles:
+    vx:
+      type: trapezoid
+      start_seconds: 0.3
+      duration_seconds: 11.0
+      rise_seconds: 0.8
+      fall_seconds: 0.8
+      amplitude: 1.0
+    vy:
+      type: trapezoid
+      start_seconds: 0.3
+      duration_seconds: 11.0
+      rise_seconds: 0.8
+      fall_seconds: 0.8
+      amplitude: 1.0
+  disturbance:
+    frame: body_flu
+    events:
+    - force_n:
+      - -0.204660193
+      - -0.669413329
+      - 0.0
+      torque_nm:
+      - 0.0
+      - 0.0
+      - 0.0
+      event_start_seconds: 2.4
+      event_duration_seconds: 6.5
+      rise_seconds: 0.35
+      fall_seconds: 0.5
+      frame: body_flu
+      disturbance_class: wind_steady
+  capability_probe:
+    enabled: false
+  safety: {}
+  campaign_id: AURA_WIND_ONLY_CURRENT
+  pair_id: AURA_SHO_014
+  condition_id: holdout_MOVING_steady_B_00
+  counterfactual_role: holdout
+  repeat_index: 28
+  disturbance_axis: 253deg
+  force_level_n: 0.7
+  mission_role: MOVING
+  paired_reference_seed: 162829
+  aura_mode: MOVING
+  aura_position_error_allowance:
+    base_m: 0.35
+    per_force_n_m: 0.25
+    maximum_m: 1.6
+  notes: AURA wind-only collection. Vibration is not a label or runtime target.
+  command_profile_kind: trapezoid
+  command_speed_m_s: 1.0
+- id: SHO030
+  group: aura_holdout_moving_steady
+  seed: 162929
+  reference_seed: 162930
+  disturbance_seed: 162931
+  vehicle_parameter_seed: 0
+  assignment: B
+  severity: aura_collection
+  sample_weight: 1.0
+  tracking_expectation: wind_only_state_aware_identification
+  tuning_eligible: true
+  control_mode: velocity
+  disturbance_class: wind_steady
+  supervisor_expected_mode: mixed
+  settle_seconds: 3.0
+  evaluate_seconds: 12.0
+  recovery_seconds: 4.0
+  command_body_flu:
+    vx_m_s: 0.342020143
+    vy_m_s: 0.939692621
+    vz_m_s: 0.0
+    yaw_rate_rad_s: 0.0
+  command_profiles:
+    vx:
+      type: multisine
+      start_seconds: 0.3
+      duration_seconds: 11.0
+      rise_seconds: 0.5
+      fall_seconds: 0.7
+      amplitude: 1.0
+      normalize: true
+      components:
+      - frequency_hz: 0.08
+        amplitude: 1.0
+        phase_rad: 0.22
+      - frequency_hz: 0.23
+        amplitude: 0.55
+        phase_rad: 0.9199999999999999
+      - frequency_hz: 0.48
+        amplitude: 0.25
+        phase_rad: 1.32
+    vy:
+      type: multisine
+      start_seconds: 0.3
+      duration_seconds: 11.0
+      rise_seconds: 0.5
+      fall_seconds: 0.7
+      amplitude: 1.0
+      normalize: true
+      components:
+      - frequency_hz: 0.08
+        amplitude: 1.0
+        phase_rad: 0.33
+      - frequency_hz: 0.23
+        amplitude: 0.55
+        phase_rad: 1.03
+      - frequency_hz: 0.48
+        amplitude: 0.25
+        phase_rad: 1.4300000000000002
+  disturbance:
+    frame: body_flu
+    events:
+    - force_n:
+      - 0.9
+      - -1.558845727
+      - 0.0
+      torque_nm:
+      - 0.0
+      - 0.0
+      - 0.0
+      event_start_seconds: 2.4
+      event_duration_seconds: 6.5
+      rise_seconds: 0.35
+      fall_seconds: 0.5
+      frame: body_flu
+      disturbance_class: wind_steady
+  capability_probe:
+    enabled: false
+  safety: {}
+  campaign_id: AURA_WIND_ONLY_CURRENT
+  pair_id: AURA_SHO_014
+  condition_id: holdout_MOVING_steady_B_01
+  counterfactual_role: holdout
+  repeat_index: 29
+  disturbance_axis: 300deg
+  force_level_n: 1.8
+  mission_role: MOVING
+  paired_reference_seed: 162930
+  aura_mode: MOVING
+  aura_position_error_allowance:
+    base_m: 0.35
+    per_force_n_m: 0.25
+    maximum_m: 1.6
+  notes: AURA wind-only collection. Vibration is not a label or runtime target.
+  command_profile_kind: multisine
+  command_speed_m_s: 1.0
+- id: SHO031
+  group: aura_holdout_moving_steady
+  seed: 163030
+  reference_seed: 163031
+  disturbance_seed: 163032
+  vehicle_parameter_seed: 0
+  assignment: B
+  severity: aura_collection
+  sample_weight: 1.0
+  tracking_expectation: wind_only_state_aware_identification
+  tuning_eligible: true
+  control_mode: velocity
+  disturbance_class: wind_steady
+  supervisor_expected_mode: mixed
+  settle_seconds: 3.0
+  evaluate_seconds: 12.0
+  recovery_seconds: 4.0
+  command_body_flu:
+    vx_m_s: -0.658286225
+    vy_m_s: 1.29195946
+    vz_m_s: 0.0
+    yaw_rate_rad_s: 0.0
+  command_profiles: {}
+  disturbance:
+    frame: body_flu
+    events:
+    - force_n:
+      - 2.728236181
+      - -0.629862952
+      - 0.0
+      torque_nm:
+      - 0.0
+      - 0.0
+      - 0.0
+      event_start_seconds: 2.4
+      event_duration_seconds: 6.5
+      rise_seconds: 0.35
+      fall_seconds: 0.5
+      frame: body_flu
+      disturbance_class: wind_steady
+  capability_probe:
+    enabled: false
+  safety: {}
+  campaign_id: AURA_WIND_ONLY_CURRENT
+  pair_id: AURA_SHO_015
+  condition_id: holdout_MOVING_steady_B_02
+  counterfactual_role: holdout
+  repeat_index: 30
+  disturbance_axis: 347deg
+  force_level_n: 2.8
+  mission_role: MOVING
+  paired_reference_seed: 163031
+  aura_mode: MOVING
+  aura_position_error_allowance:
+    base_m: 0.35
+    per_force_n_m: 0.25
+    maximum_m: 1.6
+  notes: AURA wind-only collection. Vibration is not a label or runtime target.
+  command_profile_kind: constant
+  command_speed_m_s: 1.45
+- id: SHO032
+  group: aura_holdout_moving_steady
+  seed: 163131
+  reference_seed: 163132
+  disturbance_seed: 163133
+  vehicle_parameter_seed: 0
+  assignment: B
+  severity: aura_collection
+  sample_weight: 1.0
+  tracking_expectation: wind_only_state_aware_identification
+  tuning_eligible: true
+  control_mode: velocity
+  disturbance_class: wind_steady
+  supervisor_expected_mode: mixed
+  settle_seconds: 3.0
+  evaluate_seconds: 12.0
+  recovery_seconds: 4.0
+  command_body_flu:
+    vx_m_s: -1.393829459
+    vy_m_s: 0.399674166
+    vz_m_s: 0.0
+    yaw_rate_rad_s: 0.0
+  command_profiles:
+    vx:
+      type: trapezoid
+      start_seconds: 0.3
+      duration_seconds: 11.0
+      rise_seconds: 0.8
+      fall_seconds: 0.8
+      amplitude: 1.0
+    vy:
+      type: trapezoid
+      start_seconds: 0.3
+      duration_seconds: 11.0
+      rise_seconds: 0.8
+      fall_seconds: 0.8
+      amplitude: 1.0
+  disturbance:
+    frame: body_flu
+    events:
+    - force_n:
+      - 0.580326301
+      - 0.391435032
+      - 0.0
+      torque_nm:
+      - 0.0
+      - 0.0
+      - 0.0
+      event_start_seconds: 2.4
+      event_duration_seconds: 6.5
+      rise_seconds: 0.35
+      fall_seconds: 0.5
+      frame: body_flu
+      disturbance_class: wind_steady
+  capability_probe:
+    enabled: false
+  safety: {}
+  campaign_id: AURA_WIND_ONLY_CURRENT
+  pair_id: AURA_SHO_015
+  condition_id: holdout_MOVING_steady_B_03
+  counterfactual_role: holdout
+  repeat_index: 31
+  disturbance_axis: 34deg
+  force_level_n: 0.7
+  mission_role: MOVING
+  paired_reference_seed: 163132
+  aura_mode: MOVING
+  aura_position_error_allowance:
+    base_m: 0.35
+    per_force_n_m: 0.25
+    maximum_m: 1.6
+  notes: AURA wind-only collection. Vibration is not a label or runtime target.
+  command_profile_kind: trapezoid
+  command_speed_m_s: 1.45
+- id: SHO033
+  group: aura_holdout_moving_gust
+  seed: 163232
+  reference_seed: 163233
+  disturbance_seed: 163234
+  vehicle_parameter_seed: 0
+  assignment: A
+  severity: aura_collection
+  sample_weight: 1.0
+  tracking_expectation: wind_only_state_aware_identification
+  tuning_eligible: true
+  control_mode: velocity
+  disturbance_class: wind_gust
+  supervisor_expected_mode: mixed
+  settle_seconds: 3.0
+  evaluate_seconds: 12.0
+  recovery_seconds: 4.0
+  command_body_flu:
+    vx_m_s: -1.242892586
+    vy_m_s: -0.746805209
+    vz_m_s: 0.0
+    yaw_rate_rad_s: 0.0
+  command_profiles:
+    vx:
+      type: multisine
+      start_seconds: 0.3
+      duration_seconds: 11.0
+      rise_seconds: 0.5
+      fall_seconds: 0.7
+      amplitude: 1.0
+      normalize: true
+      components:
+      - frequency_hz: 0.08
+        amplitude: 1.0
+        phase_rad: 1.76
+      - frequency_hz: 0.23
+        amplitude: 0.55
+        phase_rad: 2.46
+      - frequency_hz: 0.48
+        amplitude: 0.25
+        phase_rad: 2.8600000000000003
+    vy:
+      type: multisine
+      start_seconds: 0.3
+      duration_seconds: 11.0
+      rise_seconds: 0.5
+      fall_seconds: 0.7
+      amplitude: 1.0
+      normalize: true
+      components:
+      - frequency_hz: 0.08
+        amplitude: 1.0
+        phase_rad: 0.0
+      - frequency_hz: 0.23
+        amplitude: 0.55
+        phase_rad: 0.7
+      - frequency_hz: 0.48
+        amplitude: 0.25
+        phase_rad: 1.1
+  disturbance:
+    frame: body_flu
+    events:
+    - force_n:
+      - 0.281582037
+      - 1.777839013
+      - 0.0
+      torque_nm:
+      - 0.0
+      - 0.0
+      - 0.0
+      event_start_seconds: 2.4
+      event_duration_seconds: 1.5
+      rise_seconds: 0.12
+      fall_seconds: 0.22
+      frame: body_flu
+      disturbance_class: wind_gust
+  capability_probe:
+    enabled: false
+  safety: {}
+  campaign_id: AURA_WIND_ONLY_CURRENT
+  pair_id: AURA_SHO_016
+  condition_id: holdout_MOVING_gust_A_00
+  counterfactual_role: holdout
+  repeat_index: 32
+  disturbance_axis: 81deg
+  force_level_n: 1.8
+  mission_role: MOVING
+  paired_reference_seed: 163233
+  aura_mode: MOVING
+  aura_position_error_allowance:
+    base_m: 0.35
+    per_force_n_m: 0.25
+    maximum_m: 1.6
+  notes: AURA wind-only collection. Vibration is not a label or runtime target.
+  command_profile_kind: multisine
+  command_speed_m_s: 1.45
+- id: SHO034
+  group: aura_holdout_moving_gust
+  seed: 163333
+  reference_seed: 163334
+  disturbance_seed: 163335
+  vehicle_parameter_seed: 0
+  assignment: A
+  severity: aura_collection
+  sample_weight: 1.0
+  tracking_expectation: wind_only_state_aware_identification
+  tuning_eligible: true
+  control_mode: velocity
+  disturbance_class: wind_gust
+  supervisor_expected_mode: mixed
+  settle_seconds: 3.0
+  evaluate_seconds: 12.0
+  recovery_seconds: 4.0
+  command_body_flu:
+    vx_m_s: -0.11435143
+    vy_m_s: -0.53798118
+    vz_m_s: 0.0
+    yaw_rate_rad_s: 0.0
+  command_profiles: {}
+  disturbance:
+    frame: body_flu
+    events:
+    - force_n:
+      - -1.723852131
+      - 2.20643011
+      - 0.0
+      torque_nm:
+      - 0.0
+      - 0.0
+      - 0.0
+      event_start_seconds: 2.4
+      event_duration_seconds: 1.5
+      rise_seconds: 0.12
+      fall_seconds: 0.22
+      frame: body_flu
+      disturbance_class: wind_gust
+  capability_probe:
+    enabled: false
+  safety: {}
+  campaign_id: AURA_WIND_ONLY_CURRENT
+  pair_id: AURA_SHO_016
+  condition_id: holdout_MOVING_gust_A_01
+  counterfactual_role: holdout
+  repeat_index: 33
+  disturbance_axis: 128deg
+  force_level_n: 2.8
+  mission_role: MOVING
+  paired_reference_seed: 163334
+  aura_mode: MOVING
+  aura_position_error_allowance:
+    base_m: 0.35
+    per_force_n_m: 0.25
+    maximum_m: 1.6
+  notes: AURA wind-only collection. Vibration is not a label or runtime target.
+  command_profile_kind: constant
+  command_speed_m_s: 0.55
+- id: SHO035
+  group: aura_holdout_moving_gust
+  seed: 163434
+  reference_seed: 163435
+  disturbance_seed: 163436
+  vehicle_parameter_seed: 0
+  assignment: A
+  severity: aura_collection
+  sample_weight: 1.0
+  tracking_expectation: wind_only_state_aware_identification
+  tuning_eligible: true
+  control_mode: velocity
+  disturbance_class: wind_gust
+  supervisor_expected_mode: mixed
+  settle_seconds: 3.0
+  evaluate_seconds: 12.0
+  recovery_seconds: 4.0
+  command_body_flu:
+    vx_m_s: 0.31546704
+    vy_m_s: -0.450533624
+    vz_m_s: 0.0
+    yaw_rate_rad_s: 0.0
+  command_profiles:
+    vx:
+      type: trapezoid
+      start_seconds: 0.3
+      duration_seconds: 11.0
+      rise_seconds: 0.8
+      fall_seconds: 0.8
+      amplitude: 1.0
+    vy:
+      type: trapezoid
+      start_seconds: 0.3
+      duration_seconds: 11.0
+      rise_seconds: 0.8
+      fall_seconds: 0.8
+      amplitude: 1.0
+  disturbance:
+    frame: body_flu
+    events:
+    - force_n:
+      - -0.697336289
+      - 0.06100902
+      - 0.0
+      torque_nm:
+      - 0.0
+      - 0.0
+      - 0.0
+      event_start_seconds: 2.4
+      event_duration_seconds: 1.5
+      rise_seconds: 0.12
+      fall_seconds: 0.22
+      frame: body_flu
+      disturbance_class: wind_gust
+  capability_probe:
+    enabled: false
+  safety: {}
+  campaign_id: AURA_WIND_ONLY_CURRENT
+  pair_id: AURA_SHO_017
+  condition_id: holdout_MOVING_gust_A_02
+  counterfactual_role: holdout
+  repeat_index: 34
+  disturbance_axis: 175deg
+  force_level_n: 0.7
+  mission_role: MOVING
+  paired_reference_seed: 163435
+  aura_mode: MOVING
+  aura_position_error_allowance:
+    base_m: 0.35
+    per_force_n_m: 0.25
+    maximum_m: 1.6
+  notes: AURA wind-only collection. Vibration is not a label or runtime target.
+  command_profile_kind: trapezoid
+  command_speed_m_s: 0.55
+- id: SHO036
+  group: aura_holdout_moving_gust
+  seed: 163535
+  reference_seed: 163536
+  disturbance_seed: 163537
+  vehicle_parameter_seed: 0
+  assignment: A
+  severity: aura_collection
+  sample_weight: 1.0
+  tracking_expectation: wind_only_state_aware_identification
+  tuning_eligible: true
+  control_mode: velocity
+  disturbance_class: wind_gust
+  supervisor_expected_mode: mixed
+  settle_seconds: 3.0
+  evaluate_seconds: 12.0
+  recovery_seconds: 4.0
+  command_body_flu:
+    vx_m_s: 0.544647438
+    vy_m_s: -0.076545206
+    vz_m_s: 0.0
+    yaw_rate_rad_s: 0.0
+  command_profiles:
+    vx:
+      type: multisine
+      start_seconds: 0.3
+      duration_seconds: 11.0
+      rise_seconds: 0.5
+      fall_seconds: 0.7
+      amplitude: 1.0
+      normalize: true
+      components:
+      - frequency_hz: 0.08
+        amplitude: 1.0
+        phase_rad: 1.43
+      - frequency_hz: 0.23
+        amplitude: 0.55
+        phase_rad: 2.13
+      - frequency_hz: 0.48
+        amplitude: 0.25
+        phase_rad: 2.5300000000000002
+    vy:
+      type: multisine
+      start_seconds: 0.3
+      duration_seconds: 11.0
+      rise_seconds: 0.5
+      fall_seconds: 0.7
+      amplitude: 1.0
+      normalize: true
+      components:
+      - frequency_hz: 0.08
+        amplitude: 1.0
+        phase_rad: 1.54
+      - frequency_hz: 0.23
+        amplitude: 0.55
+        phase_rad: 2.24
+      - frequency_hz: 0.48
+        amplitude: 0.25
+        phase_rad: 2.64
+  disturbance:
+    frame: body_flu
+    events:
+    - force_n:
+      - -1.337660686
+      - -1.204435091
+      - 0.0
+      torque_nm:
+      - 0.0
+      - 0.0
+      - 0.0
+      event_start_seconds: 2.4
+      event_duration_seconds: 1.5
+      rise_seconds: 0.12
+      fall_seconds: 0.22
+      frame: body_flu
+      disturbance_class: wind_gust
+  capability_probe:
+    enabled: false
+  safety: {}
+  campaign_id: AURA_WIND_ONLY_CURRENT
+  pair_id: AURA_SHO_017
+  condition_id: holdout_MOVING_gust_A_03
+  counterfactual_role: holdout
+  repeat_index: 35
+  disturbance_axis: 222deg
+  force_level_n: 1.8
+  mission_role: MOVING
+  paired_reference_seed: 163536
+  aura_mode: MOVING
+  aura_position_error_allowance:
+    base_m: 0.35
+    per_force_n_m: 0.25
+    maximum_m: 1.6
+  notes: AURA wind-only collection. Vibration is not a label or runtime target.
+  command_profile_kind: multisine
+  command_speed_m_s: 0.55
+- id: SHO037
+  group: aura_holdout_moving_gust
+  seed: 163636
+  reference_seed: 163637
+  disturbance_seed: 163638
+  vehicle_parameter_seed: 0
+  assignment: B
+  severity: aura_collection
+  sample_weight: 1.0
+  tracking_expectation: wind_only_state_aware_identification
+  tuning_eligible: true
+  control_mode: velocity
+  disturbance_class: wind_gust
+  supervisor_expected_mode: mixed
+  settle_seconds: 3.0
+  evaluate_seconds: 12.0
+  recovery_seconds: 4.0
+  command_body_flu:
+    vx_m_s: 0.777145961
+    vy_m_s: 0.629320391
+    vz_m_s: 0.0
+    yaw_rate_rad_s: 0.0
+  command_profiles: {}
+  disturbance:
+    frame: body_flu
+    events:
+    - force_n:
+      - -0.031414332
+      - -1.799725851
+      - 0.0
+      torque_nm:
+      - 0.0
+      - 0.0
+      - 0.0
+      event_start_seconds: 2.4
+      event_duration_seconds: 1.5
+      rise_seconds: 0.12
+      fall_seconds: 0.22
+      frame: body_flu
+      disturbance_class: wind_gust
+  capability_probe:
+    enabled: false
+  safety: {}
+  campaign_id: AURA_WIND_ONLY_CURRENT
+  pair_id: AURA_SHO_018
+  condition_id: holdout_MOVING_gust_B_00
+  counterfactual_role: holdout
+  repeat_index: 36
+  disturbance_axis: 269deg
+  force_level_n: 1.8
+  mission_role: MOVING
+  paired_reference_seed: 163637
+  aura_mode: MOVING
+  aura_position_error_allowance:
+    base_m: 0.35
+    per_force_n_m: 0.25
+    maximum_m: 1.6
+  notes: AURA wind-only collection. Vibration is not a label or runtime target.
+  command_profile_kind: constant
+  command_speed_m_s: 1.0
+- id: SHO038
+  group: aura_holdout_moving_gust
+  seed: 163737
+  reference_seed: 163738
+  disturbance_seed: 163739
+  vehicle_parameter_seed: 0
+  assignment: B
+  severity: aura_collection
+  sample_weight: 1.0
+  tracking_expectation: wind_only_state_aware_identification
+  tuning_eligible: true
+  control_mode: velocity
+  disturbance_class: wind_gust
+  supervisor_expected_mode: mixed
+  settle_seconds: 3.0
+  evaluate_seconds: 12.0
+  recovery_seconds: 4.0
+  command_body_flu:
+    vx_m_s: 0.069756474
+    vy_m_s: 0.99756405
+    vz_m_s: 0.0
+    yaw_rate_rad_s: 0.0
+  command_profiles:
+    vx:
+      type: trapezoid
+      start_seconds: 0.3
+      duration_seconds: 11.0
+      rise_seconds: 0.8
+      fall_seconds: 0.8
+      amplitude: 1.0
+    vy:
+      type: trapezoid
+      start_seconds: 0.3
+      duration_seconds: 11.0
+      rise_seconds: 0.8
+      fall_seconds: 0.8
+      amplitude: 1.0
+  disturbance:
+    frame: body_flu
+    events:
+    - force_n:
+      - 2.014151441
+      - -1.945043437
+      - 0.0
+      torque_nm:
+      - 0.0
+      - 0.0
+      - 0.0
+      event_start_seconds: 2.4
+      event_duration_seconds: 1.5
+      rise_seconds: 0.12
+      fall_seconds: 0.22
+      frame: body_flu
+      disturbance_class: wind_gust
+  capability_probe:
+    enabled: false
+  safety: {}
+  campaign_id: AURA_WIND_ONLY_CURRENT
+  pair_id: AURA_SHO_018
+  condition_id: holdout_MOVING_gust_B_01
+  counterfactual_role: holdout
+  repeat_index: 37
+  disturbance_axis: 316deg
+  force_level_n: 2.8
+  mission_role: MOVING
+  paired_reference_seed: 163738
+  aura_mode: MOVING
+  aura_position_error_allowance:
+    base_m: 0.35
+    per_force_n_m: 0.25
+    maximum_m: 1.6
+  notes: AURA wind-only collection. Vibration is not a label or runtime target.
+  command_profile_kind: trapezoid
+  command_speed_m_s: 1.0
+- id: SHO039
+  group: aura_holdout_moving_gust
+  seed: 163838
+  reference_seed: 163839
+  disturbance_seed: 163840
+  vehicle_parameter_seed: 0
+  assignment: B
+  severity: aura_collection
+  sample_weight: 1.0
+  tracking_expectation: wind_only_state_aware_identification
+  tuning_eligible: true
+  control_mode: velocity
+  disturbance_class: wind_gust
+  supervisor_expected_mode: mixed
+  settle_seconds: 3.0
+  evaluate_seconds: 12.0
+  recovery_seconds: 4.0
+  command_body_flu:
+    vx_m_s: -0.68199836
+    vy_m_s: 0.731353702
+    vz_m_s: 0.0
+    yaw_rate_rad_s: 0.0
+  command_profiles:
+    vx:
+      type: multisine
+      start_seconds: 0.3
+      duration_seconds: 11.0
+      rise_seconds: 0.5
+      fall_seconds: 0.7
+      amplitude: 1.0
+      normalize: true
+      components:
+      - frequency_hz: 0.08
+        amplitude: 1.0
+        phase_rad: 1.1
+      - frequency_hz: 0.23
+        amplitude: 0.55
+        phase_rad: 1.8
+      - frequency_hz: 0.48
+        amplitude: 0.25
+        phase_rad: 2.2
+    vy:
+      type: multisine
+      start_seconds: 0.3
+      duration_seconds: 11.0
+      rise_seconds: 0.5
+      fall_seconds: 0.7
+      amplitude: 1.0
+      normalize: true
+      components:
+      - frequency_hz: 0.08
+        amplitude: 1.0
+        phase_rad: 1.21
+      - frequency_hz: 0.23
+        amplitude: 0.55
+        phase_rad: 1.91
+      - frequency_hz: 0.48
+        amplitude: 0.25
+        phase_rad: 2.31
+  disturbance:
+    frame: body_flu
+    events:
+    - force_n:
+      - 0.699040674
+      - 0.036635169
+      - 0.0
+      torque_nm:
+      - 0.0
+      - 0.0
+      - 0.0
+      event_start_seconds: 2.4
+      event_duration_seconds: 1.5
+      rise_seconds: 0.12
+      fall_seconds: 0.22
+      frame: body_flu
+      disturbance_class: wind_gust
+  capability_probe:
+    enabled: false
+  safety: {}
+  campaign_id: AURA_WIND_ONLY_CURRENT
+  pair_id: AURA_SHO_019
+  condition_id: holdout_MOVING_gust_B_02
+  counterfactual_role: holdout
+  repeat_index: 38
+  disturbance_axis: 3deg
+  force_level_n: 0.7
+  mission_role: MOVING
+  paired_reference_seed: 163839
+  aura_mode: MOVING
+  aura_position_error_allowance:
+    base_m: 0.35
+    per_force_n_m: 0.25
+    maximum_m: 1.6
+  notes: AURA wind-only collection. Vibration is not a label or runtime target.
+  command_profile_kind: multisine
+  command_speed_m_s: 1.0
+- id: SHO040
+  group: aura_holdout_moving_gust
+  seed: 163939
+  reference_seed: 163940
+  disturbance_seed: 163941
+  vehicle_parameter_seed: 0
+  assignment: B
+  severity: aura_collection
+  sample_weight: 1.0
+  tracking_expectation: wind_only_state_aware_identification
+  tuning_eligible: true
+  control_mode: velocity
+  disturbance_class: wind_gust
+  supervisor_expected_mode: mixed
+  settle_seconds: 3.0
+  evaluate_seconds: 12.0
+  recovery_seconds: 4.0
+  command_body_flu:
+    vx_m_s: -1.45
+    vy_m_s: 0.0
+    vz_m_s: 0.0
+    yaw_rate_rad_s: 0.0
+  command_profiles: {}
+  disturbance:
+    frame: body_flu
+    events:
+    - force_n:
+      - 1.157017697
+      - 1.378879998
+      - 0.0
+      torque_nm:
+      - 0.0
+      - 0.0
+      - 0.0
+      event_start_seconds: 2.4
+      event_duration_seconds: 1.5
+      rise_seconds: 0.12
+      fall_seconds: 0.22
+      frame: body_flu
+      disturbance_class: wind_gust
+  capability_probe:
+    enabled: false
+  safety: {}
+  campaign_id: AURA_WIND_ONLY_CURRENT
+  pair_id: AURA_SHO_019
+  condition_id: holdout_MOVING_gust_B_03
+  counterfactual_role: holdout
+  repeat_index: 39
+  disturbance_axis: 50deg
+  force_level_n: 1.8
+  mission_role: MOVING
+  paired_reference_seed: 163940
+  aura_mode: MOVING
+  aura_position_error_allowance:
+    base_m: 0.35
+    per_force_n_m: 0.25
+    maximum_m: 1.6
+  notes: AURA wind-only collection. Vibration is not a label or runtime target.
+  command_profile_kind: constant
+  command_speed_m_s: 1.45
+- id: SHO041
+  group: aura_holdout_moving_ramp
+  seed: 164040
+  reference_seed: 164041
+  disturbance_seed: 164042
+  vehicle_parameter_seed: 0
+  assignment: A
+  severity: aura_collection
+  sample_weight: 1.0
+  tracking_expectation: wind_only_state_aware_identification
+  tuning_eligible: true
+  control_mode: velocity
+  disturbance_class: wind_ramp
+  supervisor_expected_mode: mixed
+  settle_seconds: 3.0
+  evaluate_seconds: 12.0
+  recovery_seconds: 4.0
+  command_body_flu:
+    vx_m_s: -0.988897622
+    vy_m_s: -1.060462867
+    vz_m_s: 0.0
+    yaw_rate_rad_s: 0.0
+  command_profiles:
+    vx:
+      type: trapezoid
+      start_seconds: 0.3
+      duration_seconds: 11.0
+      rise_seconds: 0.8
+      fall_seconds: 0.8
+      amplitude: 1.0
+    vy:
+      type: trapezoid
+      start_seconds: 0.3
+      duration_seconds: 11.0
+      rise_seconds: 0.8
+      fall_seconds: 0.8
+      amplitude: 1.0
+  disturbance:
+    frame: body_flu
+    events:
+    - force_n:
+      - -0.341234162
+      - 2.779129225
+      - 0.0
+      torque_nm:
+      - 0.0
+      - 0.0
+      - 0.0
+      event_start_seconds: 2.4
+      event_duration_seconds: 7.0
+      rise_seconds: 1.5
+      fall_seconds: 1.0
+      frame: body_flu
+      disturbance_class: wind_ramp
+  capability_probe:
+    enabled: false
+  safety: {}
+  campaign_id: AURA_WIND_ONLY_CURRENT
+  pair_id: AURA_SHO_020
+  condition_id: holdout_MOVING_ramp_A_00
+  counterfactual_role: holdout
+  repeat_index: 40
+  disturbance_axis: 97deg
+  force_level_n: 2.8
+  mission_role: MOVING
+  paired_reference_seed: 164041
+  aura_mode: MOVING
+  aura_position_error_allowance:
+    base_m: 0.35
+    per_force_n_m: 0.25
+    maximum_m: 1.6
+  notes: AURA wind-only collection. Vibration is not a label or runtime target.
+  command_profile_kind: trapezoid
+  command_speed_m_s: 1.45
+- id: SHO042
+  group: aura_holdout_moving_ramp
+  seed: 164141
+  reference_seed: 164142
+  disturbance_seed: 164143
+  vehicle_parameter_seed: 0
+  assignment: A
+  severity: aura_collection
+  sample_weight: 1.0
+  tracking_expectation: wind_only_state_aware_identification
+  tuning_eligible: true
+  control_mode: velocity
+  disturbance_class: wind_ramp
+  supervisor_expected_mode: mixed
+  settle_seconds: 3.0
+  evaluate_seconds: 12.0
+  recovery_seconds: 4.0
+  command_body_flu:
+    vx_m_s: 0.101146887
+    vy_m_s: -1.446467873
+    vz_m_s: 0.0
+    yaw_rate_rad_s: 0.0
+  command_profiles:
+    vx:
+      type: multisine
+      start_seconds: 0.3
+      duration_seconds: 11.0
+      rise_seconds: 0.5
+      fall_seconds: 0.7
+      amplitude: 1.0
+      normalize: true
+      components:
+      - frequency_hz: 0.08
+        amplitude: 1.0
+        phase_rad: 0.77
+      - frequency_hz: 0.23
+        amplitude: 0.55
+        phase_rad: 1.47
+      - frequency_hz: 0.48
+        amplitude: 0.25
+        phase_rad: 1.87
+    vy:
+      type: multisine
+      start_seconds: 0.3
+      duration_seconds: 11.0
+      rise_seconds: 0.5
+      fall_seconds: 0.7
+      amplitude: 1.0
+      normalize: true
+      components:
+      - frequency_hz: 0.08
+        amplitude: 1.0
+        phase_rad: 0.88
+      - frequency_hz: 0.23
+        amplitude: 0.55
+        phase_rad: 1.58
+      - frequency_hz: 0.48
+        amplitude: 0.25
+        phase_rad: 1.98
+  disturbance:
+    frame: body_flu
+    events:
+    - force_n:
+      - -0.566311896
+      - 0.411449677
+      - 0.0
+      torque_nm:
+      - 0.0
+      - 0.0
+      - 0.0
+      event_start_seconds: 2.4
+      event_duration_seconds: 7.0
+      rise_seconds: 1.5
+      fall_seconds: 1.0
+      frame: body_flu
+      disturbance_class: wind_ramp
+  capability_probe:
+    enabled: false
+  safety: {}
+  campaign_id: AURA_WIND_ONLY_CURRENT
+  pair_id: AURA_SHO_020
+  condition_id: holdout_MOVING_ramp_A_01
+  counterfactual_role: holdout
+  repeat_index: 41
+  disturbance_axis: 144deg
+  force_level_n: 0.7
+  mission_role: MOVING
+  paired_reference_seed: 164142
+  aura_mode: MOVING
+  aura_position_error_allowance:
+    base_m: 0.35
+    per_force_n_m: 0.25
+    maximum_m: 1.6
+  notes: AURA wind-only collection. Vibration is not a label or runtime target.
+  command_profile_kind: multisine
+  command_speed_m_s: 1.45
+- id: SHO043
+  group: aura_holdout_moving_ramp
+  seed: 164242
+  reference_seed: 164243
+  disturbance_seed: 164244
+  vehicle_parameter_seed: 0
+  assignment: A
+  severity: aura_collection
+  sample_weight: 1.0
+  tracking_expectation: wind_only_state_aware_identification
+  tuning_eligible: true
+  control_mode: velocity
+  disturbance_class: wind_ramp
+  supervisor_expected_mode: mixed
+  settle_seconds: 3.0
+  evaluate_seconds: 12.0
+  recovery_seconds: 4.0
+  command_body_flu:
+    vx_m_s: 0.427430279
+    vy_m_s: -0.346126215
+    vz_m_s: 0.0
+    yaw_rate_rad_s: 0.0
+  command_profiles: {}
+  disturbance:
+    frame: body_flu
+    events:
+    - force_n:
+      - -1.76692893
+      - -0.343456192
+      - 0.0
+      torque_nm:
+      - 0.0
+      - 0.0
+      - 0.0
+      event_start_seconds: 2.4
+      event_duration_seconds: 7.0
+      rise_seconds: 1.5
+      fall_seconds: 1.0
+      frame: body_flu
+      disturbance_class: wind_ramp
+  capability_probe:
+    enabled: false
+  safety: {}
+  campaign_id: AURA_WIND_ONLY_CURRENT
+  pair_id: AURA_SHO_021
+  condition_id: holdout_MOVING_ramp_A_02
+  counterfactual_role: holdout
+  repeat_index: 42
+  disturbance_axis: 191deg
+  force_level_n: 1.8
+  mission_role: MOVING
+  paired_reference_seed: 164243
+  aura_mode: MOVING
+  aura_position_error_allowance:
+    base_m: 0.35
+    per_force_n_m: 0.25
+    maximum_m: 1.6
+  notes: AURA wind-only collection. Vibration is not a label or runtime target.
+  command_profile_kind: constant
+  command_speed_m_s: 0.55
+- id: SHO044
+  group: aura_holdout_moving_ramp
+  seed: 164343
+  reference_seed: 164344
+  disturbance_seed: 164345
+  vehicle_parameter_seed: 0
+  assignment: A
+  severity: aura_collection
+  sample_weight: 1.0
+  tracking_expectation: wind_only_state_aware_identification
+  tuning_eligible: true
+  control_mode: velocity
+  disturbance_class: wind_ramp
+  supervisor_expected_mode: mixed
+  settle_seconds: 3.0
+  evaluate_seconds: 12.0
+  recovery_seconds: 4.0
+  command_body_flu:
+    vx_m_s: 0.544647438
+    vy_m_s: 0.076545206
+    vz_m_s: 0.0
+    yaw_rate_rad_s: 0.0
+  command_profiles:
+    vx:
+      type: trapezoid
+      start_seconds: 0.3
+      duration_seconds: 11.0
+      rise_seconds: 0.8
+      fall_seconds: 0.8
+      amplitude: 1.0
+    vy:
+      type: trapezoid
+      start_seconds: 0.3
+      duration_seconds: 11.0
+      rise_seconds: 0.8
+      fall_seconds: 0.8
+      amplitude: 1.0
+  disturbance:
+    frame: body_flu
+    events:
+    - force_n:
+      - -1.48377394
+      - -2.374534669
+      - 0.0
+      torque_nm:
+      - 0.0
+      - 0.0
+      - 0.0
+      event_start_seconds: 2.4
+      event_duration_seconds: 7.0
+      rise_seconds: 1.5
+      fall_seconds: 1.0
+      frame: body_flu
+      disturbance_class: wind_ramp
+  capability_probe:
+    enabled: false
+  safety: {}
+  campaign_id: AURA_WIND_ONLY_CURRENT
+  pair_id: AURA_SHO_021
+  condition_id: holdout_MOVING_ramp_A_03
+  counterfactual_role: holdout
+  repeat_index: 43
+  disturbance_axis: 238deg
+  force_level_n: 2.8
+  mission_role: MOVING
+  paired_reference_seed: 164344
+  aura_mode: MOVING
+  aura_position_error_allowance:
+    base_m: 0.35
+    per_force_n_m: 0.25
+    maximum_m: 1.6
+  notes: AURA wind-only collection. Vibration is not a label or runtime target.
+  command_profile_kind: trapezoid
+  command_speed_m_s: 0.55
+- id: SHO045
+  group: aura_holdout_moving_ramp
+  seed: 164444
+  reference_seed: 164445
+  disturbance_seed: 164446
+  vehicle_parameter_seed: 0
+  assignment: B
+  severity: aura_collection
+  sample_weight: 1.0
+  tracking_expectation: wind_only_state_aware_identification
+  tuning_eligible: true
+  control_mode: velocity
+  disturbance_class: wind_ramp
+  supervisor_expected_mode: mixed
+  settle_seconds: 3.0
+  evaluate_seconds: 12.0
+  recovery_seconds: 4.0
+  command_body_flu:
+    vx_m_s: 0.31546704
+    vy_m_s: 0.450533624
+    vz_m_s: 0.0
+    yaw_rate_rad_s: 0.0
+  command_profiles:
+    vx:
+      type: multisine
+      start_seconds: 0.3
+      duration_seconds: 11.0
+      rise_seconds: 0.5
+      fall_seconds: 0.7
+      amplitude: 1.0
+      normalize: true
+      components:
+      - frequency_hz: 0.08
+        amplitude: 1.0
+        phase_rad: 0.44
+      - frequency_hz: 0.23
+        amplitude: 0.55
+        phase_rad: 1.14
+      - frequency_hz: 0.48
+        amplitude: 0.25
+        phase_rad: 1.54
+    vy:
+      type: multisine
+      start_seconds: 0.3
+      duration_seconds: 11.0
+      rise_seconds: 0.5
+      fall_seconds: 0.7
+      amplitude: 1.0
+      normalize: true
+      components:
+      - frequency_hz: 0.08
+        amplitude: 1.0
+        phase_rad: 0.55
+      - frequency_hz: 0.23
+        amplitude: 0.55
+        phase_rad: 1.25
+      - frequency_hz: 0.48
+        amplitude: 0.25
+        phase_rad: 1.6500000000000001
+  disturbance:
+    frame: body_flu
+    events:
+    - force_n:
+      - 0.724693326
+      - -2.704592314
+      - 0.0
+      torque_nm:
+      - 0.0
+      - 0.0
+      - 0.0
+      event_start_seconds: 2.4
+      event_duration_seconds: 7.0
+      rise_seconds: 1.5
+      fall_seconds: 1.0
+      frame: body_flu
+      disturbance_class: wind_ramp
+  capability_probe:
+    enabled: false
+  safety: {}
+  campaign_id: AURA_WIND_ONLY_CURRENT
+  pair_id: AURA_SHO_022
+  condition_id: holdout_MOVING_ramp_B_00
+  counterfactual_role: holdout
+  repeat_index: 44
+  disturbance_axis: 285deg
+  force_level_n: 2.8
+  mission_role: MOVING
+  paired_reference_seed: 164445
+  aura_mode: MOVING
+  aura_position_error_allowance:
+    base_m: 0.35
+    per_force_n_m: 0.25
+    maximum_m: 1.6
+  notes: AURA wind-only collection. Vibration is not a label or runtime target.
+  command_profile_kind: multisine
+  command_speed_m_s: 0.55
+- id: SHO046
+  group: aura_holdout_moving_ramp
+  seed: 164545
+  reference_seed: 164546
+  disturbance_seed: 164547
+  vehicle_parameter_seed: 0
+  assignment: B
+  severity: aura_collection
+  sample_weight: 1.0
+  tracking_expectation: wind_only_state_aware_identification
+  tuning_eligible: true
+  control_mode: velocity
+  disturbance_class: wind_ramp
+  supervisor_expected_mode: mixed
+  settle_seconds: 3.0
+  evaluate_seconds: 12.0
+  recovery_seconds: 4.0
+  command_body_flu:
+    vx_m_s: -0.207911691
+    vy_m_s: 0.978147601
+    vz_m_s: 0.0
+    yaw_rate_rad_s: 0.0
+  command_profiles: {}
+  disturbance:
+    frame: body_flu
+    events:
+    - force_n:
+      - 0.618063315
+      - -0.328630094
+      - 0.0
+      torque_nm:
+      - 0.0
+      - 0.0
+      - 0.0
+      event_start_seconds: 2.4
+      event_duration_seconds: 7.0
+      rise_seconds: 1.5
+      fall_seconds: 1.0
+      frame: body_flu
+      disturbance_class: wind_ramp
+  capability_probe:
+    enabled: false
+  safety: {}
+  campaign_id: AURA_WIND_ONLY_CURRENT
+  pair_id: AURA_SHO_022
+  condition_id: holdout_MOVING_ramp_B_01
+  counterfactual_role: holdout
+  repeat_index: 45
+  disturbance_axis: 332deg
+  force_level_n: 0.7
+  mission_role: MOVING
+  paired_reference_seed: 164546
+  aura_mode: MOVING
+  aura_position_error_allowance:
+    base_m: 0.35
+    per_force_n_m: 0.25
+    maximum_m: 1.6
+  notes: AURA wind-only collection. Vibration is not a label or runtime target.
+  command_profile_kind: constant
+  command_speed_m_s: 1.0
+- id: SHO047
+  group: aura_holdout_moving_ramp
+  seed: 164646
+  reference_seed: 164647
+  disturbance_seed: 164648
+  vehicle_parameter_seed: 0
+  assignment: B
+  severity: aura_collection
+  sample_weight: 1.0
+  tracking_expectation: wind_only_state_aware_identification
+  tuning_eligible: true
+  control_mode: velocity
+  disturbance_class: wind_ramp
+  supervisor_expected_mode: mixed
+  settle_seconds: 3.0
+  evaluate_seconds: 12.0
+  recovery_seconds: 4.0
+  command_body_flu:
+    vx_m_s: -0.857167301
+    vy_m_s: 0.515038075
+    vz_m_s: 0.0
+    yaw_rate_rad_s: 0.0
+  command_profiles:
+    vx:
+      type: trapezoid
+      start_seconds: 0.3
+      duration_seconds: 11.0
+      rise_seconds: 0.8
+      fall_seconds: 0.8
+      amplitude: 1.0
+    vy:
+      type: trapezoid
+      start_seconds: 0.3
+      duration_seconds: 11.0
+      rise_seconds: 0.8
+      fall_seconds: 0.8
+      amplitude: 1.0
+  disturbance:
+    frame: body_flu
+    events:
+    - force_n:
+      - 1.701933436
+      - 0.586022678
+      - 0.0
+      torque_nm:
+      - 0.0
+      - 0.0
+      - 0.0
+      event_start_seconds: 2.4
+      event_duration_seconds: 7.0
+      rise_seconds: 1.5
+      fall_seconds: 1.0
+      frame: body_flu
+      disturbance_class: wind_ramp
+  capability_probe:
+    enabled: false
+  safety: {}
+  campaign_id: AURA_WIND_ONLY_CURRENT
+  pair_id: AURA_SHO_023
+  condition_id: holdout_MOVING_ramp_B_02
+  counterfactual_role: holdout
+  repeat_index: 46
+  disturbance_axis: 19deg
+  force_level_n: 1.8
+  mission_role: MOVING
+  paired_reference_seed: 164647
+  aura_mode: MOVING
+  aura_position_error_allowance:
+    base_m: 0.35
+    per_force_n_m: 0.25
+    maximum_m: 1.6
+  notes: AURA wind-only collection. Vibration is not a label or runtime target.
+  command_profile_kind: trapezoid
+  command_speed_m_s: 1.0
+- id: SHO048
+  group: aura_holdout_moving_ramp
+  seed: 164747
+  reference_seed: 164748
+  disturbance_seed: 164749
+  vehicle_parameter_seed: 0
+  assignment: B
+  severity: aura_collection
+  sample_weight: 1.0
+  tracking_expectation: wind_only_state_aware_identification
+  tuning_eligible: true
+  control_mode: velocity
+  disturbance_class: wind_ramp
+  supervisor_expected_mode: mixed
+  settle_seconds: 3.0
+  evaluate_seconds: 12.0
+  recovery_seconds: 4.0
+  command_body_flu:
+    vx_m_s: -0.961261696
+    vy_m_s: -0.275637356
+    vz_m_s: 0.0
+    yaw_rate_rad_s: 0.0
+  command_profiles:
+    vx:
+      type: multisine
+      start_seconds: 0.3
+      duration_seconds: 11.0
+      rise_seconds: 0.5
+      fall_seconds: 0.7
+      amplitude: 1.0
+      normalize: true
+      components:
+      - frequency_hz: 0.08
+        amplitude: 1.0
+        phase_rad: 0.11
+      - frequency_hz: 0.23
+        amplitude: 0.55
+        phase_rad: 0.8099999999999999
+      - frequency_hz: 0.48
+        amplitude: 0.25
+        phase_rad: 1.2100000000000002
+    vy:
+      type: multisine
+      start_seconds: 0.3
+      duration_seconds: 11.0
+      rise_seconds: 0.5
+      fall_seconds: 0.7
+      amplitude: 1.0
+      normalize: true
+      components:
+      - frequency_hz: 0.08
+        amplitude: 1.0
+        phase_rad: 0.22
+      - frequency_hz: 0.23
+        amplitude: 0.55
+        phase_rad: 0.9199999999999999
+      - frequency_hz: 0.48
+        amplitude: 0.25
+        phase_rad: 1.32
+  disturbance:
+    frame: body_flu
+    events:
+    - force_n:
+      - 1.138862601
+      - 2.557927281
+      - 0.0
+      torque_nm:
+      - 0.0
+      - 0.0
+      - 0.0
+      event_start_seconds: 2.4
+      event_duration_seconds: 7.0
+      rise_seconds: 1.5
+      fall_seconds: 1.0
+      frame: body_flu
+      disturbance_class: wind_ramp
+  capability_probe:
+    enabled: false
+  safety: {}
+  campaign_id: AURA_WIND_ONLY_CURRENT
+  pair_id: AURA_SHO_023
+  condition_id: holdout_MOVING_ramp_B_03
+  counterfactual_role: holdout
+  repeat_index: 47
+  disturbance_axis: 66deg
+  force_level_n: 2.8
+  mission_role: MOVING
+  paired_reference_seed: 164748
+  aura_mode: MOVING
+  aura_position_error_allowance:
+    base_m: 0.35
+    per_force_n_m: 0.25
+    maximum_m: 1.6
+  notes: AURA wind-only collection. Vibration is not a label or runtime target.
+  command_profile_kind: multisine
+  command_speed_m_s: 1.0

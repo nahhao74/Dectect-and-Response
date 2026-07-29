@@ -1,0 +1,177 @@
+from pathlib import Path
+
+import yaml
+
+from aura_data_acquisition.orchestrator import _apply_wind_override
+from aura_data_acquisition.scenario_builder import (
+    MOVING_COMMAND_PROFILES,
+    MOVING_SPEEDS_M_S,
+    build_all,
+    build_combined_shadow,
+    build_hover_shadow,
+    build_moving_shadow,
+)
+
+
+def test_runtime_wind_override_preserves_direction_and_updates_snapshot():
+    document = {
+        "disturbance_envelope": {},
+        "scenarios": [{
+            "force_level_n": 1.0,
+            "disturbance": {"events": [{"force_n": [0.6, 0.8, 0.0]}]},
+        }],
+    }
+
+    result = _apply_wind_override(document, 2.0, None)
+
+    assert result["scenarios"][0]["disturbance"]["events"][0]["force_n"] == [
+        1.2, 1.6, 0.0,
+    ]
+    assert result["scenarios"][0]["force_level_n"] == 2.0
+    assert result["disturbance_envelope"]["generated_maximum_force_n"] == 2.0
+
+
+def test_scenarios_are_wind_only(tmp_path: Path):
+    outputs = build_all(tmp_path)
+    assert len(outputs) == 6
+    for path in outputs:
+        doc = yaml.safe_load(path.read_text())
+        assert doc["expected_scenario_count"] == len(doc["scenarios"])
+        assert doc["target_vehicle"]["model_name"] == "sparrow_6cam"
+        for scenario in doc["scenarios"]:
+            assert "vibration" not in scenario["disturbance_class"].lower()
+            assert scenario["aura_mode"] in {"HOVER", "MOVING"}
+            for event in scenario["disturbance"]["events"]:
+                assert event["torque_nm"] == [0.0, 0.0, 0.0]
+                assert "vibration" not in event["disturbance_class"].lower()
+
+
+def test_validation_and_holdout_do_not_confound_mode_or_wind_class_with_vehicle(
+    tmp_path: Path,
+):
+    documents = {
+        path.name: yaml.safe_load(path.read_text())
+        for path in build_all(tmp_path)
+    }
+    for filename in (
+        "scenarios_aura_validation.yaml",
+        "scenarios_aura_holdout.yaml",
+    ):
+        scenarios = documents[filename]["scenarios"]
+        for mode in ("HOVER", "MOVING"):
+            classes = {
+                scenario["disturbance_class"]
+                for scenario in scenarios
+                if scenario["aura_mode"] == mode
+            }
+            for disturbance_class in classes:
+                assignments = {
+                    scenario["assignment"]
+                    for scenario in scenarios
+                    if scenario["aura_mode"] == mode
+                    and scenario["disturbance_class"] == disturbance_class
+                }
+                assert assignments == {"A", "B"}
+
+
+def test_moving_splits_cover_command_profiles_and_speeds(tmp_path: Path):
+    documents = {
+        path.name: yaml.safe_load(path.read_text())
+        for path in build_all(tmp_path)
+    }
+    for filename in (
+        "scenarios_aura_moving_nominal.yaml",
+        "scenarios_aura_moving_wind.yaml",
+        "scenarios_aura_validation.yaml",
+        "scenarios_aura_holdout.yaml",
+    ):
+        scenarios = [
+            scenario
+            for scenario in documents[filename]["scenarios"]
+            if scenario["aura_mode"] == "MOVING"
+        ]
+        assert {scenario["command_profile_kind"] for scenario in scenarios} == set(
+            MOVING_COMMAND_PROFILES
+        )
+        assert {scenario["command_speed_m_s"] for scenario in scenarios} == set(
+            MOVING_SPEEDS_M_S
+        )
+
+    wind_train = documents["scenarios_aura_moving_wind.yaml"]["scenarios"]
+    for disturbance_class in ("wind_gust", "wind_steady", "wind_ramp"):
+        rows = [
+            scenario
+            for scenario in wind_train
+            if scenario["disturbance_class"] == disturbance_class
+        ]
+        assert {scenario["command_profile_kind"] for scenario in rows} == set(
+            MOVING_COMMAND_PROFILES
+        )
+        assert {scenario["command_speed_m_s"] for scenario in rows} == set(
+            MOVING_SPEEDS_M_S
+        )
+
+    nominal_by_pair = {
+        scenario["pair_id"]: scenario
+        for scenario in documents["scenarios_aura_moving_nominal.yaml"]["scenarios"]
+    }
+    assert len(nominal_by_pair) == len(wind_train) == 54
+    for wind in wind_train:
+        calm = nominal_by_pair[wind["pair_id"]]
+        for field in (
+            "assignment",
+            "reference_seed",
+            "command_body_flu",
+            "command_profiles",
+            "command_profile_kind",
+            "command_speed_m_s",
+            "command_direction_deg",
+        ):
+            assert wind[field] == calm[field]
+
+
+def test_hover_shadow_is_balanced_and_uses_new_seeds():
+    scenarios = build_hover_shadow()
+
+    assert len(scenarios) == 16
+    assert {scenario["aura_mode"] for scenario in scenarios} == {"HOVER"}
+    assert {
+        vehicle: sum(scenario["assignment"] == vehicle for scenario in scenarios)
+        for vehicle in ("A", "B")
+    } == {"A": 8, "B": 8}
+    assert {
+        scenario["disturbance_class"] for scenario in scenarios
+    } == {"calm", "wind_gust", "wind_steady", "wind_ramp"}
+    assert min(scenario["reference_seed"] for scenario in scenarios) >= 170001
+
+
+def test_moving_shadow_is_balanced_and_uses_new_seeds():
+    scenarios = build_moving_shadow()
+    alternate = build_moving_shadow(seed_offset=10_000)
+
+    assert len(scenarios) == 16
+    assert {scenario["aura_mode"] for scenario in scenarios} == {"MOVING"}
+    assert {
+        vehicle: sum(scenario["assignment"] == vehicle for scenario in scenarios)
+        for vehicle in ("A", "B")
+    } == {"A": 8, "B": 8}
+    assert {
+        scenario["disturbance_class"] for scenario in scenarios
+    } == {"calm", "wind_gust", "wind_steady", "wind_ramp"}
+    assert min(scenario["reference_seed"] for scenario in scenarios) >= 180001
+    assert all(
+        changed["reference_seed"] - original["reference_seed"] == 10_000
+        for original, changed in zip(scenarios, alternate)
+    )
+
+
+def test_combined_shadow_alternates_frozen_modes():
+    scenarios = build_combined_shadow(seed_offset=20_000)
+
+    assert len(scenarios) == 32
+    assert [scenario["aura_mode"] for scenario in scenarios[:4]] == [
+        "HOVER", "MOVING", "HOVER", "MOVING",
+    ]
+    assert {
+        scenario["disturbance_class"] for scenario in scenarios
+    } == {"calm", "wind_gust", "wind_steady", "wind_ramp"}

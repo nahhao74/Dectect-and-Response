@@ -1,0 +1,160 @@
+{
+  "status": "WISE_OBSERVER_COMPARISON_PASS",
+  "runtime_pass": {
+    "HGDO": true,
+    "UIO": true
+  },
+  "runtime": {
+    "HGDO": {
+      "updates": 45632,
+      "average_ms": 0.0019176670976507714,
+      "median_ms": 0.0018729999999999999,
+      "p99_ms": 0.002525,
+      "worst_ms": 0.026334999999999997,
+      "deadline_misses_10ms": 0
+    },
+    "UIO": {
+      "updates": 45632,
+      "average_ms": 0.0017988239393408134,
+      "median_ms": 0.001763,
+      "p99_ms": 0.002286,
+      "worst_ms": 0.022406,
+      "deadline_misses_10ms": 0
+    }
+  },
+  "runtime_gates": {
+    "HGDO": {
+      "average_ms": 0.5,
+      "p99_ms": 1.0,
+      "worst_ms": 1.5
+    },
+    "UIO": {
+      "average_ms": 1.0,
+      "p99_ms": 2.0,
+      "worst_ms": 2.5
+    }
+  },
+  "holdout": {
+    "HGDO": {
+      "active_vector_rmse_m_s2": 0.21897560312071498,
+      "nominal_noise_rms_m_s2": 0.17833215425854917,
+      "nominal_p95_m_s2": 0.2812255869460339,
+      "latency_median_ms": 195.05471649972606,
+      "direction_error_median_deg": 10.42684195291185,
+      "detected_events": 24,
+      "events": 24,
+      "event_recall": 1.0,
+      "event_projection_ratio_by_class_level": {
+        "wind_gust:medium": {
+          "events": 4,
+          "median": 1.0741806294397342,
+          "maximum": 1.1528403154497675
+        },
+        "wind_gust:strong": {
+          "events": 2,
+          "median": 0.9166358692324368,
+          "maximum": 1.0304595757917576
+        },
+        "wind_gust:weak": {
+          "events": 2,
+          "median": 1.1864880805791556,
+          "maximum": 1.650783420071332
+        },
+        "wind_ramp:medium": {
+          "events": 2,
+          "median": 1.2196344973006557,
+          "maximum": 1.3152537003879472
+        },
+        "wind_ramp:strong": {
+          "events": 4,
+          "median": 1.1871912963947193,
+          "maximum": 1.2632801450338709
+        },
+        "wind_ramp:weak": {
+          "events": 2,
+          "median": 1.0412628375753503,
+          "maximum": 1.3007557569356005
+        },
+        "wind_steady:medium": {
+          "events": 2,
+          "median": 1.1403866078820573,
+          "maximum": 1.1474091312935895
+        },
+        "wind_steady:strong": {
+          "events": 2,
+          "median": 1.1765704850225143,
+          "maximum": 1.2520394024487176
+        },
+        "wind_steady:weak": {
+          "events": 4,
+          "median": 1.0463955949138535,
+          "maximum": 1.635188845081058
+        }
+      },
+      "saturation_fraction": 0.006289170355436736,
+      "samples": 45634
+    },
+    "UIO": {
+      "active_vector_rmse_m_s2": 0.21816242682320905,
+      "nominal_noise_rms_m_s2": 0.17767772005703583,
+      "nominal_p95_m_s2": 0.2797570710833907,
+      "latency_median_ms": 220.0245605008604,
+      "direction_error_median_deg": 10.548937633561183,
+      "detected_events": 24,
+      "events": 24,
+      "event_recall": 1.0,
+      "event_projection_ratio_by_class_level": {
+        "wind_gust:medium": {
+          "events": 4,
+          "median": 0.9792894537400183,
+          "maximum": 1.1052478459635164
+        },
+        "wind_gust:strong": {
+          "events": 2,
+          "median": 0.9028644019352479,
+          "maximum": 0.9798430568708932
+        },
+        "wind_gust:weak": {
+          "events": 2,
+          "median": 1.0973383363744142,
+          "maximum": 1.5401857918105715
+        },
+        "wind_ramp:medium": {
+          "events": 2,
+          "median": 1.1656801387443676,
+          "maximum": 1.259932298277897
+        },
+        "wind_ramp:strong": {
+          "events": 4,
+          "median": 1.150429334206382,
+          "maximum": 1.2184474804887162
+        },
+        "wind_ramp:weak": {
+          "events": 2,
+          "median": 0.9955428834953184,
+          "maximum": 1.2506205915715276
+        },
+        "wind_steady:medium": {
+          "events": 2,
+          "median": 1.080018906076754,
+          "maximum": 1.0897173909655031
+        },
+        "wind_steady:strong": {
+          "events": 2,
+          "median": 1.1259516945313943,
+          "maximum": 1.2063246610223501
+        },
+        "wind_steady:weak": {
+          "events": 4,
+          "median": 0.9963299248086861,
+          "maximum": 1.5690683195884736
+        }
+      },
+      "saturation_fraction": 0.0030459744927028094,
+      "samples": 45634
+    }
+  },
+  "decision": "NO_CLEAR_WINNER",
+  "decision_reason": "Both observers pass with equal event recall and nearly equal RMSE; robustness and missing-data checks remain before selection.",
+  "selection_written": false
+}

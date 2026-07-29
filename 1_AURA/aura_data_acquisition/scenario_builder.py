@@ -1,0 +1,518 @@
+from __future__ import annotations
+
+import argparse
+import copy
+import math
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+from .common import package_share
+
+DIRECTIONS_DEG = [0, 45, 90, 135, 180, 225, 270, 315]
+UNSEEN_DIRECTIONS_DEG = [22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5]
+MOVING_COMMAND_PROFILES = ("constant", "trapezoid", "multisine")
+MOVING_SPEEDS_M_S = (0.55, 1.0, 1.45)
+
+
+def _header(split: str, count: int, assignments: dict[str, int], seed: int, intent: str) -> dict[str, Any]:
+    return {
+        "schema_version": 1,
+        "dataset_schema_version": 7,
+        "contract_versions": {
+            "signal_contract": "V7",
+            "runtime_mode_spec": "V7",
+            "failsafe_policy": "V7",
+            "solver": "BYPASSED_STAGE01_BASELINE",
+        },
+        "package": "aura_data_acquisition",
+        "dataset_version": "AURA-current-wind-only-sparrow-6cam",
+        "split": split,
+        "target_vehicle": {
+            "model_name": "sparrow_6cam",
+            "px4_sim_model": "gz_sparrow_6cam",
+            "gazebo_entity_pattern": "sparrow_6cam_<instance>",
+            "nominal_base_link_mass_kg": 2.235692307692308,
+            "vehicle_mass_kg": 2.3,
+            "simulated_total_mass_kg": 2.3,
+            "mass_breakdown_kg": {"base_link": 2.235692307692308, "four_rotors": 0.0643076923076923},
+            "source": "Sparrow 6CAM current PX4/Gazebo model",
+            "model_parameters_modified": True,
+            "note": "Frozen Sparrow 6CAM 2.3 kg dynamics contract.",
+        },
+        "tuning_axes": ["vx", "vy"],
+        "fixed_axes": {"vz_m_s": 0.0, "yaw_rate_rad_s": 0.0},
+        "velocity_envelope_body_flu": {
+            "vx_m_s": [-3.0, 3.0], "vy_m_s": [-2.5, 2.5],
+            "vz_m_s": [0.0, 0.0], "yaw_rate_rad_s": [0.0, 0.0],
+        },
+        "horizontal_speed_norm_limit_m_s": 3.905124837953327,
+        "disturbance_envelope": {
+            "configured_maximum_force_n": 3.0,
+            "configured_maximum_torque_nm": 0.0,
+            "generated_maximum_force_n": 3.0,
+            "generated_maximum_torque_nm": 0.0,
+        },
+        "operating_intent": intent,
+        "actuator_telemetry_required": True,
+        "actuator_feasibility_policy": {
+            "do_not_fit_persistent_hard_saturation": True,
+            "do_not_fit_unallocated_thrust_or_torque": True,
+            "motor_near_upper_threshold": 0.95,
+            "recommended_fit_headroom_minimum": 0.08,
+        },
+        "runtime_feature_policy": "observable_only_wind_no_vibration",
+        "runtime_supervisor_features": [
+            "reference_rate", "reference_jerk", "velocity_error", "velocity_error_rate",
+            "acceleration_tracking_residual", "residual_rate", "command_age",
+            "reference_transition_active", "motor_headroom", "unallocated_thrust",
+            "attitude_setpoint_error", "position_controller_acceleration_setpoint",
+            "individual_motor_commands",
+        ],
+        "lut_branch_features": {
+            "hover": ["position_hold_error", "velocity_error", "acceleration_tracking_residual", "residual_rate", "motor_headroom"],
+            "moving": ["reference_velocity", "reference_rate", "reference_jerk", "velocity_error", "acceleration_tracking_residual", "residual_rate", "motor_headroom"],
+        },
+        "topk_default_neighbors": 6,
+        "expected_scenario_count": count,
+        "expected_assignments": assignments,
+        "generator_seed": seed,
+    }
+
+
+def _assignment(index: int) -> str:
+    return "A" if index % 2 == 0 else "B"
+
+
+def _base_scenario(index: int, prefix: str, mode: str, split_seed: int) -> dict[str, Any]:
+    seed = split_seed + index * 101
+    hover = mode == "HOVER"
+    return {
+        "id": f"{prefix}{index + 1:03d}",
+        "group": f"aura_{mode.lower()}",
+        "seed": seed,
+        "reference_seed": seed + 1,
+        "disturbance_seed": seed + 2,
+        "vehicle_parameter_seed": 0,
+        "assignment": _assignment(index),
+        "severity": "aura_collection",
+        "sample_weight": 1.0,
+        "tracking_expectation": "wind_only_state_aware_identification",
+        "tuning_eligible": True,
+        "control_mode": "position_hold" if hover else "velocity",
+        "disturbance_class": "calm",
+        "supervisor_expected_mode": "idle" if hover else "tracking",
+        "settle_seconds": 3.0,
+        "evaluate_seconds": 12.0,
+        "recovery_seconds": 4.0,
+        "command_body_flu": {"vx_m_s": 0.0, "vy_m_s": 0.0, "vz_m_s": 0.0, "yaw_rate_rad_s": 0.0},
+        "command_profiles": {},
+        "disturbance": {"frame": "body_flu", "events": []},
+        "capability_probe": {"enabled": False},
+        "safety": {},
+        "campaign_id": "AURA_WIND_ONLY_CURRENT",
+        "pair_id": f"AURA_{prefix}_{index // 2:03d}",
+        "condition_id": "calm",
+        "counterfactual_role": "nominal" if hover else "command_only",
+        "repeat_index": index,
+        "disturbance_axis": "none",
+        "force_level_n": 0.0,
+        "mission_role": mode,
+        "paired_reference_seed": seed + 1,
+        "aura_mode": mode,
+        "aura_position_error_allowance": {"base_m": 0.35, "per_force_n_m": 0.25, "maximum_m": 1.6},
+        "notes": "AURA wind-only collection. Vibration is not a label or runtime target.",
+    }
+
+
+def _vector(magnitude: float, angle_deg: float) -> list[float]:
+    angle = math.radians(angle_deg)
+    return [round(magnitude * math.cos(angle), 9), round(magnitude * math.sin(angle), 9), 0.0]
+
+
+def _trapezoid(duration: float = 11.0, start: float = 0.3, rise: float = 0.8, fall: float = 0.8) -> dict[str, Any]:
+    return {"type": "trapezoid", "start_seconds": start, "duration_seconds": duration, "rise_seconds": rise, "fall_seconds": fall, "amplitude": 1.0}
+
+
+def _multisine(seed: int, duration: float = 11.0) -> dict[str, Any]:
+    phase = (seed % 17) * 0.11
+    return {
+        "type": "multisine", "start_seconds": 0.3, "duration_seconds": duration,
+        "rise_seconds": 0.5, "fall_seconds": 0.7, "amplitude": 1.0, "normalize": True,
+        "components": [
+            {"frequency_hz": 0.08, "amplitude": 1.0, "phase_rad": phase},
+            {"frequency_hz": 0.23, "amplitude": 0.55, "phase_rad": phase + 0.7},
+            {"frequency_hz": 0.48, "amplitude": 0.25, "phase_rad": phase + 1.1},
+        ],
+    }
+
+
+def _set_moving_command(
+    scenario: dict[str, Any], speed: float, angle_deg: float, profile: str,
+) -> None:
+    vx, vy, _ = _vector(speed, angle_deg)
+    scenario["command_body_flu"].update({"vx_m_s": vx, "vy_m_s": vy})
+    if profile == "trapezoid":
+        scenario["command_profiles"] = {
+            axis: _trapezoid()
+            for axis, value in (("vx", vx), ("vy", vy))
+            if abs(value) > 1e-9
+        }
+    elif profile == "multisine":
+        scenario["command_profiles"] = {
+            axis: _multisine(scenario["reference_seed"] + offset)
+            for offset, (axis, value) in enumerate((("vx", vx), ("vy", vy)))
+            if abs(value) > 1e-9
+        }
+    elif profile != "constant":
+        raise ValueError(profile)
+    scenario["command_profile_kind"] = profile
+    scenario["command_speed_m_s"] = speed
+
+
+def build_hover_nominal() -> list[dict[str, Any]]:
+    scenarios = []
+    for i in range(32):
+        s = _base_scenario(i, "SHN", "HOVER", 110000)
+        s["group"] = "aura_hover_nominal"
+        s["condition_id"] = f"hover_calm_repeat_{i:02d}"
+        scenarios.append(s)
+    return scenarios
+
+
+def build_moving_nominal() -> list[dict[str, Any]]:
+    scenarios = []
+    index = 0
+    for vehicle_index, vehicle in enumerate(("A", "B")):
+        for profile_index, profile in enumerate(MOVING_COMMAND_PROFILES):
+            for speed_index, speed in enumerate(MOVING_SPEEDS_M_S):
+                for repeat in range(3):
+                    direction = DIRECTIONS_DEG[
+                        (vehicle_index + 3 * profile_index + 5 * speed_index + repeat) % 8
+                    ]
+                    pair_id = f"AURA_MOVING_TRAIN_{index:03d}"
+                    s = _base_scenario(index, "SMN", "MOVING", 120000)
+                    s["assignment"] = vehicle
+                    s["pair_id"] = pair_id
+                    _set_moving_command(s, speed, direction, profile)
+                    s["command_direction_deg"] = direction
+                    s["group"] = "aura_moving_nominal_command_transient"
+                    s["condition_id"] = (
+                        f"moving_calm_{profile}_{speed:.2f}mps_{direction:g}deg_r{repeat}"
+                    )
+                    scenarios.append(s)
+                    index += 1
+    return scenarios
+
+
+def _wind_event(force: list[float], kind: str, start: float = 2.0) -> dict[str, Any]:
+    if kind == "steady":
+        return {"force_n": force, "torque_nm": [0.0, 0.0, 0.0], "event_start_seconds": start, "event_duration_seconds": 6.5, "rise_seconds": 0.35, "fall_seconds": 0.5, "frame": "body_flu", "disturbance_class": "wind_steady"}
+    if kind == "gust":
+        return {"force_n": force, "torque_nm": [0.0, 0.0, 0.0], "event_start_seconds": start, "event_duration_seconds": 1.5, "rise_seconds": 0.12, "fall_seconds": 0.22, "frame": "body_flu", "disturbance_class": "wind_gust"}
+    if kind == "ramp":
+        return {"force_n": force, "torque_nm": [0.0, 0.0, 0.0], "event_start_seconds": start, "event_duration_seconds": 7.0, "rise_seconds": 1.5, "fall_seconds": 1.0, "frame": "body_flu", "disturbance_class": "wind_ramp"}
+    raise ValueError(kind)
+
+
+def build_hover_wind() -> list[dict[str, Any]]:
+    scenarios = []
+    index = 0
+    for level in (0.5, 1.5, 3.0):
+        for direction in DIRECTIONS_DEG:
+            for kind in ("steady", "gust", "ramp"):
+                s = _base_scenario(index, "SHW", "HOVER", 130000)
+                force = _vector(level, direction)
+                s["disturbance"] = {"frame": "body_flu", "events": [_wind_event(force, kind)]}
+                s["disturbance_class"] = f"wind_{kind}"
+                s["supervisor_expected_mode"] = "disturbance"
+                s["group"] = f"aura_hover_wind_{kind}"
+                s["condition_id"] = f"hover_{kind}_{level:.1f}N_{direction:g}deg"
+                s["counterfactual_role"] = "wind_treatment"
+                s["disturbance_axis"] = f"{direction:g}deg"
+                s["force_level_n"] = level
+                scenarios.append(s)
+                index += 1
+    return scenarios
+
+
+def build_moving_wind() -> list[dict[str, Any]]:
+    scenarios = []
+    index = 0
+    relative = [("head", 180.0), ("tail", 0.0), ("cross_left", 90.0), ("cross_right", -90.0)]
+    nominal = build_moving_nominal()
+    for index, calm in enumerate(nominal):
+        repeat = index % 3
+        kind = ("gust", "steady", "ramp")[repeat]
+        level = (1.1, 2.6, 1.8)[repeat]
+        rel_name, rel_angle = relative[(index // 3) % len(relative)]
+        command_angle = float(calm["command_direction_deg"])
+        wind_angle = command_angle + rel_angle
+        s = _base_scenario(index, "SMW", "MOVING", 140000)
+        s["assignment"] = calm["assignment"]
+        s["reference_seed"] = calm["reference_seed"]
+        s["paired_reference_seed"] = calm["reference_seed"]
+        s["pair_id"] = calm["pair_id"]
+        _set_moving_command(
+            s,
+            float(calm["command_speed_m_s"]),
+            command_angle,
+            str(calm["command_profile_kind"]),
+        )
+        s["command_direction_deg"] = command_angle
+        s["disturbance"] = {
+            "frame": "body_flu",
+            "events": [_wind_event(_vector(level, wind_angle), kind, start=3.0)],
+        }
+        s["disturbance_class"] = f"wind_{kind}"
+        s["supervisor_expected_mode"] = "mixed"
+        s["group"] = f"aura_moving_wind_{rel_name}_{kind}"
+        s["condition_id"] = (
+            f"moving_{rel_name}_{kind}_{level:.1f}N_"
+            f"{s['command_profile_kind']}_{s['command_speed_m_s']:.2f}mps"
+        )
+        s["counterfactual_role"] = "wind_treatment"
+        s["disturbance_axis"] = f"{wind_angle % 360:g}deg"
+        s["force_level_n"] = level
+        scenarios.append(s)
+    return scenarios
+
+
+def build_validation() -> list[dict[str, Any]]:
+    scenarios = []
+    index = 0
+    for mode in ("HOVER", "MOVING"):
+        for direction_index, direction in enumerate(UNSEEN_DIRECTIONS_DEG):
+            for level_index, level in enumerate((1.1, 2.6)):
+                cell_index = direction_index * 2 + level_index
+                for kind_index, kind in enumerate(("gust", "steady")):
+                    s = _base_scenario(index, "SVA", mode, 150000)
+                    s["assignment"] = (
+                        "A" if (cell_index + kind_index) % 2 == 0 else "B"
+                    )
+                    if mode == "MOVING":
+                        moving_index = cell_index * 2 + kind_index
+                        profile = MOVING_COMMAND_PROFILES[
+                            moving_index % len(MOVING_COMMAND_PROFILES)
+                        ]
+                        speed = MOVING_SPEEDS_M_S[
+                            (moving_index // 3) % len(MOVING_SPEEDS_M_S)
+                        ]
+                        _set_moving_command(s, speed, direction + 90.0, profile)
+                    s["disturbance"] = {"frame": "body_flu", "events": [_wind_event(_vector(level, direction), kind)]}
+                    s["disturbance_class"] = f"wind_{kind}"
+                    s["supervisor_expected_mode"] = "disturbance" if mode == "HOVER" else "mixed"
+                    s["group"] = f"aura_validation_{mode.lower()}_{kind}"
+                    s["condition_id"] = f"validation_{mode}_{kind}_{level:.1f}N_{direction:g}deg"
+                    s["counterfactual_role"] = "validation"
+                    s["disturbance_axis"] = f"{direction:g}deg"
+                    s["force_level_n"] = level
+                    scenarios.append(s)
+                    index += 1
+    return scenarios
+
+
+def build_holdout() -> list[dict[str, Any]]:
+    scenarios = []
+    index = 0
+    for mode in ("HOVER", "MOVING"):
+        for kind_index, kind in enumerate(("steady", "gust", "ramp")):
+            for vehicle_index, assignment in enumerate(("A", "B")):
+                for repeat in range(4):
+                    s = _base_scenario(index, "SHO", mode, 160000)
+                    s["assignment"] = assignment
+                    angle = (17.0 + 47.0 * index) % 360.0
+                    level = [0.7, 1.8, 2.8][(kind_index + repeat) % 3]
+                    if mode == "MOVING":
+                        moving_index = kind_index * 8 + vehicle_index * 4 + repeat
+                        profile = MOVING_COMMAND_PROFILES[
+                            moving_index % len(MOVING_COMMAND_PROFILES)
+                        ]
+                        speed = MOVING_SPEEDS_M_S[
+                            (moving_index // 3) % len(MOVING_SPEEDS_M_S)
+                        ]
+                        _set_moving_command(s, speed, angle + 130.0, profile)
+                    s["disturbance"] = {"frame": "body_flu", "events": [_wind_event(_vector(level, angle), kind, start=2.4)]}
+                    s["disturbance_class"] = f"wind_{kind}"
+                    s["supervisor_expected_mode"] = "disturbance" if mode == "HOVER" else "mixed"
+                    s["group"] = f"aura_holdout_{mode.lower()}_{kind}"
+                    s["condition_id"] = f"holdout_{mode}_{kind}_{assignment}_{repeat:02d}"
+                    s["counterfactual_role"] = "holdout"
+                    s["disturbance_axis"] = f"{angle:g}deg"
+                    s["force_level_n"] = level
+                    scenarios.append(s)
+                    index += 1
+    return scenarios
+
+
+def build_hover_shadow() -> list[dict[str, Any]]:
+    scenarios = []
+    for index in range(4):
+        scenario = _base_scenario(index, "HSH", "HOVER", 170000)
+        scenario["assignment"] = "A" if index % 2 == 0 else "B"
+        scenario["group"] = "aura_hover_shadow_calm"
+        scenario["condition_id"] = f"shadow_hover_calm_{index:02d}"
+        scenario["counterfactual_role"] = "shadow"
+        scenarios.append(scenario)
+    directions = (11.0, 41.0, 73.0, 103.0, 137.0, 167.0,
+                  199.0, 229.0, 263.0, 293.0, 317.0, 347.0)
+    for offset, direction in enumerate(directions):
+        index = offset + 4
+        kind = ("gust", "steady", "ramp")[offset % 3]
+        level = (0.8, 1.8, 2.8)[(offset // 3) % 3]
+        scenario = _base_scenario(index, "HSH", "HOVER", 170000)
+        scenario["assignment"] = "A" if offset % 2 == 0 else "B"
+        scenario["disturbance"] = {
+            "frame": "body_flu",
+            "events": [_wind_event(
+                _vector(level, direction), kind, start=2.2,
+            )],
+        }
+        scenario["disturbance_class"] = f"wind_{kind}"
+        scenario["supervisor_expected_mode"] = "disturbance"
+        scenario["group"] = f"aura_hover_shadow_{kind}"
+        scenario["condition_id"] = (
+            f"shadow_HOVER_{kind}_{level:.1f}N_{direction:g}deg"
+        )
+        scenario["counterfactual_role"] = "shadow"
+        scenario["disturbance_axis"] = f"{direction:g}deg"
+        scenario["force_level_n"] = level
+        scenarios.append(scenario)
+    return scenarios
+
+
+def build_moving_shadow(seed_offset: int = 0) -> list[dict[str, Any]]:
+    if seed_offset < 0:
+        raise ValueError("seed_offset must be non-negative")
+    scenarios = []
+    directions = (13.0, 47.0, 79.0, 109.0, 139.0, 173.0,
+                  203.0, 233.0, 269.0, 299.0, 323.0, 353.0)
+    for index in range(16):
+        scenario = _base_scenario(
+            index, "MSH", "MOVING", 180000 + seed_offset,
+        )
+        scenario["assignment"] = "A" if index % 2 == 0 else "B"
+        profile = MOVING_COMMAND_PROFILES[index % len(MOVING_COMMAND_PROFILES)]
+        speed = MOVING_SPEEDS_M_S[index % len(MOVING_SPEEDS_M_S)]
+        direction = directions[index - 4] if index >= 4 else 23.0 + 71.0 * index
+        _set_moving_command(scenario, speed, direction + 90.0, profile)
+        scenario["command_direction_deg"] = (direction + 90.0) % 360.0
+        scenario["counterfactual_role"] = "shadow"
+        if index < 4:
+            scenario["group"] = "aura_moving_shadow_calm"
+            scenario["condition_id"] = f"shadow_moving_calm_{index:02d}"
+        else:
+            offset = index - 4
+            kind = ("gust", "steady", "ramp")[offset % 3]
+            level = (0.8, 1.8, 2.8)[(offset // 3) % 3]
+            scenario["disturbance"] = {
+                "frame": "body_flu",
+                "events": [_wind_event(
+                    _vector(level, direction), kind, start=3.0,
+                )],
+            }
+            scenario["disturbance_class"] = f"wind_{kind}"
+            scenario["supervisor_expected_mode"] = "mixed"
+            scenario["group"] = f"aura_moving_shadow_{kind}"
+            scenario["condition_id"] = (
+                f"shadow_MOVING_{kind}_{level:.1f}N_{direction:g}deg"
+            )
+            scenario["disturbance_axis"] = f"{direction:g}deg"
+            scenario["force_level_n"] = level
+        scenarios.append(scenario)
+    return scenarios
+
+
+def build_combined_shadow(seed_offset: int = 0) -> list[dict[str, Any]]:
+    """Alternate frozen HOVER and MOVING shadow scenarios."""
+    return [
+        scenario
+        for pair in zip(
+            build_hover_shadow(),
+            build_moving_shadow(seed_offset),
+        )
+        for scenario in pair
+    ]
+
+
+BUILDERS = {
+    "scenarios_aura_hover_nominal.yaml": ("train", 1100, "Collect Hover nominal wind-free dynamics.", build_hover_nominal),
+    "scenarios_aura_moving_nominal.yaml": ("train", 1200, "Collect Moving nominal commands and command transitions without wind.", build_moving_nominal),
+    "scenarios_aura_hover_wind.yaml": ("train", 1300, "Collect multi-direction wind in Hover only.", build_hover_wind),
+    "scenarios_aura_moving_wind.yaml": ("train", 1400, "Collect multi-direction wind while following instantaneous velocity commands.", build_moving_wind),
+    "scenarios_aura_validation.yaml": ("validation", 1500, "Unseen direction/force validation for Hover and Moving.", build_validation),
+    "scenarios_aura_holdout.yaml": ("holdout", 1600, "Sealed wind-only holdout for Hover and Moving.", build_holdout),
+}
+
+
+def build_all(output_dir: Path) -> list[Path]:
+    output_dir.mkdir(parents=True, exist_ok=True)
+    outputs = []
+    for filename, (split, seed, intent, builder) in BUILDERS.items():
+        scenarios = builder()
+        assignments = {"A": 0, "B": 0, "OVERLAP": 0}
+        for scenario in scenarios:
+            assignments[scenario["assignment"]] += 1
+        doc = _header(split, len(scenarios), assignments, seed, intent)
+        doc["scenarios"] = scenarios
+        path = output_dir / filename
+        path.write_text(yaml.safe_dump(doc, sort_keys=False), encoding="utf-8")
+        outputs.append(path)
+    return outputs
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--output-dir", default=str(package_share() / "scenarios"))
+    parser.add_argument("--hover-shadow", action="store_true")
+    parser.add_argument("--moving-shadow", action="store_true")
+    parser.add_argument("--combined-shadow", action="store_true")
+    parser.add_argument("--seed-offset", type=int, default=0)
+    args = parser.parse_args()
+    if sum((
+        args.hover_shadow,
+        args.moving_shadow,
+        args.combined_shadow,
+    )) > 1:
+        parser.error("choose one shadow mode")
+    if args.hover_shadow or args.moving_shadow or args.combined_shadow:
+        output_dir = Path(args.output_dir).expanduser().resolve()
+        output_dir.mkdir(parents=True, exist_ok=True)
+        mode = (
+            "HOVER" if args.hover_shadow
+            else "MOVING" if args.moving_shadow
+            else "HOVER_MOVING"
+        )
+        scenarios = (
+            build_hover_shadow() if args.hover_shadow
+            else build_moving_shadow(args.seed_offset)
+            if args.moving_shadow
+            else build_combined_shadow(args.seed_offset)
+        )
+        assignments = {
+            vehicle: sum(
+                scenario["assignment"] == vehicle for scenario in scenarios
+            )
+            for vehicle in ("A", "B", "OVERLAP")
+        }
+        document = _header(
+            "validation", len(scenarios), assignments,
+            (
+                1700 if args.hover_shadow
+                else 1800 + args.seed_offset if args.moving_shadow
+                else 1900 + args.seed_offset
+            ),
+            f"Independent Gazebo {mode} shadow validation.",
+        )
+        document["scenarios"] = scenarios
+        path = output_dir / "scenarios_aura_validation.yaml"
+        path.write_text(yaml.safe_dump(document, sort_keys=False), encoding="utf-8")
+        print(path)
+        return
+    for path in build_all(Path(args.output_dir).expanduser().resolve()):
+        print(path)
+
+
+if __name__ == "__main__":
+    main()

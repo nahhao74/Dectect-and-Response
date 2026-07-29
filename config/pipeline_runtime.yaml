@@ -1,0 +1,48 @@
+schema_version: 1
+
+network:
+  ros_domain_id: 41
+  udp4:
+    agent_ip: 127.0.0.1
+    agent_port: 8888
+
+simulation:
+  wind:
+    force_override_n: null
+    direction_override_deg: null
+    maximum_force_n: 3.0
+
+runtime:
+  kill_existing_processes: true
+  mode: MOVING
+  profile: core
+  stage: 05_validation
+  scenario_dir: /home/nahhao74/px4_ros2_ws/Detect_and_Respond_Module/1_AURA/artifacts/current/moving_shadow_scenarios_01
+
+aura:
+  artifacts_dir: /home/nahhao74/px4_ros2_ws/Detect_and_Respond_Module/1_AURA/artifacts/current
+  hover_persistent_hold_max_s: 0.75
+
+wise:
+  hover:
+    observer: HGDO
+    hgdo_epsilon: 0.015
+    uio_bandwidth_rad_s: 80.0
+  moving:
+    observer: UIO
+    hgdo_epsilon: 0.020
+    uio_bandwidth_rad_s: 70.0
+    drag_xy_s_inv: 1.0601694155773649
+    hgdo_output_gain: 1.17
+    uio_output_gain: 1.50
+
+aegis:
+  maximum_compensation_m_s2: 0.5
+  hover_gain: 0.3
+  moving_gain: 1.2
+  moving_fast_gain: 0.4
+  moving_fast_duration_s: 1.5
+  moving_rearm_clear_s: 1.0
+  moving_binary_confidence: false
+  moving_confidence_exponent: 0.25
+  moving_velocity_feedback_gain_s_inv: 0.5

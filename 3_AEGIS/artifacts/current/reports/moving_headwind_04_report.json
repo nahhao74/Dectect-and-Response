@@ -1,0 +1,54 @@
+{
+  "status": "AEGIS_MOVING_HEADWIND_PASS",
+  "wind_axis": "headwind",
+  "geometry": {
+    "wall_inner_half_width_m": 1.45,
+    "vehicle_collision_radius_m": 0.55,
+    "minimum_progress_m": 8.0,
+    "corridor_start_m": 2.0,
+    "corridor_end_m": 12.0
+  },
+  "baseline": {
+    "rows": 2688,
+    "evaluate_rows": 1791,
+    "maximum_lateral_center_m": 0.14840349555015564,
+    "minimum_wall_clearance_m": 0.7515965044498443,
+    "velocity_error_rms_m_s": 0.16405465543586162,
+    "along_track_velocity_error_rms_m_s": 0.16326697604043608,
+    "cross_track_velocity_error_rms_m_s": 0.01605691454766298,
+    "lateral_velocity_rms_m_s": 0.013025670595865962,
+    "horizontal_acceleration_rms_m_s2": 0.7981817128042151,
+    "hard_saturation_fraction": 0.0,
+    "initial_lateral_offset_m": 0.0015233454760164022,
+    "initial_lateral_speed_m_s": 0.0012349521275609732,
+    "longitudinal_progress_m": 9.708987430669367,
+    "wall_touched": false,
+    "reached_end": true,
+    "pass": true
+  },
+  "pipeline": {
+    "rows": 2688,
+    "evaluate_rows": 1791,
+    "maximum_lateral_center_m": 0.0807531476020813,
+    "minimum_wall_clearance_m": 0.8192468523979186,
+    "velocity_error_rms_m_s": 0.13653384082947606,
+    "along_track_velocity_error_rms_m_s": 0.13608886880470683,
+    "cross_track_velocity_error_rms_m_s": 0.011014058248620366,
+    "lateral_velocity_rms_m_s": 0.010130971525154301,
+    "horizontal_acceleration_rms_m_s2": 0.7502323764307849,
+    "hard_saturation_fraction": 0.0,
+    "initial_lateral_offset_m": 0.055348414927721024,
+    "initial_lateral_speed_m_s": 0.009099342860281467,
+    "longitudinal_progress_m": 10.091227274388075,
+    "wall_touched": false,
+    "reached_end": true,
+    "pass": true
+  },
+  "pipeline_improvement": {
+    "clearance_m": 0.06765034794807434,
+    "velocity_error_percent": 16.775393866920787,
+    "cross_track_velocity_error_percent": 31.406135245183712,
+    "lateral_velocity_percent": 22.223032967150033,
+    "along_track_velocity_error_percent": 16.646420418173292
+  }
+}

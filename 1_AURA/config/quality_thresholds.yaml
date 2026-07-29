@@ -1,0 +1,48 @@
+online:
+  warmup_seconds_after_first_row: 20.0
+  first_data_timeout_seconds: 180.0
+  file_stall_timeout_seconds: 120.0
+  consecutive_bad_windows_to_abort: 4
+  rolling_window_seconds: 20.0
+  control_min_hz: 45.0
+  control_max_gap_ms: 100.0
+  imu_min_hz: 180.0
+  imu_max_gap_ms: 25.0
+  nonfinite_fraction_max: 0.0
+  timestamp_reverse_count_max: 0
+  actuator_fresh_fraction_min: 0.97
+  hard_saturation_fraction_max: 0.01
+  minimum_free_gib: 2.0
+  maximum_campaign_raw_gib: 80.0
+  maximum_stage_raw_gib: 24.0
+  maximum_process_log_mib: 4.0
+  process_log_generations: 2
+  cpu_core_warn_percent: 95.0
+  cpu_core_expand_percent: 98.0
+  cpu_expand_after_windows: 5
+final:
+  minimum_control_rows_train: 10000
+  minimum_control_rows_validation: 2000
+  minimum_control_rows_test: 2000
+  required_source_vehicles: [A, B]
+  required_modes_train: [HOVER, MOVING]
+  minimum_wind_direction_bins_train: 8
+  minimum_force_levels_train: 3
+  nonfinite_fraction_max: 0.0
+  timestamp_reverse_count_max: 0
+  actuator_fresh_fraction_min: 0.97
+  hard_saturation_fraction_max: 0.01
+  usable_fraction_min: 0.85
+  control_record_rate_p05_hz_min: 45.0
+  imu_rate_p05_hz_min: 180.0
+  hover_position_error:
+    base_m: 0.35
+    per_force_n_m: 0.25
+    maximum_m: 1.60
+    required_fraction_within: 0.95
+  moving_velocity_error:
+    # Applied only when reference_transition_active is false.
+    base_m_s: 0.40
+    per_force_n_m_s: 0.18
+    maximum_m_s: 1.20
+    required_fraction_within: 0.95

@@ -1,0 +1,9 @@
+mode: HOVER
+frame: ned
+disturbance_unit: m/s^2
+output: acceleration_feedforward
+hover_gain: 0.3
+acceleration_axis_limit_m_s2: 1.5
+acceleration_norm_limit_m_s2: 2.0
+acceleration_rate_limit_m_s3: 5.0
+filter_alpha: 1.0

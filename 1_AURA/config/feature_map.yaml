@@ -1,0 +1,49 @@
+version: 1
+sample_rate_hz: 100
+sequence:
+  group_columns: [source_vehicle, flight_id, scenario_id]
+  order_column: record_time_s
+  max_gap_s: 0.03
+training_selection:
+  split: train
+  required_columns:
+    aura_usable: "1"
+  allowed_stages: [01_hover_nominal, 02_moving_nominal]
+validation_selection:
+  split: validation
+  warmup_after_gap_s: 1.0
+  required_columns:
+    aura_usable: "1"
+    aura_wind_active_label: "0"
+  allowed_values:
+    phase: [settle, evaluate]
+test_selection:
+  split: test
+  warmup_after_gap_s: 1.0
+  required_columns:
+    aura_usable: "1"
+    aura_wind_active_label: "0"
+  allowed_values:
+    phase: [settle, evaluate]
+target:
+  frame: body_flu
+  unit: m_s
+  signals:
+    - runtime_field: vx_meas_body_flu_m_s
+      dataset_column: vx_meas_body_flu_m_s
+    - runtime_field: vy_meas_body_flu_m_s
+      dataset_column: vy_meas_body_flu_m_s
+exogenous_inputs:
+  frame: body_flu
+  unit: m_s
+  signals:
+    - runtime_field: vx_ref_body_flu_m_s
+      dataset_column: vx_ref_body_flu_m_s
+    - runtime_field: vy_ref_body_flu_m_s
+      dataset_column: vy_ref_body_flu_m_s
+normalization:
+  method: z_score
+  fit_split: train
+  fit_selection: nominal_only
+  epsilon: 1.0e-8
+  output_unit: m_s

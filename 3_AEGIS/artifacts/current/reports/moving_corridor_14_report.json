@@ -1,0 +1,36 @@
+{
+  "status": "AEGIS_MOVING_CORRIDOR_PASS",
+  "geometry": {
+    "wall_inner_half_width_m": 1.45,
+    "vehicle_collision_radius_m": 0.55,
+    "minimum_progress_m": 8.0,
+    "corridor_start_m": 2.0,
+    "corridor_end_m": 12.0
+  },
+  "baseline": {
+    "rows": 2391,
+    "evaluate_rows": 1792,
+    "maximum_lateral_center_m": 0.3258325159549713,
+    "minimum_wall_clearance_m": 0.5741674840450286,
+    "velocity_error_rms_m_s": 0.1638757351999448,
+    "longitudinal_progress_m": 9.3956349324435,
+    "wall_touched": false,
+    "reached_end": true,
+    "pass": true
+  },
+  "pipeline": {
+    "rows": 2392,
+    "evaluate_rows": 1792,
+    "maximum_lateral_center_m": 0.4151492416858673,
+    "minimum_wall_clearance_m": 0.4848507583141326,
+    "velocity_error_rms_m_s": 0.1638060887618249,
+    "longitudinal_progress_m": 9.35084742307663,
+    "wall_touched": false,
+    "reached_end": true,
+    "pass": true
+  },
+  "pipeline_improvement": {
+    "clearance_m": -0.089316725730896,
+    "velocity_error_percent": 0.04249954273885172
+  }
+}

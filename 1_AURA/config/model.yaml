@@ -1,0 +1,22 @@
+mode_manager:
+  hover_max_speed_m_s: 0.2
+  moving_min_speed_m_s: 0.3
+  enter_samples: 2
+  exit_samples: 3
+  startup_mode: HOVER
+varx:
+  na_candidates: [1, 2, 3, 4, 5, 6, 8, 10, 12]
+  nb_candidates: [0, 1, 2, 3, 4]
+  ridge_candidates: [0.0, 1.0e-6, 1.0e-4, 1.0e-2, 1.0e-1]
+  max_design_condition: 1.0e8
+  max_spectral_radius: 0.999
+  selection_tolerance_fraction: 0.02
+detector_acceptance:
+  max_false_alarms_per_hour: 6.0
+  min_event_recall: 0.80
+  min_gust_recall: 0.80
+  max_gust_latency_median_ms: 20.0
+  min_precision: 0.80
+  min_sample_recall: 0.80
+  min_f1: 0.80
+  max_missed_strong_events: 0

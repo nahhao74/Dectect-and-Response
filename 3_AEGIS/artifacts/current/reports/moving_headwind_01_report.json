@@ -1,0 +1,54 @@
+{
+  "status": "AEGIS_MOVING_HEADWIND_FAIL",
+  "wind_axis": "headwind",
+  "geometry": {
+    "wall_inner_half_width_m": 1.45,
+    "vehicle_collision_radius_m": 0.55,
+    "minimum_progress_m": 8.0,
+    "corridor_start_m": 2.0,
+    "corridor_end_m": 12.0
+  },
+  "baseline": {
+    "rows": 2685,
+    "evaluate_rows": 1790,
+    "maximum_lateral_center_m": 0.42873415350914,
+    "minimum_wall_clearance_m": 0.4712658464908599,
+    "velocity_error_rms_m_s": 0.15247535779590593,
+    "along_track_velocity_error_rms_m_s": 0.15147209106339635,
+    "cross_track_velocity_error_rms_m_s": 0.017462541735718273,
+    "lateral_velocity_rms_m_s": 0.025364546123289932,
+    "horizontal_acceleration_rms_m_s2": 0.7601976880491762,
+    "hard_saturation_fraction": 0.0,
+    "initial_lateral_offset_m": 0.006548054050654173,
+    "initial_lateral_speed_m_s": 0.011300293728709221,
+    "longitudinal_progress_m": 9.536989904940128,
+    "wall_touched": false,
+    "reached_end": true,
+    "pass": true
+  },
+  "pipeline": {
+    "rows": 2685,
+    "evaluate_rows": 1791,
+    "maximum_lateral_center_m": 0.952994167804718,
+    "minimum_wall_clearance_m": -0.052994167804718106,
+    "velocity_error_rms_m_s": 0.15233634238962254,
+    "along_track_velocity_error_rms_m_s": 0.15093063030780487,
+    "cross_track_velocity_error_rms_m_s": 0.02064718013523986,
+    "lateral_velocity_rms_m_s": 0.07093407408432986,
+    "horizontal_acceleration_rms_m_s2": 0.7359553764562248,
+    "hard_saturation_fraction": 0.0,
+    "initial_lateral_offset_m": 0.036196112632751465,
+    "initial_lateral_speed_m_s": 0.0017787341494113207,
+    "longitudinal_progress_m": 9.548606680706143,
+    "wall_touched": true,
+    "reached_end": true,
+    "pass": false
+  },
+  "pipeline_improvement": {
+    "clearance_m": -0.524260014295578,
+    "velocity_error_percent": 0.09117237584676835,
+    "cross_track_velocity_error_percent": -18.236969438461845,
+    "lateral_velocity_percent": -179.65836147644532,
+    "along_track_velocity_error_percent": 0.35746569007544216
+  }
+}

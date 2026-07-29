@@ -1,0 +1,74 @@
+{
+  "bag": "/home/nahhao74/px4_ros2_ws/Detect_and_Respond_Module/3_AEGIS/data/closed_loop/aegis_moving_closed_loop_scheduled_01",
+  "failed_checks": [],
+  "metrics": {
+    "uav_a": {
+      "aegis_messages": 37117,
+      "aegis_rate_hz": 198.88107367207584,
+      "aura_messages": 90969,
+      "aura_rate_hz": 495.57049911145066,
+      "compensation_messages": 37117,
+      "compensation_rate_hz": 198.88103301971844,
+      "deadline_misses_10ms": 0,
+      "finite_compensation": true,
+      "moving_setpoint": {
+        "finite_acceleration_messages": 6888,
+        "finite_velocity_messages": 6889,
+        "messages": 8178,
+        "nonzero_acceleration_messages": 1511,
+        "peak_acceleration_m_s2": 0.20533041654050505
+      },
+      "preferred_observer": "UIO",
+      "preferred_selection_fraction": 1.0,
+      "px4_setpoint_published": false,
+      "raw_sign_checks": 6090,
+      "raw_sign_pass_fraction": 1.0,
+      "runtime_average_ms": 0.13069712170811387,
+      "runtime_outliers": [],
+      "runtime_p99_ms": 0.18859399999999998,
+      "runtime_worst_ms": 1.268276,
+      "startup_deadline_misses_10ms": 0,
+      "startup_runtime_worst_ms": 1.268276,
+      "valid_compensation_messages": 6090,
+      "within_norm_limit": true
+    },
+    "uav_b": {
+      "aegis_messages": 37295,
+      "aegis_rate_hz": 199.83669363221057,
+      "aura_messages": 91232,
+      "aura_rate_hz": 495.3526784124325,
+      "compensation_messages": 37295,
+      "compensation_rate_hz": 199.83662878591437,
+      "deadline_misses_10ms": 0,
+      "finite_compensation": true,
+      "moving_setpoint": {
+        "finite_acceleration_messages": 6885,
+        "finite_velocity_messages": 6885,
+        "messages": 8162,
+        "nonzero_acceleration_messages": 1481,
+        "peak_acceleration_m_s2": 0.23091028277265138
+      },
+      "preferred_observer": "UIO",
+      "preferred_selection_fraction": 1.0,
+      "px4_setpoint_published": false,
+      "raw_sign_checks": 5974,
+      "raw_sign_pass_fraction": 1.0,
+      "runtime_average_ms": 0.12965746135935627,
+      "runtime_outliers": [],
+      "runtime_p99_ms": 0.19519599999999998,
+      "runtime_worst_ms": 1.539575,
+      "startup_deadline_misses_10ms": 0,
+      "startup_runtime_worst_ms": 1.539575,
+      "valid_compensation_messages": 5974,
+      "within_norm_limit": true
+    }
+  },
+  "pass": true,
+  "scope": {
+    "mode": "MOVING",
+    "px4_adapter_enabled": true,
+    "px4_setpoint_published": false,
+    "shadow_mode": true
+  },
+  "status": "AEGIS_MOVING_CLOSED_LOOP_RUNTIME_PASS"
+}

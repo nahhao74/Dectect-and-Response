@@ -1,0 +1,123 @@
+{
+  "status": "WISE_MOVING_RUNTIME_SHADOW_FAIL",
+  "pass": false,
+  "scope": {
+    "mode": "MOVING",
+    "compensation_enabled": false
+  },
+  "bag": "/home/nahhao74/px4_ros2_ws/Detect_and_Respond_Module/2_WISE/data/shadow/wise_moving_runtime_shadow_01",
+  "campaign_root": "/home/nahhao74/px4_ros2_ws/Detect_and_Respond_Module/1_AURA/data/raw/wise_moving_runtime_shadow_01",
+  "estimate_metrics": {
+    "/uav_a/wise/hgdo/disturbance_ned": {
+      "messages": 14198,
+      "aligned_messages": 14192,
+      "effective_rate_hz": 100.00019403652355,
+      "active_vector_rmse_m_s2": 1.068588204422868,
+      "direction_error_median_deg": 15.402343168272836,
+      "diagnostic_optimal_output_scale": 0.3130523793994194,
+      "diagnostic_scaled_active_vector_rmse_m_s2": 0.5916656200644806,
+      "event_recall": 1.0,
+      "detected_events": 6,
+      "events": 6,
+      "latency_median_ms": 90.1339054107666
+    },
+    "/uav_a/wise/uio/disturbance_ned": {
+      "messages": 14198,
+      "aligned_messages": 14192,
+      "effective_rate_hz": 100.00026144084228,
+      "active_vector_rmse_m_s2": 1.1079816441595312,
+      "direction_error_median_deg": 7.344468299301033,
+      "diagnostic_optimal_output_scale": 0.34789941947153213,
+      "diagnostic_scaled_active_vector_rmse_m_s2": 0.48039409914242753,
+      "event_recall": 1.0,
+      "detected_events": 6,
+      "events": 6,
+      "latency_median_ms": 90.13259410858154
+    },
+    "/uav_b/wise/hgdo/disturbance_ned": {
+      "messages": 14198,
+      "aligned_messages": 14191,
+      "effective_rate_hz": 100.00010847947851,
+      "active_vector_rmse_m_s2": 1.2094768573620187,
+      "direction_error_median_deg": 23.555382525447435,
+      "diagnostic_optimal_output_scale": 0.27045791868573343,
+      "diagnostic_scaled_active_vector_rmse_m_s2": 0.5817476972740967,
+      "event_recall": 1.0,
+      "detected_events": 6,
+      "events": 6,
+      "latency_median_ms": 90.10684490203857
+    },
+    "/uav_b/wise/uio/disturbance_ned": {
+      "messages": 14198,
+      "aligned_messages": 14191,
+      "effective_rate_hz": 100.00014058697482,
+      "active_vector_rmse_m_s2": 1.1912719590690537,
+      "direction_error_median_deg": 11.24760426090505,
+      "diagnostic_optimal_output_scale": 0.31950111788588464,
+      "diagnostic_scaled_active_vector_rmse_m_s2": 0.48069460740571773,
+      "event_recall": 1.0,
+      "detected_events": 6,
+      "events": 6,
+      "latency_median_ms": 85.12306213378906
+    }
+  },
+  "diagnostic_metrics": {
+    "/uav_b/wise/diagnostics": {
+      "messages": 1658,
+      "valid_messages": 1342,
+      "reasons": {
+        "AURA unavailable, invalid, or not MOVING": 295,
+        "shadow estimates only": 1363
+      },
+      "unexpected_reasons": [],
+      "hgdo": {
+        "p99_ms": 0.021067,
+        "worst_ms": 0.054285,
+        "deadline_misses_10ms": 0,
+        "saturation_fraction": 0.0007451564828614009
+      },
+      "uio": {
+        "p99_ms": 0.018045,
+        "worst_ms": 0.107473,
+        "deadline_misses_10ms": 0,
+        "saturation_fraction": 0.0
+      },
+      "observer_disagreement_m_s2": {
+        "median": 0.0025120195203003136,
+        "p95": 0.022448697487827116
+      }
+    },
+    "/uav_a/wise/diagnostics": {
+      "messages": 1661,
+      "valid_messages": 1347,
+      "reasons": {
+        "AURA unavailable, invalid, or not MOVING": 297,
+        "shadow estimates only": 1364
+      },
+      "unexpected_reasons": [],
+      "hgdo": {
+        "p99_ms": 0.016679,
+        "worst_ms": 0.025629,
+        "deadline_misses_10ms": 0,
+        "saturation_fraction": 0.0007423904974016332
+      },
+      "uio": {
+        "p99_ms": 0.013706,
+        "worst_ms": 0.022456999999999998,
+        "deadline_misses_10ms": 0,
+        "saturation_fraction": 0.0014847809948032665
+      },
+      "observer_disagreement_m_s2": {
+        "median": 0.002550157652493881,
+        "p95": 0.019075941268707073
+      }
+    }
+  },
+  "failed_checks": [
+    "/uav_a/wise/hgdo/disturbance_ned:moving_accuracy",
+    "/uav_a/wise/uio/disturbance_ned:moving_accuracy",
+    "/uav_b/wise/hgdo/disturbance_ned:moving_accuracy",
+    "/uav_b/wise/uio/disturbance_ned:moving_accuracy"
+  ],
+  "selection_written": false
+}

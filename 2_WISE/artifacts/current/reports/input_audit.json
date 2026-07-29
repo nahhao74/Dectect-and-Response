@@ -1,0 +1,110 @@
+{
+  "status": "WISE_HOVER_OFFLINE_INPUT_PASS",
+  "offline_replay_ready": true,
+  "runtime_ready": false,
+  "scope": {
+    "mode": "HOVER",
+    "moving_deferred": true
+  },
+  "disturbance_contract": {
+    "quantity": "horizontal lumped disturbance acceleration",
+    "unit": "m/s^2",
+    "frame": "NED",
+    "sign": "positive estimate increases NED horizontal acceleration"
+  },
+  "sampling": {
+    "observer_hz": 100.0,
+    "dt_s": 0.01
+  },
+  "vehicle": {
+    "model": "sparrow_6cam",
+    "mass_kg": 2.3,
+    "mass_source": "Sparrow 6CAM current PX4/Gazebo model",
+    "payload_mass_kg": 0.0,
+    "battery_modeling": false
+  },
+  "signals": {
+    "velocity_xy": {
+      "columns": [
+        "vx_m_s",
+        "vy_m_s"
+      ],
+      "frame": "NED"
+    },
+    "attitude": {
+      "columns": [
+        "roll_rad",
+        "pitch_rad",
+        "yaw_rad"
+      ],
+      "frame": "PX4 NED/FRD convention"
+    },
+    "thrust_setpoint": {
+      "columns": [
+        "vehicle_thrust_setpoint_x",
+        "vehicle_thrust_setpoint_y",
+        "vehicle_thrust_setpoint_z"
+      ],
+      "frame": "body FRD",
+      "calibration_status": "pending"
+    },
+    "aura_context": {
+      "mode": "aura_mode",
+      "quality": "aura_usable"
+    }
+  },
+  "prohibited_runtime_inputs": [
+    "force_enu_*",
+    "injected_force_body_*",
+    "aura_wind_active_label"
+  ],
+  "splits": {
+    "train": {
+      "path": "2_WISE/data/current/train/aura_control.csv.gz",
+      "pass": true,
+      "hover_rows": 45643,
+      "vehicles": [
+        "A",
+        "B"
+      ],
+      "invalid_rows": 0,
+      "timestamp_duplicates": 0,
+      "timestamp_reversals": 0,
+      "scenario_streams": 24,
+      "control_rate_median_hz": 99.99983524752075
+    },
+    "validation": {
+      "path": "2_WISE/data/current/validation/aura_control.csv.gz",
+      "pass": true,
+      "hover_rows": 45632,
+      "vehicles": [
+        "A",
+        "B"
+      ],
+      "invalid_rows": 0,
+      "timestamp_duplicates": 0,
+      "timestamp_reversals": 0,
+      "scenario_streams": 24,
+      "control_rate_median_hz": 99.9996665424209
+    },
+    "test": {
+      "path": "2_WISE/data/current/test/aura_control.csv.gz",
+      "pass": true,
+      "hover_rows": 45634,
+      "vehicles": [
+        "A",
+        "B"
+      ],
+      "invalid_rows": 0,
+      "timestamp_duplicates": 0,
+      "timestamp_reversals": 0,
+      "scenario_streams": 24,
+      "control_rate_median_hz": 99.99966398329116
+    }
+  },
+  "runtime_blockers": [
+    "AURA has no live detector output contract/node yet",
+    "landed state is not present in the merged replay schema",
+    "thrust-setpoint delay/map is not calibrated for nominal dynamics"
+  ]
+}

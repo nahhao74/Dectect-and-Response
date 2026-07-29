@@ -1,0 +1,429 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import math
+from pathlib import Path
+
+import rclpy
+from geometry_msgs.msg import Point
+from rclpy.executors import ExternalShutdownException
+from rclpy.node import Node
+from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
+from visualization_msgs.msg import Marker, MarkerArray
+
+
+COLORS = {
+    "baseline": (0.95, 0.10, 0.10, 1.0),
+    "pipeline": (0.10, 0.90, 0.20, 1.0),
+    "reference": (1.0, 0.85, 0.05, 1.0),
+    "wind": (1.0, 0.45, 0.05, 1.0),
+    "text": (1.0, 1.0, 1.0, 1.0),
+}
+
+
+def _number(row: dict[str, str], key: str, default: float = 0.0) -> float:
+    try:
+        value = float(row.get(key, default))
+    except (TypeError, ValueError):
+        return default
+    return value if math.isfinite(value) else default
+
+
+def ned_to_enu(north: float, east: float, down: float) -> tuple[float, float, float]:
+    return east, north, -down
+
+
+def _load(root: Path, vehicle: str, mode: str) -> dict[str, list[dict[str, str]]]:
+    scenarios: dict[str, list[dict[str, str]]] = {}
+    for path in root.rglob(f"*_{vehicle}_control.csv"):
+        with path.open(newline="", encoding="utf-8") as stream:
+            for row in csv.DictReader(stream):
+                if row.get("mission_role", "").upper() != mode:
+                    continue
+                scenario = row.get("scenario_id", "")
+                if scenario:
+                    scenarios.setdefault(scenario, []).append(row)
+    if not scenarios:
+        raise ValueError(f"No {mode} control rows for vehicle {vehicle}: {root}")
+    return scenarios
+
+
+def _select_shared(
+    baseline: dict[str, list[dict[str, str]]],
+    pipeline: dict[str, list[dict[str, str]]],
+) -> str:
+    shared = set(baseline) & set(pipeline)
+    if not shared:
+        raise ValueError("Baseline and pipeline have no shared scenario_id")
+
+    def rank(scenario: str) -> tuple[int, float]:
+        rows = baseline[scenario]
+        steady = any("steady" in row.get("disturbance_class", "") for row in rows)
+        force = max((_number(row, "force_magnitude_n") for row in rows), default=0.0)
+        return int(steady), force
+
+    return max(shared, key=rank)
+
+
+def _evaluate(rows: list[dict[str, str]]) -> list[dict[str, str]]:
+    selected = [row for row in rows if row.get("phase") == "evaluate"]
+    return selected or rows
+
+
+def _path(rows: list[dict[str, str]], maximum: int = 1200) -> list[tuple[float, float, float]]:
+    points = [
+        ned_to_enu(
+            _number(row, "x_m"),
+            _number(row, "y_m"),
+            _number(row, "z_m"),
+        )
+        for row in _evaluate(rows)
+        if row.get("position_xy_valid", "1") == "1"
+    ]
+    stride = max(1, math.ceil(len(points) / maximum))
+    return points[::stride]
+
+
+def _reference(rows: list[dict[str, str]]) -> list[tuple[float, float, float]]:
+    selected = _evaluate(rows)
+    if not selected:
+        return []
+    north = _number(selected[0], "x_m")
+    east = _number(selected[0], "y_m")
+    down = _number(selected[0], "z_m")
+    previous = _number(selected[0], "record_time_s")
+    points = [ned_to_enu(north, east, down)]
+    for row in selected[1:]:
+        now = _number(row, "record_time_s", previous)
+        dt = now - previous
+        if 0.0 < dt <= 0.2:
+            north += _number(row, "vx_ref_ned_m_s") * dt
+            east += _number(row, "vy_ref_ned_m_s") * dt
+        previous = now
+        points.append(ned_to_enu(north, east, down))
+    stride = max(1, math.ceil(len(points) / 1200))
+    return points[::stride]
+
+
+def _rms(rows: list[dict[str, str]], mode: str) -> float:
+    selected = _evaluate(rows)
+    if mode == "HOVER":
+        errors = [_number(row, "position_hold_error_horizontal_m") for row in selected]
+    else:
+        errors = [
+            math.hypot(
+                _number(row, "velocity_error_body_x_m_s"),
+                _number(row, "velocity_error_body_y_m_s"),
+            )
+            for row in selected
+        ]
+    return math.sqrt(sum(value * value for value in errors) / max(1, len(errors)))
+
+
+def _summary(items: list[dict[str, float | int | str]]) -> dict[str, float | int]:
+    samples = sum(int(item["samples"]) for item in items)
+    if samples == 0:
+        return {
+            "scenarios": 0, "samples": 0, "baseline_rms": 0.0,
+            "pipeline_rms": 0.0, "improvement_percent": 0.0, "wins": 0,
+        }
+    baseline = math.sqrt(sum(
+        float(item["baseline_rms"]) ** 2 * int(item["samples"])
+        for item in items
+    ) / samples)
+    pipeline = math.sqrt(sum(
+        float(item["pipeline_rms"]) ** 2 * int(item["samples"])
+        for item in items
+    ) / samples)
+    return {
+        "scenarios": len(items),
+        "samples": samples,
+        "baseline_rms": baseline,
+        "pipeline_rms": pipeline,
+        "improvement_percent": (
+            100.0 * (baseline - pipeline) / baseline if baseline else 0.0
+        ),
+        "wins": sum(
+            float(item["pipeline_rms"]) < float(item["baseline_rms"])
+            for item in items
+        ),
+    }
+
+
+def _comparison_report(
+    hover_baseline: Path,
+    hover_pipeline: Path,
+    moving_baseline: Path,
+    moving_pipeline: Path,
+) -> dict[str, object]:
+    roots = {
+        "HOVER": (hover_baseline, hover_pipeline),
+        "MOVING": (moving_baseline, moving_pipeline),
+    }
+    modes: dict[str, object] = {}
+    for mode, (baseline_root, pipeline_root) in roots.items():
+        scenarios = []
+        for vehicle in ("A", "B"):
+            baseline = _load(baseline_root, vehicle, mode)
+            pipeline = _load(pipeline_root, vehicle, mode)
+            for scenario in sorted(set(baseline) & set(pipeline)):
+                base_rows = _evaluate(baseline[scenario])
+                pipe_rows = _evaluate(pipeline[scenario])
+                base_rms = _rms(base_rows, mode)
+                pipe_rms = _rms(pipe_rows, mode)
+                disturbance_class = base_rows[0].get(
+                    "disturbance_class", "unknown",
+                )
+                scenarios.append({
+                    "scenario_id": scenario,
+                    "vehicle": vehicle,
+                    "disturbance_class": disturbance_class,
+                    "force_n": max(
+                        (_number(row, "force_magnitude_n") for row in base_rows),
+                        default=0.0,
+                    ),
+                    "samples": min(len(base_rows), len(pipe_rows)),
+                    "baseline_rms": base_rms,
+                    "pipeline_rms": pipe_rms,
+                    "improvement_percent": (
+                        100.0 * (base_rms - pipe_rms) / base_rms
+                        if base_rms else 0.0
+                    ),
+                })
+        by_class = {
+            name: _summary([
+                item for item in scenarios
+                if item["disturbance_class"] == name
+            ])
+            for name in sorted({item["disturbance_class"] for item in scenarios})
+        }
+        wind = [item for item in scenarios if item["disturbance_class"] != "calm"]
+        primary = (
+            [item for item in wind if item["disturbance_class"] != "wind_gust"]
+            if mode == "HOVER" else wind
+        )
+        modes[mode] = {
+            "metric": (
+                "horizontal_position_hold_error_rms_m"
+                if mode == "HOVER" else "horizontal_velocity_error_rms_m_s"
+            ),
+            "primary_scope": "persistent_wind" if mode == "HOVER" else "wind",
+            "primary": _summary(primary),
+            "all": _summary(scenarios),
+            "wind": _summary(wind),
+            "by_disturbance_class": by_class,
+            "scenarios": scenarios,
+        }
+    return {"status": "PIPELINE_COMPARISON_COMPLETE", "modes": modes}
+
+
+def _print_report(report: dict[str, object]) -> None:
+    modes = report["modes"]
+    for mode in ("HOVER", "MOVING"):
+        result = modes[mode]["primary"]
+        print(
+            f"PIPELINE_IMPROVEMENT_{mode}="
+            f"{result['improvement_percent']:+.3f}% "
+            f"baseline_rms={result['baseline_rms']:.6f} "
+            f"pipeline_rms={result['pipeline_rms']:.6f} "
+            f"wins={result['wins']}/{result['scenarios']}"
+        )
+
+
+def _point(values: tuple[float, float, float]) -> Point:
+    point = Point()
+    point.x, point.y, point.z = values
+    return point
+
+
+def _marker(namespace: str, marker_id: int, marker_type: int) -> Marker:
+    marker = Marker()
+    marker.header.frame_id = "map"
+    marker.ns = namespace
+    marker.id = marker_id
+    marker.type = marker_type
+    marker.action = Marker.ADD
+    marker.pose.orientation.w = 1.0
+    return marker
+
+
+def _line(
+    namespace: str,
+    marker_id: int,
+    points: list[tuple[float, float, float]],
+    color: tuple[float, float, float, float],
+    width: float,
+) -> Marker:
+    marker = _marker(namespace, marker_id, Marker.LINE_STRIP)
+    marker.scale.x = width
+    marker.color.r, marker.color.g, marker.color.b, marker.color.a = color
+    marker.points = [_point(point) for point in points]
+    return marker
+
+
+def _mode_markers(
+    mode: str,
+    baseline_root: Path,
+    pipeline_root: Path,
+    vehicle: str,
+    start_id: int,
+) -> list[Marker]:
+    baseline = _load(baseline_root, vehicle, mode)
+    pipeline = _load(pipeline_root, vehicle, mode)
+    scenario = _select_shared(baseline, pipeline)
+    base_rows = baseline[scenario]
+    pipe_rows = pipeline[scenario]
+    base_path = _path(base_rows)
+    pipe_path = _path(pipe_rows)
+    markers = [
+        _line(f"{mode}/baseline", start_id, base_path, COLORS["baseline"], 0.06),
+        _line(f"{mode}/pipeline", start_id + 1, pipe_path, COLORS["pipeline"], 0.08),
+    ]
+    reference = (
+        [base_path[0], base_path[0]] if mode == "HOVER" and base_path
+        else _reference(base_rows)
+    )
+    markers.append(_line(
+        f"{mode}/reference", start_id + 2, reference, COLORS["reference"], 0.04,
+    ))
+
+    anchor = reference[0] if reference else base_path[0]
+    wind_row = max(base_rows, key=lambda row: _number(row, "force_magnitude_n"))
+    wind_x = _number(wind_row, "force_enu_x_n")
+    wind_y = _number(wind_row, "force_enu_y_n")
+    magnitude = math.hypot(wind_x, wind_y)
+    if magnitude > 0.01:
+        arrow = _marker(f"{mode}/wind", start_id + 3, Marker.ARROW)
+        arrow.scale.x, arrow.scale.y, arrow.scale.z = 0.08, 0.16, 0.20
+        arrow.color.r, arrow.color.g, arrow.color.b, arrow.color.a = COLORS["wind"]
+        arrow.points = [
+            _point(anchor),
+            _point((anchor[0] + 1.5 * wind_x / magnitude,
+                    anchor[1] + 1.5 * wind_y / magnitude,
+                    anchor[2])),
+        ]
+        markers.append(arrow)
+
+    if mode == "HOVER":
+        target = _marker(f"{mode}/target", start_id + 4, Marker.SPHERE)
+        target.pose.position = _point(anchor)
+        target.scale.x = target.scale.y = target.scale.z = 0.22
+        target.color.r, target.color.g, target.color.b, target.color.a = COLORS["reference"]
+        markers.append(target)
+        circle = [
+            (
+                anchor[0] + 0.35 * math.cos(2.0 * math.pi * index / 36),
+                anchor[1] + 0.35 * math.sin(2.0 * math.pi * index / 36),
+                anchor[2],
+            )
+            for index in range(37)
+        ]
+        markers.append(_line(
+            f"{mode}/hold_zone", start_id + 6, circle,
+            COLORS["reference"], 0.025,
+        ))
+
+    unit = "m" if mode == "HOVER" else "m/s"
+    base_rms = _rms(base_rows, mode)
+    pipe_rms = _rms(pipe_rows, mode)
+    improvement = 100.0 * (base_rms - pipe_rms) / base_rms if base_rms else 0.0
+    print(
+        f"PIPELINE_COMPARISON_{mode}=scenario:{scenario} vehicle:{vehicle} "
+        f"baseline_rms:{base_rms:.6f} pipeline_rms:{pipe_rms:.6f} "
+        f"improvement_percent:{improvement:.3f}"
+    )
+    label = _marker(f"{mode}/label", start_id + 5, Marker.TEXT_VIEW_FACING)
+    label.pose.position = _point((anchor[0], anchor[1], anchor[2] + 0.8))
+    label.scale.z = 0.28
+    label.color.r, label.color.g, label.color.b, label.color.a = COLORS["text"]
+    label.text = (
+        f"{mode} {vehicle} | {scenario} | wind {magnitude:.1f} N\n"
+        f"RMS baseline {base_rms:.3f} {unit} | pipeline {pipe_rms:.3f} {unit} "
+        f"| improvement {improvement:+.1f}%"
+    )
+    markers.append(label)
+    for offset, (name, path, color) in enumerate((
+        ("baseline", base_path, COLORS["baseline"]),
+        ("pipeline", pipe_path, COLORS["pipeline"]),
+    )):
+        if not path:
+            continue
+        vehicle_marker = _marker(
+            f"{mode}/{name}_uav", start_id + 7 + offset, Marker.SPHERE,
+        )
+        vehicle_marker.pose.position = _point(path[-1])
+        vehicle_marker.scale.x = vehicle_marker.scale.y = 0.24
+        vehicle_marker.scale.z = 0.12
+        (
+            vehicle_marker.color.r,
+            vehicle_marker.color.g,
+            vehicle_marker.color.b,
+            vehicle_marker.color.a,
+        ) = color
+        markers.append(vehicle_marker)
+    return markers
+
+
+class ComparisonNode(Node):
+    def __init__(self, markers: list[Marker]) -> None:
+        super().__init__("pipeline_comparison_visualizer")
+        qos = QoSProfile(depth=1)
+        qos.reliability = ReliabilityPolicy.RELIABLE
+        qos.durability = DurabilityPolicy.TRANSIENT_LOCAL
+        self.publisher = self.create_publisher(
+            MarkerArray, "/pipeline/comparison", qos,
+        )
+        self.message = MarkerArray(markers=markers)
+        self.create_timer(1.0, lambda: self.publisher.publish(self.message))
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--hover-baseline", type=Path, required=True)
+    parser.add_argument("--hover-pipeline", type=Path, required=True)
+    parser.add_argument("--moving-baseline", type=Path, required=True)
+    parser.add_argument("--moving-pipeline", type=Path, required=True)
+    parser.add_argument("--vehicle", choices=("A", "B"), default="A")
+    parser.add_argument("--report", type=Path)
+    parser.add_argument("--report-only", action="store_true")
+    args = parser.parse_args()
+    report = _comparison_report(
+        args.hover_baseline, args.hover_pipeline,
+        args.moving_baseline, args.moving_pipeline,
+    )
+    _print_report(report)
+    if args.report is not None:
+        args.report.parent.mkdir(parents=True, exist_ok=True)
+        args.report.write_text(
+            json.dumps(report, indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+        )
+        print(f"PIPELINE_COMPARISON_REPORT={args.report}")
+    if args.report_only:
+        return
+    markers = []
+    markers.extend(_mode_markers(
+        "HOVER", args.hover_baseline, args.hover_pipeline, args.vehicle, 0,
+    ))
+    markers.extend(_mode_markers(
+        "MOVING", args.moving_baseline, args.moving_pipeline, args.vehicle, 100,
+    ))
+    rclpy.init()
+    node = ComparisonNode(markers)
+    node.publisher.publish(node.message)
+    print("PIPELINE_RVIZ_DATA_READY=/pipeline/comparison")
+    try:
+        rclpy.spin(node)
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass
+    finally:
+        node.destroy_node()
+        if rclpy.ok():
+            rclpy.shutdown()
+
+
+if __name__ == "__main__":
+    main()

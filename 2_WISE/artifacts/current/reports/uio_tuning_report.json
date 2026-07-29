@@ -1,0 +1,665 @@
+{
+  "status": "WISE_UIO_BASELINE_PASS",
+  "pass": true,
+  "selection_status": "feasible",
+  "acceptance": {
+    "minimum_event_recall": 0.8,
+    "maximum_saturation_fraction": 0.01
+  },
+  "design": {
+    "state": [
+      "vx",
+      "vy",
+      "dx",
+      "dy"
+    ],
+    "output": [
+      "vx",
+      "vy"
+    ],
+    "lipschitz_gamma": 0.0,
+    "unknown_input_rank_condition": "rank(C E) = rank(E) = 2",
+    "augmented_observability_rank": 4,
+    "lmi_feasibility_basis": "gamma=0 and repeated discrete pole strictly inside unit circle",
+    "runtime_lmi_solver": false
+  },
+  "selection_scope": "validation only; test is development holdout",
+  "physical_model_modified": false,
+  "candidate_count": 11,
+  "selected": {
+    "config": {
+      "dt_s": 0.01,
+      "bandwidth_rad_s": 80.0,
+      "disturbance_limit_m_s2": 5.0,
+      "disturbance_rate_limit_m_s3": 20.0,
+      "startup_ramp_s": 0.25
+    },
+    "validation": {
+      "active_vector_rmse_m_s2": 0.25966121141943166,
+      "nominal_noise_rms_m_s2": 0.21519346103719353,
+      "nominal_p95_m_s2": 0.3515645509862588,
+      "latency_median_ms": 120.0084815000082,
+      "direction_error_median_deg": 7.582390073579314,
+      "detected_events": 24,
+      "events": 24,
+      "event_recall": 1.0,
+      "event_projection_ratio_by_class_level": {
+        "wind_gust:medium": {
+          "events": 6,
+          "median": 0.9931474270517562,
+          "maximum": 1.3601596950648627
+        },
+        "wind_gust:strong": {
+          "events": 6,
+          "median": 0.9631455253620504,
+          "maximum": 1.0617211186178772
+        },
+        "wind_steady:medium": {
+          "events": 6,
+          "median": 1.0386512018807714,
+          "maximum": 1.414262879840153
+        },
+        "wind_steady:strong": {
+          "events": 6,
+          "median": 1.1508152580397937,
+          "maximum": 1.4375013265008694
+        }
+      },
+      "saturation_fraction": 0.0054566970546984575,
+      "samples": 45632
+    },
+    "development_holdout": {
+      "active_vector_rmse_m_s2": 0.21816242682320905,
+      "nominal_noise_rms_m_s2": 0.17767772005703583,
+      "nominal_p95_m_s2": 0.2797570710833907,
+      "latency_median_ms": 220.0245605008604,
+      "direction_error_median_deg": 10.548937633561183,
+      "detected_events": 24,
+      "events": 24,
+      "event_recall": 1.0,
+      "event_projection_ratio_by_class_level": {
+        "wind_gust:medium": {
+          "events": 4,
+          "median": 0.9792894537400183,
+          "maximum": 1.1052478459635164
+        },
+        "wind_gust:strong": {
+          "events": 2,
+          "median": 0.9028644019352479,
+          "maximum": 0.9798430568708932
+        },
+        "wind_gust:weak": {
+          "events": 2,
+          "median": 1.0973383363744142,
+          "maximum": 1.5401857918105715
+        },
+        "wind_ramp:medium": {
+          "events": 2,
+          "median": 1.1656801387443676,
+          "maximum": 1.259932298277897
+        },
+        "wind_ramp:strong": {
+          "events": 4,
+          "median": 1.150429334206382,
+          "maximum": 1.2184474804887162
+        },
+        "wind_ramp:weak": {
+          "events": 2,
+          "median": 0.9955428834953184,
+          "maximum": 1.2506205915715276
+        },
+        "wind_steady:medium": {
+          "events": 2,
+          "median": 1.080018906076754,
+          "maximum": 1.0897173909655031
+        },
+        "wind_steady:strong": {
+          "events": 2,
+          "median": 1.1259516945313943,
+          "maximum": 1.2063246610223501
+        },
+        "wind_steady:weak": {
+          "events": 4,
+          "median": 0.9963299248086861,
+          "maximum": 1.5690683195884736
+        }
+      },
+      "saturation_fraction": 0.0030459744927028094,
+      "samples": 45634
+    }
+  },
+  "candidates": [
+    {
+      "config": {
+        "dt_s": 0.01,
+        "bandwidth_rad_s": 5.0,
+        "disturbance_limit_m_s2": 5.0,
+        "disturbance_rate_limit_m_s3": 20.0,
+        "startup_ramp_s": 0.25
+      },
+      "validation": {
+        "active_vector_rmse_m_s2": 0.3580115443188187,
+        "nominal_noise_rms_m_s2": 0.2246526200440803,
+        "nominal_p95_m_s2": 0.3628473759993737,
+        "latency_median_ms": 589.7973999999522,
+        "direction_error_median_deg": 8.306712134416363,
+        "detected_events": 23,
+        "events": 24,
+        "event_recall": 0.9583333333333334,
+        "event_projection_ratio_by_class_level": {
+          "wind_gust:medium": {
+            "events": 6,
+            "median": 0.6436145750931073,
+            "maximum": 1.1169643638465405
+          },
+          "wind_gust:strong": {
+            "events": 6,
+            "median": 0.7417877033311301,
+            "maximum": 0.8523162149085176
+          },
+          "wind_steady:medium": {
+            "events": 6,
+            "median": 0.9097185366094765,
+            "maximum": 1.280610494330779
+          },
+          "wind_steady:strong": {
+            "events": 6,
+            "median": 1.0386151149107794,
+            "maximum": 1.3392507105992386
+          }
+        },
+        "saturation_fraction": 0.0,
+        "samples": 45632
+      }
+    },
+    {
+      "config": {
+        "dt_s": 0.01,
+        "bandwidth_rad_s": 8.0,
+        "disturbance_limit_m_s2": 5.0,
+        "disturbance_rate_limit_m_s3": 20.0,
+        "startup_ramp_s": 0.25
+      },
+      "validation": {
+        "active_vector_rmse_m_s2": 0.3212437817084554,
+        "nominal_noise_rms_m_s2": 0.21855027043628364,
+        "nominal_p95_m_s2": 0.3558272599332785,
+        "latency_median_ms": 400.08214399949793,
+        "direction_error_median_deg": 7.949745472039467,
+        "detected_events": 23,
+        "events": 24,
+        "event_recall": 0.9583333333333334,
+        "event_projection_ratio_by_class_level": {
+          "wind_gust:medium": {
+            "events": 6,
+            "median": 0.6635388083108156,
+            "maximum": 1.1469166637112282
+          },
+          "wind_gust:strong": {
+            "events": 6,
+            "median": 0.7546674534372153,
+            "maximum": 0.870479656832798
+          },
+          "wind_steady:medium": {
+            "events": 6,
+            "median": 0.9212165889205979,
+            "maximum": 1.2931436721204348
+          },
+          "wind_steady:strong": {
+            "events": 6,
+            "median": 1.041743161641873,
+            "maximum": 1.3426682488269843
+          }
+        },
+        "saturation_fraction": 0.0,
+        "samples": 45632
+      }
+    },
+    {
+      "config": {
+        "dt_s": 0.01,
+        "bandwidth_rad_s": 10.0,
+        "disturbance_limit_m_s2": 5.0,
+        "disturbance_rate_limit_m_s3": 20.0,
+        "startup_ramp_s": 0.25
+      },
+      "validation": {
+        "active_vector_rmse_m_s2": 0.3074179862570985,
+        "nominal_noise_rms_m_s2": 0.2169853819538494,
+        "nominal_p95_m_s2": 0.3534291953491304,
+        "latency_median_ms": 340.00170800027263,
+        "direction_error_median_deg": 7.8134113990004535,
+        "detected_events": 23,
+        "events": 24,
+        "event_recall": 0.9583333333333334,
+        "event_projection_ratio_by_class_level": {
+          "wind_gust:medium": {
+            "events": 6,
+            "median": 0.6875358959810066,
+            "maximum": 1.1645809514948782
+          },
+          "wind_gust:strong": {
+            "events": 6,
+            "median": 0.7640927944757341,
+            "maximum": 0.8746190770603302
+          },
+          "wind_steady:medium": {
+            "events": 6,
+            "median": 0.9270258867127081,
+            "maximum": 1.297345752844098
+          },
+          "wind_steady:strong": {
+            "events": 6,
+            "median": 1.0444780683880657,
+            "maximum": 1.344263089902863
+          }
+        },
+        "saturation_fraction": 0.0,
+        "samples": 45632
+      }
+    },
+    {
+      "config": {
+        "dt_s": 0.01,
+        "bandwidth_rad_s": 15.0,
+        "disturbance_limit_m_s2": 5.0,
+        "disturbance_rate_limit_m_s3": 20.0,
+        "startup_ramp_s": 0.25
+      },
+      "validation": {
+        "active_vector_rmse_m_s2": 0.28767618778750464,
+        "nominal_noise_rms_m_s2": 0.21550255608316057,
+        "nominal_p95_m_s2": 0.3519410738452943,
+        "latency_median_ms": 260.13106600021274,
+        "direction_error_median_deg": 7.743905197110682,
+        "detected_events": 23,
+        "events": 24,
+        "event_recall": 0.9583333333333334,
+        "event_projection_ratio_by_class_level": {
+          "wind_gust:medium": {
+            "events": 6,
+            "median": 0.724930338271891,
+            "maximum": 1.179660339618677
+          },
+          "wind_gust:strong": {
+            "events": 6,
+            "median": 0.7862840514762107,
+            "maximum": 0.8851023047285084
+          },
+          "wind_steady:medium": {
+            "events": 6,
+            "median": 0.9382282262547544,
+            "maximum": 1.3029965644435484
+          },
+          "wind_steady:strong": {
+            "events": 6,
+            "median": 1.0510832576708884,
+            "maximum": 1.3480958740449662
+          }
+        },
+        "saturation_fraction": 0.0,
+        "samples": 45632
+      }
+    },
+    {
+      "config": {
+        "dt_s": 0.01,
+        "bandwidth_rad_s": 20.0,
+        "disturbance_limit_m_s2": 5.0,
+        "disturbance_rate_limit_m_s3": 20.0,
+        "startup_ramp_s": 0.25
+      },
+      "validation": {
+        "active_vector_rmse_m_s2": 0.27745832923818325,
+        "nominal_noise_rms_m_s2": 0.21507717506467003,
+        "nominal_p95_m_s2": 0.3514334894028507,
+        "latency_median_ms": 210.0822930005961,
+        "direction_error_median_deg": 7.630855247642152,
+        "detected_events": 23,
+        "events": 24,
+        "event_recall": 0.9583333333333334,
+        "event_projection_ratio_by_class_level": {
+          "wind_gust:medium": {
+            "events": 6,
+            "median": 0.7548837988957098,
+            "maximum": 1.211856802055976
+          },
+          "wind_gust:strong": {
+            "events": 6,
+            "median": 0.8105679293841472,
+            "maximum": 0.9105000495815425
+          },
+          "wind_steady:medium": {
+            "events": 6,
+            "median": 0.946855963932293,
+            "maximum": 1.3073984653681927
+          },
+          "wind_steady:strong": {
+            "events": 6,
+            "median": 1.0580582913704806,
+            "maximum": 1.3523430350843673
+          }
+        },
+        "saturation_fraction": 0.0,
+        "samples": 45632
+      }
+    },
+    {
+      "config": {
+        "dt_s": 0.01,
+        "bandwidth_rad_s": 30.0,
+        "disturbance_limit_m_s2": 5.0,
+        "disturbance_rate_limit_m_s3": 20.0,
+        "startup_ramp_s": 0.25
+      },
+      "validation": {
+        "active_vector_rmse_m_s2": 0.26757162477996266,
+        "nominal_noise_rms_m_s2": 0.21488290093832507,
+        "nominal_p95_m_s2": 0.3508436605954813,
+        "latency_median_ms": 160.08618700016086,
+        "direction_error_median_deg": 7.584910260160661,
+        "detected_events": 24,
+        "events": 24,
+        "event_recall": 1.0,
+        "event_projection_ratio_by_class_level": {
+          "wind_gust:medium": {
+            "events": 6,
+            "median": 0.7933875977141547,
+            "maximum": 1.250266591223124
+          },
+          "wind_gust:strong": {
+            "events": 6,
+            "median": 0.8456189278015764,
+            "maximum": 0.9531657700672275
+          },
+          "wind_steady:medium": {
+            "events": 6,
+            "median": 0.9585385743363364,
+            "maximum": 1.324176274780567
+          },
+          "wind_steady:strong": {
+            "events": 6,
+            "median": 1.0711747284055804,
+            "maximum": 1.3627543886847544
+          }
+        },
+        "saturation_fraction": 0.0,
+        "samples": 45632
+      }
+    },
+    {
+      "config": {
+        "dt_s": 0.01,
+        "bandwidth_rad_s": 40.0,
+        "disturbance_limit_m_s2": 5.0,
+        "disturbance_rate_limit_m_s3": 20.0,
+        "startup_ramp_s": 0.25
+      },
+      "validation": {
+        "active_vector_rmse_m_s2": 0.26317896986526473,
+        "nominal_noise_rms_m_s2": 0.21487816347718372,
+        "nominal_p95_m_s2": 0.35113684235518866,
+        "latency_median_ms": 145.06075200006308,
+        "direction_error_median_deg": 7.576436579023462,
+        "detected_events": 24,
+        "events": 24,
+        "event_recall": 1.0,
+        "event_projection_ratio_by_class_level": {
+          "wind_gust:medium": {
+            "events": 6,
+            "median": 0.8428058889831344,
+            "maximum": 1.2674111294035544
+          },
+          "wind_gust:strong": {
+            "events": 6,
+            "median": 0.8690222381268988,
+            "maximum": 0.9859076163438634
+          },
+          "wind_steady:medium": {
+            "events": 6,
+            "median": 0.9682445684393366,
+            "maximum": 1.3352238829021115
+          },
+          "wind_steady:strong": {
+            "events": 6,
+            "median": 1.0840115339223226,
+            "maximum": 1.3756675017377324
+          }
+        },
+        "saturation_fraction": 0.00010957223001402524,
+        "samples": 45632
+      }
+    },
+    {
+      "config": {
+        "dt_s": 0.01,
+        "bandwidth_rad_s": 60.0,
+        "disturbance_limit_m_s2": 5.0,
+        "disturbance_rate_limit_m_s3": 20.0,
+        "startup_ramp_s": 0.25
+      },
+      "validation": {
+        "active_vector_rmse_m_s2": 0.25989627542996785,
+        "nominal_noise_rms_m_s2": 0.21498294397809115,
+        "nominal_p95_m_s2": 0.3513667651592803,
+        "latency_median_ms": 124.98971549985072,
+        "direction_error_median_deg": 7.561983601516779,
+        "detected_events": 24,
+        "events": 24,
+        "event_recall": 1.0,
+        "event_projection_ratio_by_class_level": {
+          "wind_gust:medium": {
+            "events": 6,
+            "median": 0.9361733364660504,
+            "maximum": 1.3032234946236567
+          },
+          "wind_gust:strong": {
+            "events": 6,
+            "median": 0.9231814665625409,
+            "maximum": 1.0718700687034435
+          },
+          "wind_steady:medium": {
+            "events": 6,
+            "median": 0.9986528588981205,
+            "maximum": 1.3736574753638662
+          },
+          "wind_steady:strong": {
+            "events": 6,
+            "median": 1.111824629465524,
+            "maximum": 1.400649544383884
+          }
+        },
+        "saturation_fraction": 0.0017093267882187938,
+        "samples": 45632
+      }
+    },
+    {
+      "config": {
+        "dt_s": 0.01,
+        "bandwidth_rad_s": 70.0,
+        "disturbance_limit_m_s2": 5.0,
+        "disturbance_rate_limit_m_s3": 20.0,
+        "startup_ramp_s": 0.25
+      },
+      "validation": {
+        "active_vector_rmse_m_s2": 0.25952448444153814,
+        "nominal_noise_rms_m_s2": 0.2150716515717515,
+        "nominal_p95_m_s2": 0.35142950916994453,
+        "latency_median_ms": 124.98971549985072,
+        "direction_error_median_deg": 7.572972714980733,
+        "detected_events": 24,
+        "events": 24,
+        "event_recall": 1.0,
+        "event_projection_ratio_by_class_level": {
+          "wind_gust:medium": {
+            "events": 6,
+            "median": 0.9841766646951537,
+            "maximum": 1.3296022600420994
+          },
+          "wind_gust:strong": {
+            "events": 6,
+            "median": 0.9511365999440838,
+            "maximum": 1.0668687521462419
+          },
+          "wind_steady:medium": {
+            "events": 6,
+            "median": 1.0169685361622616,
+            "maximum": 1.3939925388999255
+          },
+          "wind_steady:strong": {
+            "events": 6,
+            "median": 1.131362974768771,
+            "maximum": 1.419049240948675
+          }
+        },
+        "saturation_fraction": 0.0034405680224403926,
+        "samples": 45632
+      }
+    },
+    {
+      "config": {
+        "dt_s": 0.01,
+        "bandwidth_rad_s": 80.0,
+        "disturbance_limit_m_s2": 5.0,
+        "disturbance_rate_limit_m_s3": 20.0,
+        "startup_ramp_s": 0.25
+      },
+      "validation": {
+        "active_vector_rmse_m_s2": 0.25966121141943166,
+        "nominal_noise_rms_m_s2": 0.21519346103719353,
+        "nominal_p95_m_s2": 0.3515645509862588,
+        "latency_median_ms": 120.0084815000082,
+        "direction_error_median_deg": 7.582390073579314,
+        "detected_events": 24,
+        "events": 24,
+        "event_recall": 1.0,
+        "event_projection_ratio_by_class_level": {
+          "wind_gust:medium": {
+            "events": 6,
+            "median": 0.9931474270517562,
+            "maximum": 1.3601596950648627
+          },
+          "wind_gust:strong": {
+            "events": 6,
+            "median": 0.9631455253620504,
+            "maximum": 1.0617211186178772
+          },
+          "wind_steady:medium": {
+            "events": 6,
+            "median": 1.0386512018807714,
+            "maximum": 1.414262879840153
+          },
+          "wind_steady:strong": {
+            "events": 6,
+            "median": 1.1508152580397937,
+            "maximum": 1.4375013265008694
+          }
+        },
+        "saturation_fraction": 0.0054566970546984575,
+        "samples": 45632
+      },
+      "development_holdout": {
+        "active_vector_rmse_m_s2": 0.21816242682320905,
+        "nominal_noise_rms_m_s2": 0.17767772005703583,
+        "nominal_p95_m_s2": 0.2797570710833907,
+        "latency_median_ms": 220.0245605008604,
+        "direction_error_median_deg": 10.548937633561183,
+        "detected_events": 24,
+        "events": 24,
+        "event_recall": 1.0,
+        "event_projection_ratio_by_class_level": {
+          "wind_gust:medium": {
+            "events": 4,
+            "median": 0.9792894537400183,
+            "maximum": 1.1052478459635164
+          },
+          "wind_gust:strong": {
+            "events": 2,
+            "median": 0.9028644019352479,
+            "maximum": 0.9798430568708932
+          },
+          "wind_gust:weak": {
+            "events": 2,
+            "median": 1.0973383363744142,
+            "maximum": 1.5401857918105715
+          },
+          "wind_ramp:medium": {
+            "events": 2,
+            "median": 1.1656801387443676,
+            "maximum": 1.259932298277897
+          },
+          "wind_ramp:strong": {
+            "events": 4,
+            "median": 1.150429334206382,
+            "maximum": 1.2184474804887162
+          },
+          "wind_ramp:weak": {
+            "events": 2,
+            "median": 0.9955428834953184,
+            "maximum": 1.2506205915715276
+          },
+          "wind_steady:medium": {
+            "events": 2,
+            "median": 1.080018906076754,
+            "maximum": 1.0897173909655031
+          },
+          "wind_steady:strong": {
+            "events": 2,
+            "median": 1.1259516945313943,
+            "maximum": 1.2063246610223501
+          },
+          "wind_steady:weak": {
+            "events": 4,
+            "median": 0.9963299248086861,
+            "maximum": 1.5690683195884736
+          }
+        },
+        "saturation_fraction": 0.0030459744927028094,
+        "samples": 45634
+      }
+    },
+    {
+      "config": {
+        "dt_s": 0.01,
+        "bandwidth_rad_s": 90.0,
+        "disturbance_limit_m_s2": 5.0,
+        "disturbance_rate_limit_m_s3": 20.0,
+        "startup_ramp_s": 0.25
+      },
+      "validation": {
+        "active_vector_rmse_m_s2": 0.2605313051325581,
+        "nominal_noise_rms_m_s2": 0.21539264395911517,
+        "nominal_p95_m_s2": 0.3516641322272607,
+        "latency_median_ms": 119.95720750019245,
+        "direction_error_median_deg": 7.603952744666706,
+        "detected_events": 24,
+        "events": 24,
+        "event_recall": 1.0,
+        "event_projection_ratio_by_class_level": {
+          "wind_gust:medium": {
+            "events": 6,
+            "median": 0.9812246699456044,
+            "maximum": 1.3912655354433794
+          },
+          "wind_gust:strong": {
+            "events": 6,
+            "median": 0.9520086408342012,
+            "maximum": 1.0649289512926092
+          },
+          "wind_steady:medium": {
+            "events": 6,
+            "median": 1.0591509298332957,
+            "maximum": 1.4341199143839807
+          },
+          "wind_steady:strong": {
+            "events": 6,
+            "median": 1.1698724762106736,
+            "maximum": 1.4556563355975876
+          }
+        },
+        "saturation_fraction": 0.008042601683029452,
+        "samples": 45632
+      }
+    }
+  ]
+}

@@ -1,0 +1,247 @@
+{
+  "canonical_root": "/home/nahhao74/px4_ros2_ws/Detect_and_Respond_Module/1_AURA",
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "669b818216bef4de46764a7da435465b6b2be2738e7483ef9915983b0a3ebd34",
+      "size_bytes": 3343
+    },
+    {
+      "path": "SOURCE_POLICY.yaml",
+      "sha256": "9610bb895c1131c355eed26d473cb706838ecb588edc8fe09650083257d3a223",
+      "size_bytes": 476
+    },
+    {
+      "path": "aura_data_acquisition/__init__.py",
+      "sha256": "50b937d9e6ad3fb6d89419905eceb9801e1a25f600c26287e90fb88f647ca1ce",
+      "size_bytes": 199
+    },
+    {
+      "path": "aura_data_acquisition/bounded_log.py",
+      "sha256": "9a817f28faab7413968485e8fd0f8269a3629929a1e8b6f10c0f35a1d55ca126",
+      "size_bytes": 1898
+    },
+    {
+      "path": "aura_data_acquisition/common.py",
+      "sha256": "b51f561333d25a3286e18bad567549a654f01998f45c77a89ed83a0434a8b46d",
+      "size_bytes": 6478
+    },
+    {
+      "path": "aura_data_acquisition/cpu_affinity.py",
+      "sha256": "531110853d252bc18e8b6217f5178dd08672764053a3f7393d4e2f3eaf6e4d67",
+      "size_bytes": 7292
+    },
+    {
+      "path": "aura_data_acquisition/dataset_merge.py",
+      "sha256": "38e9088c75e9499bf201bd44a52113398308b786910e9d875c05e1e95a297771",
+      "size_bytes": 11870
+    },
+    {
+      "path": "aura_data_acquisition/dataset_validate.py",
+      "sha256": "c2fa60601164cde0d1b609e516cd35d1f8c4af97545da14661f210bf3dca8d7c",
+      "size_bytes": 17575
+    },
+    {
+      "path": "aura_data_acquisition/orchestrator.py",
+      "sha256": "451e26ea5e0aa92c59ee4a4cde08b546420f59f69d22a4a021ba7220b4f8df82",
+      "size_bytes": 22414
+    },
+    {
+      "path": "aura_data_acquisition/preflight.py",
+      "sha256": "edef9191defd3e92615d11b660a506f92ab7472e655b196ab0fb168c00bc0d58",
+      "size_bytes": 4333
+    },
+    {
+      "path": "aura_data_acquisition/quality_monitor.py",
+      "sha256": "c3dccd29bd229f2448e5441a5623905b6d74dc1f172c426581d8dff5afac5538",
+      "size_bytes": 15731
+    },
+    {
+      "path": "aura_data_acquisition/rebuild.py",
+      "sha256": "fa994c1e238607f2215bfd61c8ec781c426c032b672b5a4a0798d90b1e2879b8",
+      "size_bytes": 2971
+    },
+    {
+      "path": "aura_data_acquisition/scenario_builder.py",
+      "sha256": "b108779e6d2a4219c3a2f2d86785a7150025ad2b95b220b5525dd3b017b8244b",
+      "size_bytes": 15140
+    },
+    {
+      "path": "aura_data_acquisition/self_check.py",
+      "sha256": "fca05da1eeee7b0f7c776638faba9bd8b120156bebc2e65b62c7b1c0fb9b8e2a",
+      "size_bytes": 3795
+    },
+    {
+      "path": "aura_data_acquisition/status.py",
+      "sha256": "ced562302ee2be9623371b8e1a28e27e4c2e6452f341fdb34ed1c139a3275010",
+      "size_bytes": 2216
+    },
+    {
+      "path": "aura_data_acquisition/system_profile.py",
+      "sha256": "d8283fe81c02b3a648a0552d5dd462951345de8442dc585020e3ad4d0b0466c0",
+      "size_bytes": 4663
+    },
+    {
+      "path": "config/aura_collection.yaml",
+      "sha256": "7a75de54de3949444a85ebd07c1e937c953c1404cccf3f09cef19fcb888edbf0",
+      "size_bytes": 2404
+    },
+    {
+      "path": "config/quality_thresholds.yaml",
+      "sha256": "2ac4aab175ba77a99d798ecf46939825c9841fe62bb8ef595a3322443ca14670",
+      "size_bytes": 1400
+    },
+    {
+      "path": "config/signal_map.yaml",
+      "sha256": "32cd10e4ba78b0f426b23eb07795c9fa5bf5d256d6749f9d9a8ae881d50cfc77",
+      "size_bytes": 2144
+    },
+    {
+      "path": "docs/01_AURA_Data_Acquisition.md",
+      "sha256": "483575a5549ffaf50d9429df3cc6c0b60ea01b40eb763deb1c2c5de95b658e3f",
+      "size_bytes": 15041
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "sha256": "26d3e17182edcc65b5aeb2377f8a422965377f55b0393ba649de523daea46286",
+      "size_bytes": 850
+    },
+    {
+      "path": "docs/AURA_Adaptive_UAV_Wind_Recognition_Attenuation.md",
+      "sha256": "43eec77915c43388f013b1232f5cd1217d9d17e27eef392dddda31e88e62b762",
+      "size_bytes": 9295
+    },
+    {
+      "path": "docs/RESULTS_TO_SEND.md",
+      "sha256": "89962b14205fc07f26b8d7a313d50b26e562df9ec07f8718f7958beaa09a7954",
+      "size_bytes": 559
+    },
+    {
+      "path": "docs/SINGLE_SOURCE_POLICY.md",
+      "sha256": "ed567e467d5838ad79c20b0e4cdaedc03a92762d95c91f257504286f4dd2c5e6",
+      "size_bytes": 549
+    },
+    {
+      "path": "docs/VALIDATION_SUMMARY.md",
+      "sha256": "a9e81543949a93f00b7f09bfe990647d7a7605a9038d5c67057df6bc94368be4",
+      "size_bytes": 793
+    },
+    {
+      "path": "install_or_update.sh",
+      "sha256": "d30579d0eaa8569406ad4cf713088da52850d301d5569b57805734feacc8f37d",
+      "size_bytes": 731
+    },
+    {
+      "path": "package.xml",
+      "sha256": "dfa7f88d00ab7b67560c9976e34092b02acdd8b3a5e03019223347ff0c9675de",
+      "size_bytes": 763
+    },
+    {
+      "path": "pyproject.toml",
+      "sha256": "458c4c26430b0adde676a38254b422eec4bd39aa0601196231755e08ef06a3e4",
+      "size_bytes": 94
+    },
+    {
+      "path": "resource/aura_data_acquisition",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size_bytes": 0
+    },
+    {
+      "path": "scenarios/scenarios_aura_holdout.yaml",
+      "sha256": "891a7b29b2265c954a509734b8dcd14a570927549336fdaa9bbcd945763d1ccf",
+      "size_bytes": 52473
+    },
+    {
+      "path": "scenarios/scenarios_aura_hover_nominal.yaml",
+      "sha256": "6fc642d4a64765ecd2e191623361cebf8c235bfab3368e21d1946baa10836513",
+      "size_bytes": 37487
+    },
+    {
+      "path": "scenarios/scenarios_aura_hover_wind.yaml",
+      "sha256": "7938ae48da7a91f77e6dfc320a2830396a812d9a2ad8d2c89da71a59c2f5b7a3",
+      "size_bytes": 103792
+    },
+    {
+      "path": "scenarios/scenarios_aura_moving_nominal.yaml",
+      "sha256": "055b8c820c817666ccc154a226d0d53845eee413cf0bb633366137e198fb2cca",
+      "size_bytes": 67648
+    },
+    {
+      "path": "scenarios/scenarios_aura_moving_wind.yaml",
+      "sha256": "00187ade595d7d15b50ed1f13ac101fbfd4aed41b2ebc288727c0870528651a3",
+      "size_bytes": 108397
+    },
+    {
+      "path": "scenarios/scenarios_aura_validation.yaml",
+      "sha256": "86e2efbba45b4fc524cc6d6d57e284899cf48ed8cd89fe5747d1d38a77847eb7",
+      "size_bytes": 61936
+    },
+    {
+      "path": "scripts/check_aura_package.sh",
+      "sha256": "4231c3a1b94625bc938617c7f6e76e46f3a85c1e26bfc40a247c8abce837b7d8",
+      "size_bytes": 169
+    },
+    {
+      "path": "scripts/restore_normal_mode.sh",
+      "sha256": "bd25d61c886e4259796a691ec507b5a31ea565247256b441d86765d247ad178c",
+      "size_bytes": 94
+    },
+    {
+      "path": "scripts/resume_aura_collection.sh",
+      "sha256": "b3a7bc398af7c009318cdd0b6f9a20e21a55b84adef86572d171d8c7043e3bac",
+      "size_bytes": 239
+    },
+    {
+      "path": "scripts/run_aura_collection.sh",
+      "sha256": "272bed97ffa406d2be81d3216b17d7aa765f95f53ac61dbc68c5e46d3e1b6ccf",
+      "size_bytes": 234
+    },
+    {
+      "path": "setup.cfg",
+      "sha256": "988ed3e23916127a09c6ce8090c73cff770427e43374e5ceba1576bf384769c0",
+      "size_bytes": 111
+    },
+    {
+      "path": "setup.py",
+      "sha256": "54556a5fbf4f55ca8aaeaaec9df5d296744519deafbf15a194a7cdd7ad954051",
+      "size_bytes": 1844
+    },
+    {
+      "path": "tests/test_affinity.py",
+      "sha256": "41fad57f1b4e35c59dd500d5ea07de38944ef2fbce19e849b26c7cc5340d9ec0",
+      "size_bytes": 253
+    },
+    {
+      "path": "tests/test_bounded_log.py",
+      "sha256": "2502d04fa53a346f65c9111c7a988db9f101b1ca0e176d1ee19ebdd8388d1276",
+      "size_bytes": 434
+    },
+    {
+      "path": "tests/test_common.py",
+      "sha256": "4678acf4a1ff6a00ace196754d3a73ac11046856752196b39ae6f54630919fc8",
+      "size_bytes": 474
+    },
+    {
+      "path": "tests/test_dataset_validate.py",
+      "sha256": "d15196a66053f597858336c65376b50fb1b6cc8bbccd10f28f1598d2fb17bc82",
+      "size_bytes": 5061
+    },
+    {
+      "path": "tests/test_merge.py",
+      "sha256": "f49dd995b2fac352aabb96a3f4ac3894ce106414e5ef15f898df4cb6fbe1c307",
+      "size_bytes": 646
+    },
+    {
+      "path": "tests/test_quality_monitor.py",
+      "sha256": "ddad3da7ac99f51d9c3384bcdd303f739e39481d18b092ff0074adb1048ea9d8",
+      "size_bytes": 3274
+    },
+    {
+      "path": "tests/test_scenarios.py",
+      "sha256": "5c0b14c9ee8c21b29d179a16d08127f12140201333b67a59de548e1c01e741eb",
+      "size_bytes": 807
+    }
+  ],
+  "project": "AURA",
+  "source_policy": "single_source_overwrite"
+}
