@@ -53,6 +53,42 @@ def load_config(path: Path) -> dict[str, Any]:
     force = wind.get("force_override_n")
     if force is not None and not 0.0 < _finite(force, "force_override_n") <= maximum:
         raise ValueError("force_override_n must be within (0, maximum_force_n]")
+    capability = config["simulation"]["capability_test"]
+    for name in (
+        "maximum_force_n", "rise_seconds", "position_error_threshold_m",
+        "motor_headroom_threshold", "px4_tilt_limit_deg",
+        "soft_abort_tilt_deg",
+    ):
+        _finite(capability[name], f"capability_test.{name}", positive=True)
+    directions = capability["directions_deg"]
+    if not isinstance(directions, list) or not directions:
+        raise ValueError("capability_test.directions_deg must be a non-empty list")
+    for direction in directions:
+        _finite(direction, "capability_test.directions_deg")
+    tilt_limit = int(capability["px4_tilt_limit_deg"])
+    if tilt_limit != float(capability["px4_tilt_limit_deg"]) or not 45 <= tilt_limit <= 60:
+        raise ValueError("capability_test.px4_tilt_limit_deg must be an integer in [45, 60]")
+    if float(capability["soft_abort_tilt_deg"]) >= tilt_limit:
+        raise ValueError("capability soft-abort tilt must be below the PX4 tilt limit")
+    strong_wind = config["simulation"]["strong_wind_test"]
+    force_levels = strong_wind["force_levels_n"]
+    if not isinstance(force_levels, list) or not force_levels:
+        raise ValueError("strong_wind_test.force_levels_n must be a non-empty list")
+    for force_level in force_levels:
+        _finite(force_level, "strong_wind_test.force_levels_n", positive=True)
+    if int(strong_wind["seed_offset"]) < 0:
+        raise ValueError("strong_wind_test.seed_offset must be non-negative")
+    for name in (
+        "turbulence_parallel_fraction", "turbulence_cross_fraction",
+        "torque_lever_arm_m",
+    ):
+        if _finite(strong_wind[name], f"strong_wind_test.{name}") < 0.0:
+            raise ValueError(f"strong_wind_test.{name} must be non-negative")
+    if max(
+        float(strong_wind["turbulence_parallel_fraction"]),
+        float(strong_wind["turbulence_cross_fraction"]),
+    ) > 0.5 or float(strong_wind["torque_lever_arm_m"]) > 0.2:
+        raise ValueError("strong_wind_test realism exceeds the safety envelope")
     for group, names in (
         (wind, ("direction_override_deg",)),
         (config["simulation"]["motion"], (
@@ -97,10 +133,13 @@ def load_config(path: Path) -> dict[str, Any]:
     for name in (
         "hover_gain", "moving_gain", "moving_fast_gain",
         "moving_fast_duration_s", "moving_rearm_clear_s",
+        "moving_velocity_integral_limit_m",
+        "moving_velocity_derivative_filter_tau_s",
         "disagreement_limit_m_s2", "observer_norm_limit_m_s2", "stale_limit_s",
         "confidence_rise_per_s", "confidence_fall_per_s",
         "acceleration_axis_limit_m_s2", "acceleration_norm_limit_m_s2",
         "acceleration_rate_limit_m_s3",
+        "acceleration_fall_rate_limit_m_s3",
     ):
         positive_values[f"aegis.{name}"] = config["aegis"][name]
     for name, value in positive_values.items():
@@ -118,6 +157,18 @@ def load_config(path: Path) -> dict[str, Any]:
     )
     if feedback < 0.0:
         raise ValueError("moving_velocity_feedback_gain_s_inv must be non-negative")
+    integral_gain = _finite(
+        config["aegis"]["moving_velocity_integral_gain_s2_inv"],
+        "moving_velocity_integral_gain_s2_inv",
+    )
+    if integral_gain < 0.0:
+        raise ValueError("moving_velocity_integral_gain_s2_inv must be non-negative")
+    derivative_gain = _finite(
+        config["aegis"]["moving_velocity_derivative_gain"],
+        "moving_velocity_derivative_gain",
+    )
+    if derivative_gain < 0.0:
+        raise ValueError("moving_velocity_derivative_gain must be non-negative")
     for name in ("observer_quality_min", "single_observer_agreement", "filter_alpha"):
         value = _finite(config["aegis"][name], f"aegis.{name}")
         if not 0.0 <= value <= 1.0:
@@ -229,6 +280,31 @@ def shell_environment(
         "WISE_MAXIMUM_INPUT_AGE_S": wise["maximum_input_age_s"],
         "AEGIS_MAX_COMPENSATION_M_S2": aegis["maximum_compensation_m_s2"],
     }
+    capability = simulation["capability_test"]
+    for name, value in capability.items():
+        values[f"PIPELINE_CAPABILITY_{name.upper()}"] = (
+            " ".join(str(item) for item in value)
+            if isinstance(value, list) else value
+        )
+    strong_wind = simulation["strong_wind_test"]
+    values.update({
+        "PIPELINE_STRONG_WIND_SCENARIO_DIR": str(_path(
+            strong_wind["scenario_dir"], module_root,
+        )),
+        "PIPELINE_STRONG_WIND_FORCE_LEVELS_N": " ".join(
+            str(item) for item in strong_wind["force_levels_n"]
+        ),
+        "PIPELINE_STRONG_WIND_SEED_OFFSET": int(strong_wind["seed_offset"]),
+        "PIPELINE_STRONG_WIND_TURBULENCE_PARALLEL_FRACTION": strong_wind[
+            "turbulence_parallel_fraction"
+        ],
+        "PIPELINE_STRONG_WIND_TURBULENCE_CROSS_FRACTION": strong_wind[
+            "turbulence_cross_fraction"
+        ],
+        "PIPELINE_STRONG_WIND_TORQUE_LEVER_ARM_M": strong_wind[
+            "torque_lever_arm_m"
+        ],
+    })
     for name, value in aura["mode_manager"].items():
         values[f"AURA_MODE_{name.upper()}"] = value
     for detector in ("hover", "moving"):

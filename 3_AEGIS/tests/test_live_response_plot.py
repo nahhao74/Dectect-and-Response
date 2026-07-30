@@ -11,6 +11,8 @@ def test_live_plot_reads_latest_scenario_in_body_flu(tmp_path):
         "vx_ref_body_flu_m_s", "vx_meas_body_flu_m_s",
         "vy_ref_body_flu_m_s", "vy_meas_body_flu_m_s",
         "velocity_error_body_x_m_s", "velocity_error_body_y_m_s",
+        "vehicle_local_position_setpoint_accel_body_x_m_s2",
+        "vehicle_local_position_setpoint_accel_body_y_m_s2",
         "force_magnitude_n", "disturbance_class",
     )
     with path.open("w", newline="") as stream:
@@ -27,6 +29,8 @@ def test_live_plot_reads_latest_scenario_in_body_flu(tmp_path):
                 "vy_meas_body_flu_m_s": -0.1,
                 "velocity_error_body_x_m_s": 0.15,
                 "velocity_error_body_y_m_s": 0.1,
+                "vehicle_local_position_setpoint_accel_body_x_m_s2": 0.3,
+                "vehicle_local_position_setpoint_accel_body_y_m_s2": -0.2,
                 "force_magnitude_n": 1.2,
                 "disturbance_class": "wind_gust",
             })
@@ -38,6 +42,8 @@ def test_live_plot_reads_latest_scenario_in_body_flu(tmp_path):
     assert data["time"] == [0.0, 0.5]
     assert data["force_x"] == [1.2, 1.2]
     assert data["vy_meas"] == [-0.1, -0.1]
+    assert data["error_x"] == [0.15, 0.15]
+    assert data["acceleration_setpoint_y"] == [-0.2, -0.2]
     assert data["motion"] == "vx"
     assert data["wind_class"] == "wind_gust"
     assert load_vehicle_series(tmp_path, "A", "RXY001")["scenario"] == "RXY001"

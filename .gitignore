@@ -1,4 +1,5 @@
 **/data/
+**/artifacts/
 **/.codegraph/
 **/.pytest_cache/
 .agents/

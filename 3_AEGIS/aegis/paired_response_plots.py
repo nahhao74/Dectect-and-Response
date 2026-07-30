@@ -34,7 +34,7 @@ def write_paired_plots(
         if baseline is None or pipeline is None:
             raise ValueError(f"Missing paired rows for UAV {vehicle} {scenario}")
 
-        figure, axes = plt.subplots(3, 1, figsize=(12, 9), sharex=True)
+        figure, axes = plt.subplots(5, 1, figsize=(12, 14), sharex=True)
         axes[0].plot(
             baseline["time"], baseline["force_x"],
             color="tab:orange", label="Fx body (forward)",
@@ -56,10 +56,49 @@ def write_paired_plots(
         axes[1].plot(pipeline["time"], pipeline["vy_meas"], color="tab:green", label="vy pipeline")
         axes[1].set_ylabel("velocity (m/s)")
 
-        axes[2].plot(baseline["time"], baseline["error"], "r:", label="error baseline")
-        axes[2].plot(pipeline["time"], pipeline["error"], color="tab:green", label="error pipeline")
-        axes[2].set_ylabel("|velocity error| (m/s)")
-        axes[2].set_xlabel("scenario time (s)")
+        axes[2].plot(
+            baseline["time"], baseline["error_x"], "r:", label="ex baseline",
+        )
+        axes[2].plot(
+            baseline["time"], baseline["error_y"], "m:", label="ey baseline",
+        )
+        axes[2].plot(
+            pipeline["time"], pipeline["error_x"], color="tab:blue",
+            label="ex pipeline",
+        )
+        axes[2].plot(
+            pipeline["time"], pipeline["error_y"], color="tab:green",
+            label="ey pipeline",
+        )
+        axes[2].set_ylabel("signed error (m/s)")
+
+        axes[3].plot(
+            baseline["time"], baseline["error"], "r:", label="error baseline",
+        )
+        axes[3].plot(
+            pipeline["time"], pipeline["error"], color="tab:green",
+            label="error pipeline",
+        )
+        axes[3].set_ylabel("|velocity error| (m/s)")
+
+        axes[4].plot(
+            baseline["time"], baseline["acceleration_setpoint_x"], "r:",
+            label="ax sp baseline",
+        )
+        axes[4].plot(
+            baseline["time"], baseline["acceleration_setpoint_y"], "m:",
+            label="ay sp baseline",
+        )
+        axes[4].plot(
+            pipeline["time"], pipeline["acceleration_setpoint_x"],
+            color="tab:blue", label="ax sp pipeline",
+        )
+        axes[4].plot(
+            pipeline["time"], pipeline["acceleration_setpoint_y"],
+            color="tab:green", label="ay sp pipeline",
+        )
+        axes[4].set_ylabel("PX4 accel sp (m/s²)")
+        axes[4].set_xlabel("scenario time (s)")
         for axis in axes:
             axis.grid(True, alpha=0.25)
             axis.legend(loc="upper right", fontsize=8)

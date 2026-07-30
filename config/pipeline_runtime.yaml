@@ -42,6 +42,23 @@ simulation:
     force_override_n: null
     direction_override_deg: null
     maximum_force_n: 3.0
+  capability_test:
+    # Trần 35 N cao hơn giới hạn ngang lý thuyết ~30.7 N của Sparrow 2.3 kg.
+    maximum_force_n: 35.0
+    rise_seconds: 35.0
+    directions_deg: [0.0, 90.0, 180.0, 270.0]
+    # Campaign motor-only: cho phép offset lớn; 8 m vẫn thấp hơn operating radius 50 m.
+    position_error_threshold_m: 8.0
+    motor_headroom_threshold: 0.035
+    px4_tilt_limit_deg: 60
+    soft_abort_tilt_deg: 58.0
+  strong_wind_test:
+    scenario_dir: 1_AURA/artifacts/current/strong_wind_5_10_15_scenarios_01
+    force_levels_n: [5.0, 10.0, 15.0]
+    seed_offset: 10000
+    turbulence_parallel_fraction: 0.12
+    turbulence_cross_fraction: 0.08
+    torque_lever_arm_m: 0.02
   motion:
     # null giữ vx/vy và thời lượng riêng của scenario.
     vx_override_m_s: null
@@ -131,18 +148,18 @@ wise:
       disturbance_rate_limit_m_s3: 20.0
       startup_ramp_s: 0.25
   moving:
-    observer: UIO
+    observer: HGDO
     drag_xy_s_inv: 1.0601694155773649
     hgdo:
       epsilon: 0.020
       alpha_1: 2.0
       alpha_2: 1.0
       innovation_limit_m_s: 0.5
-      disturbance_limit_m_s2: 5.0
-      disturbance_rate_limit_m_s3: 20.0
+      disturbance_limit_m_s2: 8.0
+      disturbance_rate_limit_m_s3: 60.0
       startup_ramp_s: 0.25
       baseline_tau_s: 0.1
-      output_gain: 1.17
+      output_gain: 1.0
     uio:
       bandwidth_rad_s: 70.0
       disturbance_limit_m_s2: 5.0
@@ -155,25 +172,30 @@ wise:
       baseline_residual_gate_m_s2: 0.20
 
 aegis:
-  maximum_compensation_m_s2: 0.5
-  allow_backup: true
+  maximum_compensation_m_s2: 2.5
+  allow_backup: false
   hover_gain: 0.3
   moving_gain: 1.2
   moving_fast_gain: 0.4
-  moving_fast_duration_s: 2.2
+  moving_fast_duration_s: 0.8
   moving_rearm_clear_s: 1.0
   moving_binary_confidence: false
   moving_confidence_exponent: 0.25
-  moving_velocity_feedback_gain_s_inv: 0.5
+  moving_velocity_feedback_gain_s_inv: 0.8
+  moving_velocity_integral_gain_s2_inv: 0.2
+  moving_velocity_integral_limit_m: 0.6
+  moving_velocity_derivative_gain: 0.05
+  moving_velocity_derivative_filter_tau_s: 0.15
   observer_quality_min: 0.5
   single_observer_agreement: 0.7
   disagreement_limit_m_s2: 0.5
-  observer_norm_limit_m_s2: 5.0
+  observer_norm_limit_m_s2: 8.0
   stale_limit_s: 0.03
   confidence_rise_per_s: 2.0
   confidence_fall_per_s: 10.0
-  acceleration_axis_limit_m_s2: 1.5
-  acceleration_norm_limit_m_s2: 2.0
+  acceleration_axis_limit_m_s2: 2.0
+  acceleration_norm_limit_m_s2: 2.5
   acceleration_rate_limit_m_s3: 5.0
-  filter_alpha: 1.0
+  acceleration_fall_rate_limit_m_s3: 10.0
+  filter_alpha: 0.6
   update_hz: 100.0

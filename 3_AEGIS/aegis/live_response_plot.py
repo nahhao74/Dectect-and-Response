@@ -78,6 +78,16 @@ def load_vehicle_series(
         "vx_meas": values("vx_meas_body_flu_m_s"),
         "vy_ref": values("vy_ref_body_flu_m_s"),
         "vy_meas": values("vy_meas_body_flu_m_s"),
+        "error_x": values("velocity_error_body_x_m_s"),
+        "error_y": values("velocity_error_body_y_m_s"),
+        "error_rate_x": values("velocity_error_rate_body_x_m_s2"),
+        "error_rate_y": values("velocity_error_rate_body_y_m_s2"),
+        "acceleration_setpoint_x": values(
+            "vehicle_local_position_setpoint_accel_body_x_m_s2"
+        ),
+        "acceleration_setpoint_y": values(
+            "vehicle_local_position_setpoint_accel_body_y_m_s2"
+        ),
         "error": errors,
         "error_rms": math.sqrt(sum(value * value for value in errors) / len(errors)),
     }
@@ -104,8 +114,8 @@ def main() -> None:
         window, textvariable=status, anchor="w", justify="left",
         font=("TkDefaultFont", 11), padx=8, pady=6,
     ).pack(fill="x")
-    figure = Figure(figsize=(13, 8), dpi=100)
-    axes = figure.subplots(3, 2, sharex="col")
+    figure = Figure(figsize=(13, 11), dpi=100)
+    axes = figure.subplots(5, 2, sharex="col")
     canvas = FigureCanvasTkAgg(figure, master=window)
     canvas.get_tk_widget().pack(fill="both", expand=True)
     def update() -> None:
@@ -113,10 +123,14 @@ def main() -> None:
         for column, vehicle in enumerate(("A", "B")):
             force_axis = axes[0][column]
             velocity_axis = axes[1][column]
-            error_axis = axes[2][column]
+            signed_error_axis = axes[2][column]
+            error_axis = axes[3][column]
+            acceleration_axis = axes[4][column]
             force_axis.clear()
             velocity_axis.clear()
+            signed_error_axis.clear()
             error_axis.clear()
+            acceleration_axis.clear()
             data = load_vehicle_series(args.campaign, vehicle, args.scenario)
             if data is None:
                 force_axis.set_title(f"UAV {vehicle} — waiting for data")
@@ -151,6 +165,22 @@ def main() -> None:
                 time, data["error"], color="tab:green",
                 label=f"error {args.condition.lower()}",
             )
+            signed_error_axis.plot(
+                time, data["error_x"], color="tab:blue",
+                label=f"ex {args.condition.lower()}",
+            )
+            signed_error_axis.plot(
+                time, data["error_y"], color="tab:green",
+                label=f"ey {args.condition.lower()}",
+            )
+            acceleration_axis.plot(
+                time, data["acceleration_setpoint_x"], color="tab:blue",
+                label=f"ax sp {args.condition.lower()}",
+            )
+            acceleration_axis.plot(
+                time, data["acceleration_setpoint_y"], color="tab:green",
+                label=f"ay sp {args.condition.lower()}",
+            )
             if baseline is not None:
                 velocity_axis.plot(
                     baseline["time"], baseline["vx_meas"], "r:",
@@ -164,14 +194,35 @@ def main() -> None:
                     baseline["time"], baseline["error"], "r:",
                     label="error baseline",
                 )
+                signed_error_axis.plot(
+                    baseline["time"], baseline["error_x"], "r:",
+                    label="ex baseline",
+                )
+                signed_error_axis.plot(
+                    baseline["time"], baseline["error_y"], "m:",
+                    label="ey baseline",
+                )
+                acceleration_axis.plot(
+                    baseline["time"], baseline["acceleration_setpoint_x"],
+                    "r:", label="ax sp baseline",
+                )
+                acceleration_axis.plot(
+                    baseline["time"], baseline["acceleration_setpoint_y"],
+                    "m:", label="ay sp baseline",
+                )
             force_axis.set_title(
                 f"UAV {vehicle} — {data['scenario']} / {data['phase']}"
             )
             force_axis.set_ylabel("force (N)")
             velocity_axis.set_ylabel("velocity (m/s)")
+            signed_error_axis.set_ylabel("signed error (m/s)")
             error_axis.set_ylabel("|velocity error| (m/s)")
-            error_axis.set_xlabel("scenario time (s)")
-            for axis in (force_axis, velocity_axis, error_axis):
+            acceleration_axis.set_ylabel("PX4 accel sp (m/s²)")
+            acceleration_axis.set_xlabel("scenario time (s)")
+            for axis in (
+                force_axis, velocity_axis, signed_error_axis, error_axis,
+                acceleration_axis,
+            ):
                 axis.grid(True, alpha=0.25)
                 axis.legend(loc="upper right", fontsize=7)
             summaries.append(

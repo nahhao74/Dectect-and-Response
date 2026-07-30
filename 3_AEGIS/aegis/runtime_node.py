@@ -165,6 +165,38 @@ class AegisShadowNode(Node):
                 )),
             ).value
         )
+        moving_velocity_integral_gain_s2_inv = float(
+            self.declare_parameter(
+                "moving_velocity_integral_gain_s2_inv",
+                float(os.environ.get(
+                    "AEGIS_MOVING_VELOCITY_INTEGRAL_GAIN_S2_INV", "0.0",
+                )),
+            ).value
+        )
+        moving_velocity_integral_limit_m = float(
+            self.declare_parameter(
+                "moving_velocity_integral_limit_m",
+                float(os.environ.get(
+                    "AEGIS_MOVING_VELOCITY_INTEGRAL_LIMIT_M", "1.0",
+                )),
+            ).value
+        )
+        moving_velocity_derivative_gain = float(
+            self.declare_parameter(
+                "moving_velocity_derivative_gain",
+                float(os.environ.get(
+                    "AEGIS_MOVING_VELOCITY_DERIVATIVE_GAIN", "0.0",
+                )),
+            ).value
+        )
+        moving_velocity_derivative_filter_tau_s = float(
+            self.declare_parameter(
+                "moving_velocity_derivative_filter_tau_s",
+                float(os.environ.get(
+                    "AEGIS_MOVING_VELOCITY_DERIVATIVE_FILTER_TAU_S", "0.08",
+                )),
+            ).value
+        )
         update_hz = float(self.declare_parameter(
             "update_hz", float(os.environ.get("AEGIS_UPDATE_HZ", "100.0")),
         ).value)
@@ -184,6 +216,18 @@ class AegisShadowNode(Node):
                 moving_confidence_exponent=moving_confidence_exponent,
                 moving_velocity_feedback_gain_s_inv=(
                     moving_velocity_feedback_gain_s_inv
+                ),
+                moving_velocity_integral_gain_s2_inv=(
+                    moving_velocity_integral_gain_s2_inv
+                ),
+                moving_velocity_integral_limit_m=(
+                    moving_velocity_integral_limit_m
+                ),
+                moving_velocity_derivative_gain=(
+                    moving_velocity_derivative_gain
+                ),
+                moving_velocity_derivative_filter_tau_s=(
+                    moving_velocity_derivative_filter_tau_s
                 ),
                 allow_backup=_boolean(os.environ.get("AEGIS_ALLOW_BACKUP", "1")),
                 observer_quality_min=float(os.environ.get(
@@ -215,6 +259,9 @@ class AegisShadowNode(Node):
                 )),
                 acceleration_rate_limit_m_s3=float(os.environ.get(
                     "AEGIS_ACCELERATION_RATE_LIMIT_M_S3", "5.0",
+                )),
+                acceleration_fall_rate_limit_m_s3=float(os.environ.get(
+                    "AEGIS_ACCELERATION_FALL_RATE_LIMIT_M_S3", "5.0",
                 )),
                 filter_alpha=float(os.environ.get(
                     "AEGIS_FILTER_ALPHA", "1.0",
@@ -364,6 +411,7 @@ class AegisShadowNode(Node):
         )
         saturation = _allocator_hard_saturated(self.allocator)
         velocity_error = (0.0, 0.0)
+        velocity_error_valid = False
         setpoint = self.trajectory_setpoint
         if (
             self.mode == "MOVING"
@@ -377,6 +425,7 @@ class AegisShadowNode(Node):
             )
             if all(math.isfinite(value) for value in values):
                 velocity_error = values
+                velocity_error_valid = True
         output = self.engine.update(AegisInput(
             timestamp_s=now,
             mode=self.aura.get("mode", ""),
@@ -398,6 +447,10 @@ class AegisShadowNode(Node):
             landed=bool(self.land.landed) if self.land is not None else not armed,
             actuator_saturated=saturation,
             velocity_error_ned_m_s=velocity_error,
+            velocity_error_valid=velocity_error_valid,
+            reference_transition=_boolean(
+                self.aura.get("reference_transition"),
+            ),
         ))
         compensation = Vector3Stamped()
         compensation.header.stamp = self.get_clock().now().to_msg()
@@ -435,6 +488,34 @@ class AegisShadowNode(Node):
             "raw_compensation_y_m_s2": output.raw_compensation_ned_m_s2[1],
             "compensation_x_m_s2": output.limited_compensation_ned_m_s2[0],
             "compensation_y_m_s2": output.limited_compensation_ned_m_s2[1],
+            "velocity_feedback_x_m_s2": output.velocity_feedback_ned_m_s2[0],
+            "velocity_feedback_y_m_s2": output.velocity_feedback_ned_m_s2[1],
+            "velocity_proportional_x_m_s2": (
+                output.velocity_proportional_ned_m_s2[0]
+            ),
+            "velocity_proportional_y_m_s2": (
+                output.velocity_proportional_ned_m_s2[1]
+            ),
+            "velocity_integral_x_m_s2": output.velocity_integral_ned_m_s2[0],
+            "velocity_integral_y_m_s2": output.velocity_integral_ned_m_s2[1],
+            "velocity_derivative_x_m_s2": (
+                output.velocity_derivative_ned_m_s2[0]
+            ),
+            "velocity_derivative_y_m_s2": (
+                output.velocity_derivative_ned_m_s2[1]
+            ),
+            "velocity_error_rate_x_m_s2": (
+                output.velocity_error_rate_ned_m_s2[0]
+            ),
+            "velocity_error_rate_y_m_s2": (
+                output.velocity_error_rate_ned_m_s2[1]
+            ),
+            "velocity_error_integral_x_m": (
+                output.velocity_error_integral_ned_m[0]
+            ),
+            "velocity_error_integral_y_m": (
+                output.velocity_error_integral_ned_m[1]
+            ),
             "saturated": output.saturated,
             "fallback_state": output.fallback_state.value,
             "execution_ms": execution_ms,

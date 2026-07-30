@@ -61,6 +61,8 @@ Các nhóm cấu hình:
 | `runtime` | mode, profile, stage, scenario và campaign HOVER tham chiếu |
 | `simulation.vehicle/rates` | model, khối lượng, độ cao và tần số collection |
 | `simulation.wind` | giới hạn và override lực/hướng gió |
+| `simulation.strong_wind_test` | mức lực, seed, turbulence dọc/ngang và moment do lệch tâm áp |
+| `simulation.capability_test` | lực cực đại, thời gian tăng, hướng và ngưỡng dừng bài test giữ vị trí |
 | `simulation.motion` | override `vx`, `vy`, yaw-rate và thời lượng scenario |
 | `simulation.collection/safety` | timeout, recenter và safety envelope |
 | `simulation.visualization` | Gazebo GUI, Tk plot, RViz và refresh period |
@@ -160,7 +162,35 @@ simulation:
 Quy ước body FLU: `+vx` tiến, `-vx` lùi, `+vy` trái, `-vy` phải. Hướng gió
 `0°` là tiến, `90°` là trái. State và disturbance runtime dùng NED.
 
-## 7. Kết quả
+## 7. Đo giới hạn giữ vị trí và bão hòa motor
+
+Bài test chẩn đoán này không dùng map corridor và không đưa dữ liệu bão hòa
+vào tập train. Nó giữ `vx=vy=yaw_rate=0`, tăng liên tục lực ngang đến trần 35 N theo
+4 hướng body-FLU, đồng thời chạy cùng điều kiện trên UAV A và B:
+
+```bash
+cd ~/px4_ros2_ws/Detect_and_Respond_Module
+bash scripts/run_hover_wind_capability.sh --gazebo hover_capability_motor_01
+```
+
+Collector chuyển sang recovery ngay khi allocator không còn thực hiện được
+setpoint hoặc motor headroom xuống dưới ngưỡng. Sai lệch vị trí 8 m là hàng
+rào dự phòng cho campaign đo motor; muốn đo giới hạn bám vị trí chặt, đổi
+`position_error_threshold_m` về 0.75 m. Báo cáo được lưu tại:
+
+```text
+1_AURA/artifacts/current/reports/<campaign>_capability_report.json
+```
+
+Mã 1/2 là bằng chứng bão hòa allocator/motor; mã 3 chỉ kết luận drone mất khả
+năng giữ vị trí trước khi telemetry xác nhận bão hòa. Nếu không có mã dừng,
+giới hạn của hướng đó được báo là `>=35 N`, không suy diễn cao hơn trần đã test.
+
+Riêng campaign này đặt `MPC_TILTMAX_AIR=60°` để giới hạn nghiêng mặc định
+45° không làm drone trôi trước khi motor đạt giới hạn. Khi campaign kết thúc,
+PX4 SITL bị dừng; cấu hình các campaign bình thường không bị thay đổi.
+
+## 8. Kết quả paired baseline/pipeline
 
 ```text
 1_AURA/data/raw/<campaign>_moving_baseline/
@@ -173,7 +203,7 @@ Quy ước body FLU: `+vx` tiến, `-vx` lùi, `+vy` trái, `-vy` phải. Hướ
 Tkinter hiển thị force, velocity reference/measured và velocity error trong
 lúc chạy. Sau cùng, mỗi scenario có một ảnh paired baseline/pipeline.
 
-## 8. Dừng pipeline
+## 9. Dừng pipeline
 
 ```bash
 scripts/stop_pipeline.sh

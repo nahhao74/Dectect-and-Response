@@ -106,16 +106,14 @@ run_case() (
     export WISE_OBSERVER="$WISE_HOVER_OBSERVER"
     export WISE_HGDO_EPSILON="$WISE_HOVER_HGDO_EPSILON"
     export WISE_UIO_BANDWIDTH_RAD_S="$WISE_HOVER_UIO_BANDWIDTH_RAD_S"
-    observer="HGDO"
-    observer_topic="hgdo"
   else
     export AEGIS_MOVING_BINARY_CONFIDENCE="${PIPELINE_COMPARE_MOVING_BINARY_CONFIDENCE:-$AEGIS_MOVING_BINARY_CONFIDENCE}"
     export WISE_OBSERVER="$WISE_MOVING_OBSERVER"
     export WISE_HGDO_EPSILON="$WISE_MOVING_HGDO_EPSILON"
     export WISE_UIO_BANDWIDTH_RAD_S="$WISE_MOVING_UIO_BANDWIDTH_RAD_S"
-    observer="UIO"
-    observer_topic="uio"
   fi
+  observer="$WISE_OBSERVER"
+  observer_topic="${observer,,}"
 
   echo "PIPELINE_CASE_START=$campaign mode=$mode active=$active"
   ros2 run aura_data_acquisition aura_collect \
@@ -152,7 +150,7 @@ run_case() (
       plot_options=(
         --campaign "$RAW_ROOT/$campaign"
         --condition "$([[ "$active" == 1 ]] && echo PIPELINE || echo BASELINE)"
-        --parameters "fast_gain=$AEGIS_MOVING_FAST_GAIN gain=$AEGIS_MOVING_GAIN duration=$AEGIS_MOVING_FAST_DURATION_S feedback=$AEGIS_MOVING_VELOCITY_FEEDBACK_GAIN_S_INV max=$AEGIS_MAX_COMPENSATION_M_S2"
+        --parameters "fast_gain=$AEGIS_MOVING_FAST_GAIN gain=$AEGIS_MOVING_GAIN duration=$AEGIS_MOVING_FAST_DURATION_S Kp=$AEGIS_MOVING_VELOCITY_FEEDBACK_GAIN_S_INV Ki=$AEGIS_MOVING_VELOCITY_INTEGRAL_GAIN_S2_INV Kd=$AEGIS_MOVING_VELOCITY_DERIVATIVE_GAIN max=$AEGIS_MAX_COMPENSATION_M_S2"
       )
       if [[ "$active" == 1 ]]; then
         plot_options+=(
@@ -273,7 +271,7 @@ if (( RESPONSE_PLOT )); then
     --baseline "$RAW_ROOT/$MOVING_BASELINE" \
     --pipeline "$RAW_ROOT/$MOVING_PIPELINE" \
     --report "$REPORT" --output-dir "$PAIRED_PLOTS" \
-    --parameters "fast_gain=$AEGIS_MOVING_FAST_GAIN gain=$AEGIS_MOVING_GAIN duration=$AEGIS_MOVING_FAST_DURATION_S feedback=$AEGIS_MOVING_VELOCITY_FEEDBACK_GAIN_S_INV max=$AEGIS_MAX_COMPENSATION_M_S2"
+    --parameters "fast_gain=$AEGIS_MOVING_FAST_GAIN gain=$AEGIS_MOVING_GAIN duration=$AEGIS_MOVING_FAST_DURATION_S Kp=$AEGIS_MOVING_VELOCITY_FEEDBACK_GAIN_S_INV Ki=$AEGIS_MOVING_VELOCITY_INTEGRAL_GAIN_S2_INV Kd=$AEGIS_MOVING_VELOCITY_DERIVATIVE_GAIN max=$AEGIS_MAX_COMPENSATION_M_S2"
   if [[ -n "${DISPLAY:-}" ]]; then
     setsid xdg-open "$PLOT" </dev/null >/dev/null 2>&1 &
     setsid xdg-open "$PAIRED_PLOTS" </dev/null >/dev/null 2>&1 &

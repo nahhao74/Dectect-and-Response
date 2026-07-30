@@ -31,3 +31,8 @@ def test_aegis_acceleration_is_fail_closed():
     assert all(math.isnan(value) for value in validated_aegis_acceleration(
         message, 0.01, True, 0.5
     ))
+
+    assert validated_aegis_acceleration(message, 0.01, True, 2.0)[:2] == (
+        0.6,
+        -0.1,
+    )

@@ -89,6 +89,18 @@ COMMAND_QOS = QoSProfile(
 )
 
 TRAJECTORY_CONTROL_SEMANTICS = "XY_VELOCITY_Z_POSITION_HOLD_V2"
+AEGIS_COMPENSATION_SAFETY_LIMIT_M_S2 = 2.5
+
+
+def _validate_aegis_compensation_limit(value: float) -> float:
+    if not (
+        math.isfinite(value)
+        and 0.0 < value <= AEGIS_COMPENSATION_SAFETY_LIMIT_M_S2
+    ):
+        raise ValueError(
+            "AEGIS_MAX_COMPENSATION_M_S2 must be finite and in (0, 2.5]"
+        )
+    return value
 
 
 def _file_sha256_or_unavailable(path: Path) -> str:
@@ -383,16 +395,9 @@ class DatasetCollector(Node):
         self.aegis_compensation_enabled = (
             os.environ.get("AEGIS_ACTIVE", "0") == "1"
         )
-        self.aegis_max_compensation_m_s2 = float(
-            os.environ.get("AEGIS_MAX_COMPENSATION_M_S2", "0.5")
+        self.aegis_max_compensation_m_s2 = _validate_aegis_compensation_limit(
+            float(os.environ.get("AEGIS_MAX_COMPENSATION_M_S2", "0.5"))
         )
-        if not (
-            math.isfinite(self.aegis_max_compensation_m_s2)
-            and 0.0 < self.aegis_max_compensation_m_s2 <= 2.0
-        ):
-            raise ValueError(
-                "AEGIS_MAX_COMPENSATION_M_S2 must be finite and in (0, 2]"
-            )
         self.run_identity = RunIdentity.from_environment(
             split=self.split,
             vehicle=self.vehicle,
@@ -1124,7 +1129,7 @@ class DatasetCollector(Node):
                 "vehicle_model_sdf_sha256": _file_sha256_or_unavailable(
                     Path(os.environ.get("AURA_VEHICLE_MODEL_SDF", ""))
                 ),
-                "airframe_px4_autostart": 4001,
+                "airframe_px4_autostart": 4013,
                 "controller_parameter_override_path": os.environ.get(
                     "AURA_PX4_PARAMETER_OVERRIDE_PATH", "UNAVAILABLE"
                 ),

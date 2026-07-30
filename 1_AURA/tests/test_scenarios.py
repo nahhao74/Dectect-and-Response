@@ -11,10 +11,75 @@ from aura_data_acquisition.scenario_builder import (
     MOVING_SPEEDS_M_S,
     build_all,
     build_combined_shadow,
+    build_hover_capability,
     build_hover_shadow,
     build_moving_shadow,
     build_random_xy_shadow,
+    build_strong_wind_shadow,
 )
+
+
+def test_strong_wind_shadow_balances_force_motion_and_vehicle():
+    scenarios = build_strong_wind_shadow()
+
+    assert len(scenarios) == 18
+    assert all(
+        scenario["command_frame"] == "sparrow_visual_flu"
+        for scenario in scenarios
+    )
+    assert {scenario["force_level_n"] for scenario in scenarios} == {5.0, 10.0, 15.0}
+    assert {scenario["motion_axes"] for scenario in scenarios} == {"vx", "vy", "vx_vy"}
+    for force_n in (5.0, 10.0, 15.0):
+        for motion in ("vx", "vy", "vx_vy"):
+            rows = [
+                scenario for scenario in scenarios
+                if scenario["force_level_n"] == force_n
+                and scenario["motion_axes"] == motion
+            ]
+            assert {scenario["assignment"] for scenario in rows} == {"A", "B"}
+            assert all(scenario["tuning_eligible"] is False for scenario in rows)
+
+
+def test_realistic_strong_wind_is_seeded_force_and_torque():
+    kwargs = {
+        "turbulence_parallel_fraction": 0.12,
+        "turbulence_cross_fraction": 0.08,
+        "torque_lever_arm_m": 0.02,
+    }
+    first = build_strong_wind_shadow(**kwargs)
+    second = build_strong_wind_shadow(**kwargs)
+
+    assert first == second
+    for scenario in first:
+        events = scenario["disturbance"]["events"]
+        assert len(events) == 4
+        assert all(
+            event["profile"]["type"] == "band_limited_random"
+            for event in events[1:]
+        )
+        assert any(any(event["torque_nm"]) for event in events)
+
+
+def test_hover_capability_reaches_motor_ceiling_for_both_vehicles_and_four_directions():
+    scenarios = build_hover_capability()
+
+    assert len(scenarios) == 8
+    assert {scenario["assignment"] for scenario in scenarios} == {"A", "B"}
+    assert {scenario["disturbance_axis"] for scenario in scenarios} == {
+        "0deg", "90deg", "180deg", "270deg",
+    }
+    for scenario in scenarios:
+        event = scenario["disturbance"]["events"][0]
+        assert scenario["control_mode"] == "position_hold"
+        assert scenario["command_body_flu"] == {
+            "vx_m_s": 0.0, "vy_m_s": 0.0,
+            "vz_m_s": 0.0, "yaw_rate_rad_s": 0.0,
+        }
+        assert scenario["capability_probe"]["enabled"] is True
+        assert scenario["tuning_eligible"] is False
+        assert event["rise_seconds"] == 35.0
+        assert scenario["safety"]["max_tilt_deg"] == 58.0
+        assert round(sum(value * value for value in event["force_n"]) ** 0.5) == 35
 
 
 def test_runtime_wind_override_preserves_direction_and_updates_snapshot():

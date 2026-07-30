@@ -108,6 +108,7 @@ def _base_scenario(index: int, prefix: str, mode: str, split_seed: int) -> dict[
         "evaluate_seconds": 12.0,
         "recovery_seconds": 4.0,
         "command_body_flu": {"vx_m_s": 0.0, "vy_m_s": 0.0, "vz_m_s": 0.0, "yaw_rate_rad_s": 0.0},
+        "command_frame": "sparrow_visual_flu",
         "command_profiles": {},
         "disturbance": {"frame": "body_flu", "events": []},
         "capability_probe": {"enabled": False},
@@ -235,6 +236,82 @@ def build_hover_wind() -> list[dict[str, Any]]:
                 s["force_level_n"] = level
                 scenarios.append(s)
                 index += 1
+    return scenarios
+
+
+def build_hover_capability(
+    maximum_force_n: float = 35.0,
+    rise_seconds: float = 35.0,
+    directions_deg: tuple[float, ...] = (0.0, 90.0, 180.0, 270.0),
+    position_error_threshold_m: float = 0.75,
+    motor_headroom_threshold: float = 0.035,
+    soft_abort_tilt_deg: float = 58.0,
+) -> list[dict[str, Any]]:
+    """Hold position while smoothly increasing horizontal force to a limit."""
+    if min(
+        maximum_force_n,
+        rise_seconds,
+        position_error_threshold_m,
+        motor_headroom_threshold,
+        soft_abort_tilt_deg,
+    ) <= 0.0:
+        raise ValueError("capability probe values must be positive")
+    if not directions_deg:
+        raise ValueError("at least one capability direction is required")
+
+    event_start_s = 2.0
+    hold_s = 1.5
+    fall_s = 0.75
+    event_duration_s = rise_seconds + hold_s + fall_s
+    scenarios = []
+    for direction in directions_deg:
+        for vehicle in ("A", "B"):
+            index = len(scenarios)
+            scenario = _base_scenario(index, "HCP", "HOVER", 210000)
+            scenario.update({
+                "assignment": vehicle,
+                "severity": "capability_probe",
+                "tracking_expectation": "position_hold_until_capability_limit",
+                "tuning_eligible": False,
+                "evaluate_seconds": event_start_s + event_duration_s + 0.25,
+                "recovery_seconds": 5.0,
+                "disturbance_class": "wind_ramp_capability",
+                "supervisor_expected_mode": "disturbance",
+                "group": "aura_hover_wind_capability",
+                "condition_id": f"hover_capability_{vehicle}_{direction:g}deg",
+                "pair_id": f"AURA_HOVER_CAPABILITY_{direction:g}deg",
+                "counterfactual_role": "capability_probe",
+                "disturbance_axis": f"{direction % 360:g}deg",
+                "force_level_n": maximum_force_n,
+                "capability_probe": {
+                    "enabled": True,
+                    "minimum_force_n": 0.25,
+                    "allocator_hold_seconds": 0.20,
+                    "motor_headroom_threshold": motor_headroom_threshold,
+                    "motor_headroom_hold_seconds": 0.30,
+                    "position_error_threshold_m": position_error_threshold_m,
+                    "position_error_hold_seconds": 0.50,
+                },
+                "safety": {"max_tilt_deg": soft_abort_tilt_deg},
+                "disturbance": {
+                    "frame": "body_flu",
+                    "events": [{
+                        "force_n": _vector(maximum_force_n, direction),
+                        "torque_nm": [0.0, 0.0, 0.0],
+                        "event_start_seconds": event_start_s,
+                        "event_duration_seconds": event_duration_s,
+                        "rise_seconds": rise_seconds,
+                        "fall_seconds": fall_s,
+                        "frame": "body_flu",
+                        "disturbance_class": "wind_ramp_capability",
+                    }],
+                },
+                "notes": (
+                    "Diagnostic only: stop on confirmed allocator saturation, "
+                    "motor headroom exhaustion, or persistent position drift."
+                ),
+            })
+            scenarios.append(scenario)
     return scenarios
 
 
@@ -481,6 +558,115 @@ def build_random_xy_shadow(seed_offset: int = 0) -> list[dict[str, Any]]:
     return scenarios
 
 
+def build_strong_wind_shadow(
+    force_levels_n: tuple[float, ...] = (5.0, 10.0, 15.0),
+    seed_offset: int = 0,
+    turbulence_parallel_fraction: float = 0.0,
+    turbulence_cross_fraction: float = 0.0,
+    torque_lever_arm_m: float = 0.0,
+) -> list[dict[str, Any]]:
+    """Build balanced paired-response cases above the trained wind envelope."""
+    if seed_offset < 0 or not force_levels_n or min(force_levels_n) <= 0.0:
+        raise ValueError("strong-wind seed and force levels must be positive")
+    if min(
+        turbulence_parallel_fraction,
+        turbulence_cross_fraction,
+        torque_lever_arm_m,
+    ) < 0.0:
+        raise ValueError("strong-wind realism values must be non-negative")
+    if (
+        max(turbulence_parallel_fraction, turbulence_cross_fraction) > 0.5
+        or torque_lever_arm_m > 0.2
+    ):
+        raise ValueError("strong-wind realism values exceed the safety envelope")
+    command_directions = {
+        "vx": (0.0, 180.0, 0.0),
+        "vy": (90.0, 270.0, 90.0),
+        "vx_vy": (45.0, 225.0, 135.0),
+    }
+    scenarios = []
+    for motion_index, (motion, directions) in enumerate(command_directions.items()):
+        for force_index, force_n in enumerate(force_levels_n):
+            cell = motion_index * len(force_levels_n) + force_index
+            command_direction = directions[force_index % len(directions)]
+            wind_direction = random.Random(
+                220002 + seed_offset + 101 * cell,
+            ).uniform(0.0, 360.0)
+            kind = ("gust", "steady", "ramp")[(motion_index + force_index) % 3]
+            for vehicle_index, vehicle in enumerate(("A", "B")):
+                index = 2 * cell + vehicle_index
+                scenario = _base_scenario(
+                    index, "SWX", "MOVING", 220000 + seed_offset,
+                )
+                _set_moving_command(
+                    scenario, 0.65, command_direction, "constant",
+                )
+                event = _wind_event(
+                    _vector(force_n, wind_direction), kind, start=3.0,
+                )
+                events = [event]
+                for stream, magnitude, direction, torque in (
+                    (0, force_n * turbulence_parallel_fraction, wind_direction, False),
+                    (1, force_n * turbulence_cross_fraction, wind_direction + 90.0, False),
+                    (2, force_n * torque_lever_arm_m, wind_direction + 90.0, True),
+                ):
+                    if magnitude <= 0.0:
+                        continue
+                    rng = random.Random(scenario["disturbance_seed"] + stream)
+                    profile = {
+                        "type": "band_limited_random",
+                        "start_seconds": 0.0,
+                        "duration_seconds": event["event_duration_seconds"],
+                        "rise_seconds": 0.05,
+                        "fall_seconds": 0.05,
+                        "normalize": True,
+                        "components": [
+                            {
+                                "frequency_hz": frequency,
+                                "amplitude": amplitude,
+                                "phase_rad": rng.uniform(0.0, 2.0 * math.pi),
+                            }
+                            for frequency, amplitude in (
+                                (0.35, 1.0), (0.8, 0.6), (1.4, 0.3)
+                            )
+                        ],
+                    }
+                    events.append({
+                        **event,
+                        "force_n": [0.0, 0.0, 0.0]
+                        if torque else _vector(magnitude, direction),
+                        "torque_nm": _vector(magnitude, direction)
+                        if torque else [0.0, 0.0, 0.0],
+                        "profile": profile,
+                    })
+                scenario.update({
+                    "assignment": vehicle,
+                    "group": f"aura_strong_wind_{motion}_{kind}",
+                    "condition_id": (
+                        f"strong_wind_{motion}_{kind}_{force_n:g}N_{vehicle}"
+                    ),
+                    "pair_id": f"AURA_STRONG_WIND_{motion}_{force_n:g}N",
+                    "counterfactual_role": "strong_wind_diagnostic",
+                    "motion_axes": motion,
+                    "command_direction_deg": command_direction,
+                    "disturbance_class": f"wind_{kind}",
+                    "supervisor_expected_mode": "mixed",
+                    "disturbance_axis": f"{wind_direction:.6f}deg",
+                    "force_level_n": force_n,
+                    "tuning_eligible": False,
+                    "disturbance": {
+                        "frame": "body_flu",
+                        "events": events,
+                    },
+                    "notes": (
+                        "Paired baseline/pipeline diagnostic above the trained "
+                        "wind envelope; never use for fitting."
+                    ),
+                })
+                scenarios.append(scenario)
+    return scenarios
+
+
 BUILDERS = {
     "scenarios_aura_hover_nominal.yaml": ("train", 1100, "Collect Hover nominal wind-free dynamics.", build_hover_nominal),
     "scenarios_aura_moving_nominal.yaml": ("train", 1200, "Collect Moving nominal commands and command transitions without wind.", build_moving_nominal),
@@ -514,18 +700,41 @@ def main() -> None:
     parser.add_argument("--moving-shadow", action="store_true")
     parser.add_argument("--combined-shadow", action="store_true")
     parser.add_argument("--random-xy-shadow", action="store_true")
+    parser.add_argument("--strong-wind-shadow", action="store_true")
+    parser.add_argument("--realistic-wind", action="store_true")
+    parser.add_argument("--hover-capability", action="store_true")
     parser.add_argument("--seed-offset", type=int, default=0)
+    parser.add_argument("--maximum-force-n", type=float, default=35.0)
+    parser.add_argument("--rise-seconds", type=float, default=35.0)
+    parser.add_argument(
+        "--directions-deg", type=float, nargs="+",
+        default=[0.0, 90.0, 180.0, 270.0],
+    )
+    parser.add_argument("--position-error-threshold-m", type=float, default=0.75)
+    parser.add_argument("--motor-headroom-threshold", type=float, default=0.035)
+    parser.add_argument("--soft-abort-tilt-deg", type=float, default=58.0)
+    parser.add_argument(
+        "--force-levels-n", type=float, nargs="+", default=[5.0, 10.0, 15.0],
+    )
+    parser.add_argument("--turbulence-parallel-fraction", type=float, default=0.12)
+    parser.add_argument("--turbulence-cross-fraction", type=float, default=0.08)
+    parser.add_argument("--torque-lever-arm-m", type=float, default=0.02)
     args = parser.parse_args()
+    if args.realistic_wind and not args.strong_wind_shadow:
+        parser.error("--realistic-wind requires --strong-wind-shadow")
     if sum((
         args.hover_shadow,
         args.moving_shadow,
         args.combined_shadow,
         args.random_xy_shadow,
+        args.strong_wind_shadow,
+        args.hover_capability,
     )) > 1:
-        parser.error("choose one shadow mode")
+        parser.error("choose one special scenario mode")
     if (
         args.hover_shadow or args.moving_shadow or args.combined_shadow
-        or args.random_xy_shadow
+        or args.random_xy_shadow or args.strong_wind_shadow
+        or args.hover_capability
     ):
         output_dir = Path(args.output_dir).expanduser().resolve()
         output_dir.mkdir(parents=True, exist_ok=True)
@@ -533,7 +742,9 @@ def main() -> None:
             "HOVER" if args.hover_shadow
             else "MOVING" if args.moving_shadow
             else "HOVER_MOVING" if args.combined_shadow
-            else "RANDOM_XY"
+            else "RANDOM_XY" if args.random_xy_shadow
+            else "STRONG_WIND" if args.strong_wind_shadow
+            else "HOVER_CAPABILITY"
         )
         scenarios = (
             build_hover_shadow() if args.hover_shadow
@@ -542,6 +753,23 @@ def main() -> None:
             else build_combined_shadow(args.seed_offset)
             if args.combined_shadow
             else build_random_xy_shadow(args.seed_offset)
+            if args.random_xy_shadow
+            else build_strong_wind_shadow(
+                tuple(args.force_levels_n),
+                args.seed_offset,
+                args.turbulence_parallel_fraction if args.realistic_wind else 0.0,
+                args.turbulence_cross_fraction if args.realistic_wind else 0.0,
+                args.torque_lever_arm_m if args.realistic_wind else 0.0,
+            )
+            if args.strong_wind_shadow
+            else build_hover_capability(
+                args.maximum_force_n,
+                args.rise_seconds,
+                tuple(args.directions_deg),
+                args.position_error_threshold_m,
+                args.motor_headroom_threshold,
+                args.soft_abort_tilt_deg,
+            )
         )
         assignments = {
             vehicle: sum(
@@ -555,10 +783,43 @@ def main() -> None:
                 1700 if args.hover_shadow
                 else 1800 + args.seed_offset if args.moving_shadow
                 else 1900 + args.seed_offset if args.combined_shadow
-                else 2000 + args.seed_offset
+                else 2000 + args.seed_offset if args.random_xy_shadow
+                else 2200 + args.seed_offset if args.strong_wind_shadow
+                else 2100
             ),
             f"Independent Gazebo {mode} shadow validation.",
         )
+        if args.hover_capability:
+            document["disturbance_envelope"].update({
+                "configured_maximum_force_n": args.maximum_force_n,
+                "generated_maximum_force_n": args.maximum_force_n,
+            })
+        elif args.strong_wind_shadow:
+            maximum_force_n = max(args.force_levels_n)
+            document["disturbance_envelope"].update({
+                "configured_maximum_force_n": maximum_force_n * (
+                    1.0 + (
+                        args.turbulence_parallel_fraction
+                        + args.turbulence_cross_fraction
+                        if args.realistic_wind else 0.0
+                    )
+                ),
+                "generated_maximum_force_n": maximum_force_n * (
+                    1.0 + (
+                        args.turbulence_parallel_fraction
+                        + args.turbulence_cross_fraction
+                        if args.realistic_wind else 0.0
+                    )
+                ),
+                "configured_maximum_torque_nm": (
+                    maximum_force_n * args.torque_lever_arm_m
+                    if args.realistic_wind else 0.0
+                ),
+                "generated_maximum_torque_nm": (
+                    maximum_force_n * args.torque_lever_arm_m
+                    if args.realistic_wind else 0.0
+                ),
+            })
         document["scenarios"] = scenarios
         path = output_dir / "scenarios_aura_validation.yaml"
         path.write_text(yaml.safe_dump(document, sort_keys=False), encoding="utf-8")

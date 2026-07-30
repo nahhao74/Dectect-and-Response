@@ -136,11 +136,95 @@ def _rms(rows: list[dict[str, str]], mode: str) -> float:
     return math.sqrt(sum(value * value for value in errors) / max(1, len(errors)))
 
 
+def _velocity_transient(rows: list[dict[str, str]]) -> dict[str, float | None]:
+    selected = _evaluate(rows)
+    active_indices = [
+        index for index, row in enumerate(selected)
+        if _number(row, "force_magnitude_n") > 0.01
+    ]
+    if not active_indices:
+        return {"peak_error_m_s": 0.0, "iae_m": 0.0,
+                "overshoot_m_s": 0.0, "settling_time_s": None,
+                "acceleration_jitter_rms_m_s2": 0.0}
+
+    def error(row: dict[str, str]) -> tuple[float, float]:
+        return (
+            _number(row, "velocity_error_body_x_m_s"),
+            _number(row, "velocity_error_body_y_m_s"),
+        )
+
+    active = [selected[index] for index in active_indices]
+    norms = [math.hypot(*error(row)) for row in active]
+    acceleration = [
+        (
+            _number(row, "vehicle_local_position_setpoint_accel_body_x_m_s2"),
+            _number(row, "vehicle_local_position_setpoint_accel_body_y_m_s2"),
+        )
+        for row in active
+    ]
+    acceleration_steps = [
+        math.hypot(current[0] - previous[0], current[1] - previous[1])
+        for previous, current in zip(acceleration, acceleration[1:])
+    ]
+    iae = 0.0
+    for previous, current, previous_norm, current_norm in zip(
+        active, active[1:], norms, norms[1:],
+    ):
+        dt = _number(current, "record_time_s") - _number(
+            previous, "record_time_s",
+        )
+        if 0.0 < dt <= 0.2:
+            iae += 0.5 * (previous_norm + current_norm) * dt
+
+    force_row = max(active, key=lambda row: _number(row, "force_magnitude_n"))
+    force = (
+        _number(force_row, "injected_force_body_x_n"),
+        _number(force_row, "injected_force_body_y_n"),
+    )
+    force_norm = math.hypot(*force)
+    clear_index = active_indices[-1]
+    recovery = selected[clear_index + 1:]
+    overshoot = 0.0
+    if force_norm > 0.0:
+        unit = force[0] / force_norm, force[1] / force_norm
+        overshoot = max((
+            max(0.0, error(row)[0] * unit[0] + error(row)[1] * unit[1])
+            for row in recovery
+        ), default=0.0)
+
+    clear_time = _number(selected[clear_index], "record_time_s")
+    settling_start: float | None = None
+    settling_time: float | None = None
+    for row in recovery:
+        now = _number(row, "record_time_s")
+        if math.hypot(*error(row)) <= 0.1:
+            settling_start = now if settling_start is None else settling_start
+            if now - settling_start + 1e-9 >= 0.3:
+                settling_time = max(0.0, settling_start - clear_time)
+                break
+        else:
+            settling_start = None
+    return {
+        "peak_error_m_s": max(norms, default=0.0),
+        "iae_m": iae,
+        "overshoot_m_s": overshoot,
+        "settling_time_s": settling_time,
+        "acceleration_jitter_rms_m_s2": math.sqrt(
+            sum(value * value for value in acceleration_steps)
+            / max(1, len(acceleration_steps))
+        ),
+    }
+
+
 def _motion_axes(rows: list[dict[str, str]]) -> str:
     vx = max((abs(_number(row, "vx_ref_body_flu_m_s")) for row in rows), default=0.0)
     vy = max((abs(_number(row, "vy_ref_body_flu_m_s")) for row in rows), default=0.0)
     active_x, active_y = vx > 1e-3, vy > 1e-3
     return "vx_vy" if active_x and active_y else "vx" if active_x else "vy"
+
+
+def _force_level_label(force_n: float) -> str:
+    return f"{round(force_n, 3):g}N"
 
 
 def _summary(items: list[dict[str, float | int | str]]) -> dict[str, float | int]:
@@ -171,6 +255,29 @@ def _summary(items: list[dict[str, float | int | str]]) -> dict[str, float | int
             for item in items
         ),
     }
+
+
+def _transient_summary(items: list[dict[str, object]]) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for metric in (
+        "peak_error_m_s", "iae_m", "overshoot_m_s", "settling_time_s",
+        "acceleration_jitter_rms_m_s2",
+    ):
+        pairs = [
+            (item["baseline_transient"][metric], item["pipeline_transient"][metric])
+            for item in items
+            if item["baseline_transient"][metric] is not None
+            and item["pipeline_transient"][metric] is not None
+        ]
+        baseline = [pair[0] for pair in pairs]
+        pipeline = [pair[1] for pair in pairs]
+        result[metric] = {
+            "baseline_mean": sum(baseline) / len(baseline) if baseline else None,
+            "pipeline_mean": sum(pipeline) / len(pipeline) if pipeline else None,
+            "wins": sum(candidate < reference for reference, candidate in pairs),
+            "paired_scenarios": len(pairs),
+        }
+    return result
 
 
 def _comparison_report(
@@ -215,16 +322,18 @@ def _comparison_report(
                         if base_rms else 0.0
                     ),
                 }
+                item["force_level"] = _force_level_label(float(item["force_n"]))
                 scenarios.append(item)
                 base_active = _disturbance_active(base_rows)
                 pipe_active = _disturbance_active(pipe_rows)
                 if base_active and pipe_active:
                     active_base_rms = _rms(base_active, mode)
                     active_pipe_rms = _rms(pipe_active, mode)
-                    active_scenarios.append({
+                    active_item = {
                         "scenario_id": scenario,
                         "vehicle": vehicle,
                         "disturbance_class": disturbance_class,
+                        "force_level": item["force_level"],
                         "samples": min(len(base_active), len(pipe_active)),
                         "baseline_rms": active_base_rms,
                         "pipeline_rms": active_pipe_rms,
@@ -232,7 +341,15 @@ def _comparison_report(
                             100.0 * (active_base_rms - active_pipe_rms)
                             / active_base_rms if active_base_rms else 0.0
                         ),
-                    })
+                    }
+                    if mode == "MOVING":
+                        active_item["baseline_transient"] = _velocity_transient(
+                            base_rows,
+                        )
+                        active_item["pipeline_transient"] = _velocity_transient(
+                            pipe_rows,
+                        )
+                    active_scenarios.append(active_item)
         by_class = {
             name: _summary([
                 item for item in scenarios
@@ -255,6 +372,23 @@ def _comparison_report(
                 item["disturbance_class"] for item in active_scenarios
             })
         }
+        by_force = {
+            name: _summary([
+                item for item in scenarios if item["force_level"] == name
+            ])
+            for name in sorted({
+                item["force_level"] for item in scenarios
+            }, key=lambda value: float(str(value)[:-1]))
+        }
+        by_force_active = {
+            name: _summary([
+                item for item in active_scenarios
+                if item["force_level"] == name
+            ])
+            for name in sorted({
+                item["force_level"] for item in active_scenarios
+            }, key=lambda value: float(str(value)[:-1]))
+        }
         wind = [item for item in scenarios if item["disturbance_class"] != "calm"]
         primary = (
             [item for item in wind if item["disturbance_class"] != "wind_gust"]
@@ -273,8 +407,14 @@ def _comparison_report(
             "by_disturbance_class": by_class,
             "by_disturbance_class_active": by_class_active,
             "by_motion_axes": by_motion,
+            "by_force_level": by_force,
+            "by_force_level_active": by_force_active,
             "scenarios": scenarios,
             "active_scenarios": active_scenarios,
+            "velocity_transient": (
+                _transient_summary(active_scenarios)
+                if mode == "MOVING" else None
+            ),
         }
     return {"status": "PIPELINE_COMPARISON_COMPLETE", "modes": modes}
 
@@ -307,6 +447,24 @@ def _print_report(report: dict[str, object]) -> None:
             f"pipeline_rms={gust['pipeline_rms']:.6f} "
             f"wins={gust['wins']}/{gust['scenarios']}"
         )
+    for force_level, force_result in modes["MOVING"]["by_force_level_active"].items():
+        print(
+            f"PIPELINE_IMPROVEMENT_MOVING_FORCE_{force_level}_ACTIVE="
+            f"{force_result['improvement_percent']:+.3f}% "
+            f"baseline_rms={force_result['baseline_rms']:.6f} "
+            f"pipeline_rms={force_result['pipeline_rms']:.6f} "
+            f"wins={force_result['wins']}/{force_result['scenarios']}"
+        )
+    transient = modes["MOVING"]["velocity_transient"]
+    print(
+        "PIPELINE_MOVING_TRANSIENT="
+        + " ".join(
+            f"{name}:baseline={values['baseline_mean']}"
+            f",pipeline={values['pipeline_mean']}"
+            f",wins={values['wins']}/{values['paired_scenarios']}"
+            for name, values in transient.items()
+        )
+    )
 
 
 def _point(values: tuple[float, float, float]) -> Point:

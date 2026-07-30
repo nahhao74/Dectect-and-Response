@@ -60,7 +60,7 @@ def test_moving_uses_uio_and_opposes_disturbance_without_changing_hover():
     assert AegisConfig().preferred_observer == "HGDO"
 
 
-def test_moving_boosts_once_then_rearms_only_after_clear_dwell():
+def test_moving_gain_blends_then_rearms_only_after_clear_dwell():
     sample = replace(_input(), mode="MOVING")
     engine = AegisEngine(AegisConfig(
         mode="MOVING",
@@ -74,8 +74,8 @@ def test_moving_boosts_once_then_rearms_only_after_clear_dwell():
         acceleration_rate_limit_m_s3=1000.0,
     ))
 
-    assert engine.update(sample).raw_compensation_ned_m_s2[0] == pytest.approx(-0.6)
-    assert engine.update(sample).raw_compensation_ned_m_s2[0] == pytest.approx(-0.6)
+    assert engine.update(sample).raw_compensation_ned_m_s2[0] == pytest.approx(-0.45)
+    assert engine.update(sample).raw_compensation_ned_m_s2[0] == pytest.approx(-0.3)
     assert engine.update(sample).raw_compensation_ned_m_s2[0] == pytest.approx(-0.3)
 
     clear = replace(sample, wind_active=False)
@@ -86,7 +86,7 @@ def test_moving_boosts_once_then_rearms_only_after_clear_dwell():
     engine.update(clear)
     engine.update(clear)
     engine.update(clear)
-    assert engine.update(sample).raw_compensation_ned_m_s2[0] == pytest.approx(-0.6)
+    assert engine.update(sample).raw_compensation_ned_m_s2[0] == pytest.approx(-0.45)
 
 
 def test_moving_binary_confidence_does_not_change_hover():
@@ -222,3 +222,202 @@ def test_invalid_preferred_observer_uses_valid_backup_as_degraded():
 
     assert output.selected_observer == "UIO"
     assert output.fallback_state is FallbackState.DEGRADED
+
+
+def test_backup_disabled_uses_validated_preferred_without_uio_gating():
+    sample = _input()
+    sample = replace(
+        sample,
+        uio=replace(sample.uio, disturbance_ned_m_s2=(-1.0, 0.0)),
+    )
+    engine = AegisEngine(AegisConfig(
+        allow_backup=False,
+        confidence_rise_per_s=100.0,
+        acceleration_rate_limit_m_s3=1000.0,
+    ))
+
+    output = engine.update(sample)
+
+    assert output.selected_observer == "HGDO"
+    assert output.effective_confidence == 1.0
+    assert output.raw_compensation_ned_m_s2 == pytest.approx((-0.3, 0.0))
+
+
+def test_moving_integral_accumulates_and_resets_when_wind_clears():
+    observer = replace(
+        _input().hgdo,
+        disturbance_ned_m_s2=(0.0, 0.0),
+    )
+    sample = replace(
+        _input(),
+        mode="MOVING",
+        hgdo=observer,
+        uio=observer,
+        velocity_error_ned_m_s=(0.2, 0.0),
+    )
+    engine = AegisEngine(AegisConfig(
+        mode="MOVING",
+        allow_backup=False,
+        moving_velocity_feedback_gain_s_inv=0.0,
+        moving_velocity_integral_gain_s2_inv=1.0,
+        confidence_rise_per_s=100.0,
+        acceleration_rate_limit_m_s3=1000.0,
+    ))
+
+    first = engine.update(sample)
+    second = engine.update(sample)
+    cleared = engine.update(replace(sample, wind_active=False))
+
+    assert second.velocity_feedback_ned_m_s2[0] > (
+        first.velocity_feedback_ned_m_s2[0]
+    )
+    assert second.velocity_error_integral_ned_m[0] == pytest.approx(0.004)
+    assert cleared.velocity_error_integral_ned_m == (0.0, 0.0)
+
+
+def test_moving_integral_is_bounded_during_output_limiting():
+    observer = replace(_input().hgdo, disturbance_ned_m_s2=(0.0, 0.0))
+    sample = replace(
+        _input(),
+        mode="MOVING",
+        hgdo=observer,
+        uio=observer,
+        velocity_error_ned_m_s=(1.0, 0.0),
+    )
+    engine = AegisEngine(AegisConfig(
+        mode="MOVING",
+        allow_backup=False,
+        moving_velocity_feedback_gain_s_inv=0.0,
+        moving_velocity_integral_gain_s2_inv=1.0,
+        moving_velocity_integral_limit_m=0.02,
+        confidence_rise_per_s=100.0,
+        acceleration_rate_limit_m_s3=0.1,
+    ))
+
+    for _ in range(10):
+        output = engine.update(sample)
+
+    assert output.saturated
+    assert output.velocity_error_integral_ned_m == pytest.approx((0.02, 0.0))
+
+
+def test_moving_integral_freezes_when_hard_limit_pushes_same_direction():
+    observer = replace(_input().hgdo, disturbance_ned_m_s2=(0.0, 0.0))
+    sample = replace(
+        _input(),
+        mode="MOVING",
+        hgdo=observer,
+        uio=observer,
+        velocity_error_ned_m_s=(1.0, 0.0),
+    )
+    engine = AegisEngine(AegisConfig(
+        mode="MOVING",
+        allow_backup=False,
+        moving_velocity_feedback_gain_s_inv=0.0,
+        moving_velocity_integral_gain_s2_inv=1.0,
+        acceleration_axis_limit_m_s2=0.005,
+        acceleration_norm_limit_m_s2=0.005,
+        acceleration_rate_limit_m_s3=1000.0,
+        confidence_rise_per_s=100.0,
+    ))
+
+    first = engine.update(sample)
+    second = engine.update(sample)
+
+    assert first.saturated
+    assert first.velocity_error_integral_ned_m == pytest.approx((0.01, 0.0))
+    assert second.velocity_error_integral_ned_m == pytest.approx((0.01, 0.0))
+
+
+def test_moving_derivative_is_filtered_and_suppressed_during_reference_change():
+    observer = replace(_input().hgdo, disturbance_ned_m_s2=(0.0, 0.0))
+    sample = replace(
+        _input(),
+        mode="MOVING",
+        hgdo=observer,
+        uio=observer,
+        velocity_error_ned_m_s=(0.0, 0.0),
+    )
+    engine = AegisEngine(AegisConfig(
+        mode="MOVING",
+        allow_backup=False,
+        moving_velocity_feedback_gain_s_inv=0.0,
+        moving_velocity_integral_gain_s2_inv=0.0,
+        moving_velocity_derivative_gain=0.1,
+        moving_velocity_derivative_filter_tau_s=0.01,
+        acceleration_axis_limit_m_s2=100.0,
+        acceleration_norm_limit_m_s2=100.0,
+        acceleration_rate_limit_m_s3=10000.0,
+        confidence_rise_per_s=100.0,
+    ))
+
+    initial = engine.update(sample)
+    rising = engine.update(replace(
+        sample, velocity_error_ned_m_s=(0.1, 0.0),
+    ))
+    transition = engine.update(replace(
+        sample,
+        velocity_error_ned_m_s=(0.2, 0.0),
+        reference_transition=True,
+    ))
+
+    assert initial.velocity_derivative_ned_m_s2 == (0.0, 0.0)
+    assert rising.velocity_error_rate_ned_m_s2[0] == pytest.approx(5.0)
+    assert rising.velocity_derivative_ned_m_s2[0] == pytest.approx(0.5)
+    assert transition.velocity_derivative_ned_m_s2 == (0.0, 0.0)
+
+
+def test_invalid_velocity_error_resets_pid_state():
+    observer = replace(_input().hgdo, disturbance_ned_m_s2=(0.0, 0.0))
+    sample = replace(
+        _input(),
+        mode="MOVING",
+        hgdo=observer,
+        uio=observer,
+        velocity_error_ned_m_s=(0.2, 0.0),
+    )
+    engine = AegisEngine(AegisConfig(
+        mode="MOVING",
+        allow_backup=False,
+        moving_velocity_integral_gain_s2_inv=1.0,
+        moving_velocity_derivative_gain=0.1,
+        confidence_rise_per_s=100.0,
+        acceleration_rate_limit_m_s3=1000.0,
+    ))
+
+    engine.update(sample)
+    output = engine.update(replace(sample, velocity_error_valid=False))
+
+    assert output.velocity_feedback_ned_m_s2 == (0.0, 0.0)
+    assert output.velocity_error_integral_ned_m == (0.0, 0.0)
+    assert output.velocity_error_rate_ned_m_s2 == (0.0, 0.0)
+
+
+def test_compensation_fall_rate_still_uses_output_filter():
+    engine = AegisEngine(AegisConfig(
+        hover_gain=1.0,
+        confidence_rise_per_s=100.0,
+        confidence_fall_per_s=100.0,
+        acceleration_rate_limit_m_s3=1.0,
+        acceleration_fall_rate_limit_m_s3=10.0,
+        filter_alpha=0.6,
+        dt_s=0.1,
+    ))
+
+    for _ in range(5):
+        active = engine.update(_input())
+    weaker_observer = replace(
+        _input().hgdo,
+        disturbance_ned_m_s2=(0.1, 0.0),
+    )
+    weaker_wind = replace(
+        _input(),
+        hgdo=weaker_observer,
+        uio=weaker_observer,
+    )
+    still_active = engine.update(weaker_wind)
+    cleared = engine.update(replace(weaker_wind, wind_active=False))
+
+    assert active.limited_compensation_ned_m_s2 == pytest.approx((-0.3, 0.0))
+    assert still_active.limited_compensation_ned_m_s2 == pytest.approx((-0.24, 0.0))
+    assert cleared.limited_compensation_ned_m_s2 == pytest.approx((-0.096, 0.0))

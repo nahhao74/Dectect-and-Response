@@ -14,7 +14,7 @@ PX4_DIR="${PX4_DIR:-$HOME/PX4-Autopilot}"
 PX4_BIN="${PX4_BIN:-$PX4_DIR/build/px4_sitl_default/bin/px4}"
 MODEL_NAME="${AURA_MODEL_NAME:-sparrow_6cam}"
 PX4_MODEL="${PX4_MODEL:-gz_sparrow_6cam}"
-PX4_AUTOSTART="${PX4_AUTOSTART:-4001}"
+PX4_AUTOSTART="${PX4_AUTOSTART:-4013}"
 GZ_IP="${GZ_IP:-127.0.0.1}"
 SIM_SPEED="${PX4_SIM_SPEED_FACTOR:-1.0}"
 COM_RC_IN_MODE="${AURA_COM_RC_IN_MODE:-4}"
@@ -23,6 +23,7 @@ NAV_DLL_ACT="${AURA_NAV_DLL_ACT:-0}"
 NAV_RCL_ACT_OVERRIDE="${AURA_NAV_RCL_ACT_OVERRIDE:-}"
 UXRCE_DDS_SYNCT="${AURA_UXRCE_DDS_SYNCT:-0}"
 IMU_INTEG_RATE_OVERRIDE="${AURA_IMU_INTEG_RATE:-}"
+MPC_TILTMAX_AIR_OVERRIDE="${AURA_MPC_TILTMAX_AIR_DEG:-}"
 RUNTIME_ROOT="${AURA_RUNTIME_ROOT:-/tmp/aura_data_acquisition/stack}"
 OUTPUT_MODE="${AURA_STARTUP_OUTPUT:-none}"
 
@@ -92,6 +93,16 @@ if [[ -n "$IMU_INTEG_RATE_OVERRIDE" ]]; then
     exit 3
   fi
 fi
+if [[ -n "$MPC_TILTMAX_AIR_OVERRIDE" ]]; then
+  [[ "$MPC_TILTMAX_AIR_OVERRIDE" =~ ^[0-9]+$ ]] || {
+    echo "MPC_TILTMAX_AIR override must be an integer" >&2
+    exit 3
+  }
+  if (( MPC_TILTMAX_AIR_OVERRIDE < 45 || MPC_TILTMAX_AIR_OVERRIDE > 60 )); then
+    echo "MPC_TILTMAX_AIR override must be within [45, 60] degrees" >&2
+    exit 3
+  fi
+fi
 
 # Current PX4 rcS sources px4-rc.params from PATH after loading the airframe.
 # Give every PX4 instance its own file so DDS identity, MAV_SYS_ID, and safety
@@ -109,6 +120,9 @@ fi
   fi
   if [[ -n "$IMU_INTEG_RATE_OVERRIDE" ]]; then
     echo "param set IMU_INTEG_RATE $IMU_INTEG_RATE_OVERRIDE"
+  fi
+  if [[ -n "$MPC_TILTMAX_AIR_OVERRIDE" ]]; then
+    echo "param set MPC_TILTMAX_AIR $MPC_TILTMAX_AIR_OVERRIDE"
   fi
   echo "param show -a > $PX4_PARAM_SNAPSHOT"
 } > "$PX4_PARAM_FILE"
